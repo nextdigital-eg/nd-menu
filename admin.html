@@ -213,6 +213,16 @@ main{padding:14px}
       <div id="pays"></div>
     </div>
     <div class="card">
+      <h3>كود QR</h3>
+      <div class="hint">الكود بيفتح منيوك على طول. تغيير الأصناف أو الأسعار مش بيغيّر الكود.</div>
+      <img id="qrImg" alt="QR" style="width:190px;height:190px;background:#fff;border-radius:14px;padding:8px;display:block;margin:0 auto 12px">
+      <div class="linkrow" style="justify-content:center">
+        <a id="qrPng" download="qr.png">تحميل PNG</a>
+        <a id="qrPdf" target="_blank">تحميل PDF للطباعة</a>
+      </div>
+      <div class="hint" id="qrHint" style="margin:10px 0 0;text-align:center"></div>
+    </div>
+    <div class="card">
       <h3>روابط سريعة</h3>
       <div class="linkrow" id="quickLinks"></div>
     </div>
@@ -362,7 +372,7 @@ $('#btnSave').onclick = save;
 function renderAll() {
   $('#hName').textContent = cfg.name || 'إدارة المنيو';
   $('#hSub').textContent = (cfg.items.length) + ' صنف · ' + slug;
-  renderCats(); renderChips(); renderItems(); renderShop(); renderDel(); renderPays(); renderLinks();
+  renderCats(); renderChips(); renderItems(); renderShop(); renderDel(); renderPays(); renderQr(); renderLinks();
   pushPreview();
 }
 
@@ -521,6 +531,18 @@ function renderPays() {
     box.querySelector('[data-note]').oninput = e => { p.note = e.target.value; markDirty(); };
     el.appendChild(box);
   });
+}
+
+function renderQr() {
+  const base = location.href.replace(/[^/]*$/, '');
+  const dir = slug === 'beit-el-fahm' ? base : base + slug + '/';
+  const png = dir + 'photos/qr.png', pdf = dir + 'poster.pdf';
+  const img = $('#qrImg');
+  img.onerror = () => { img.style.display = 'none'; $('#qrHint').textContent = 'مفيش كود متولّد للمطعم ده لسه — بيتولّد مع حزمة المطبوعات.'; };
+  img.onload = () => { img.style.display = 'block'; $('#qrHint').textContent = ''; };
+  img.src = png + '?v=' + Date.now();
+  $('#qrPng').href = png;
+  $('#qrPdf').href = pdf;
 }
 
 function renderLinks() {
