@@ -770,6 +770,10 @@ function photoSheet(item, blob, preview) {
   };
 }
 async function vReports() {
+  try {
+    const pub = await fetch(API + '/menu?slug=' + encodeURIComponent(slug), { cache: 'no-store' }).then(r => r.json());
+    if (pub && Array.isArray(pub.payments)) { cfgFull.payments = pub.payments; cfgFull.payNumber = pub.payNumber || cfgFull.payNumber || ''; }
+  } catch (e) {}
   const now = new Date();
   const start = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
   const j = await apiGet('/stats?from=' + start + '&to=' + Date.now());
