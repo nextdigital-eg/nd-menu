@@ -2716,7 +2716,8 @@ async function showTableQr(t) {
   const old = document.getElementById('qrOverlay'); if (old) old.remove();
   const url = tableUrl(t);
   const card = await brandCardCanvas(t);
-  const data = card.toDataURL('image/png');
+  const blob = await new Promise(r => card.toBlob(r, 'image/png'));
+  const data = URL.createObjectURL(blob);
   const fname = ('table-' + t.name).replace(/[^\w\u0600-\u06FF-]+/g, '-') + '.png';
 
   const ov = document.createElement('div');
