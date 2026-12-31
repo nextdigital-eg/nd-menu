@@ -380,6 +380,7 @@ function segMatch(c, id) {
   if (id === 'dormant') return daysSince(c.last) >= 30;
   if (id === 'bday') return bMonth(c) === new Date().getMonth() + 1;
   if (id === 'new') return daysSince(c.first) <= 30;
+  if (id === 'top') return c.count > 1;
   return true;
 }
 function segRows() {
@@ -400,7 +401,7 @@ function waOpen(c, kind) {
   return 'https://wa.me/' + ph + '?text=' + encodeURIComponent((MSGS[kind] || MSGS.miss)(c));
 }
 function custCard(c) {
-  const b = c.birth ? ('عيد ميلاده ' + esc(String(c.birth).split('-').reverse().slice(0, 2).join('/'))) : 'مفيش تاريخ ميلاد';
+  const b = c.birth ? ('عيد ميلاده ' + arNum(String(c.birth).split('-').reverse().slice(0, 2).join('/'))) : 'مفيش تاريخ ميلاد';
   const soon = c.birth ? bdaySoon(c) : null;
   const bTxt = c.birth ? (soon === 0 ? 'عيد ميلاده النهاردة' : (soon != null && soon <= 30 ? 'عيد ميلاده بعد ' + arNum(soon) + ' يوم' : b)) : b;
   return `<div class="li" style="flex-wrap:wrap;align-items:flex-start">
@@ -411,7 +412,7 @@ function custCard(c) {
     </div>
     <div class="muted" style="flex:1 1 100%;line-height:1.9">
       ${esc(c.phone)} · آخر مرة: ${esc(fmtDate(c.last))} <span class="pill">${esc(dayText(c.last))}</span><br>
-      ${esc(bTxt)}${c.birth ? '' : ' · <span style="color:var(--muted)">تقدر تضيفه من «تعديل»</span>'}<br>${esc(typeText(c))}
+      ${esc(bTxt)}${c.birth ? '' : ' · <span style="color:var(--muted)">ضيفه من «تعديل»</span>'}<br>${esc(typeText(c))}
     </div>
     <div class="row" style="flex:1 1 100%;margin-top:6px">
       <button class="btn mini" data-wa="${esc(c.phone)}">واتساب</button>
@@ -434,7 +435,10 @@ function custList() {
   if (!rows.length) return '<p class="muted">' + (q ? 'مفيش عميل بالبحث ده.' : (custSeg === 'all' ? 'مفيش عملاء لسه — أول أوردر بيتحفظ لوحده.' : 'مفيش عملاء في القايمة دي.')) + '</p>';
   return rows.map(custCard).join('');
 }
-function segCount(id) { return custs.filter(c => segMatch(c, id)).length; }
+function segCount(id) {
+  const n = custs.filter(c => segMatch(c, id)).length;
+  return id === 'top' ? Math.min(n, 5) : n;
+}
 async function vCustomers() {
   let j = { customers: [] };
   try { j = await apiGet('/customers'); } catch (e) { if (String(e.message) === '401') return ''; }
