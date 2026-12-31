@@ -380,9 +380,11 @@ async function boot() {
   }, 10000);
 }
 function applyRole() {
+  const hasTables = (ops.areas || []).length || (ops.tables || []).length;
   document.querySelectorAll('.tab').forEach(t => {
     const mgrOnly = ['stock', 'staff', 'reports'].includes(t.dataset.t);
-    t.classList.toggle('hide', mgrOnly && !isMgr());
+    const noTables = t.dataset.t === 'tables' && !hasTables;   // مطعم تيك أواي/دليفري بس
+    t.classList.toggle('hide', (mgrOnly && !isMgr()) || noTables);
   });
 }
 document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
