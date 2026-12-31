@@ -9,6 +9,8 @@ const RESTAURANT = {
   cover: "photos/hero-grill.jpg",
   address: "الإسكندرية – سموحة، شارع فوزي معاذ",
   hours: "يوميًا من ١٢ الظهر لـ ٢ بعد منتصف الليل",
+  slug: "beit-el-fahm",           // معرّف المطعم في سجل الأوردرات (حروف إنجليزي صغيرة وشرطات)
+  api: "https://nd-menu-api.wageb-eg.workers.dev",   // سيرفر سجل الأوردرات
   whatsapp: "201041665487",       // رقم واتساب المطعم بالكود الدولي بدون +
   currency: "ج.م",
   deliveryFee: 15,                // رسوم التوصيل (لأول منطقة في القائمة)
