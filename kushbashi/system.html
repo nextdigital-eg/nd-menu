@@ -3290,7 +3290,8 @@ function bind() {
   });
   const printBtn = $('#printTables');
   if (printBtn) printBtn.onclick = printTableCards;
-  document.querySelectorAll('[data-qr]').forEach(b => b.onclick = () => {
+  document.querySelectorAll('[data-qr]').forEach(b => b.onclick = ev => {
+    ev.stopPropagation();   // مايوصلش لضغطة الكارت (حذف الطاولة)
     const t = (ops.tables || []).find(x => x.id === b.dataset.qr);
     if (t) showTableQr(t);
   });
