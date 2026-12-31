@@ -75,6 +75,8 @@ button{font-family:inherit}
 .rail-card{flex:0 0 63%;scroll-snap-align:start;background:var(--card);border:1px solid var(--line-soft);
   border-radius:18px;overflow:hidden;cursor:pointer;text-align:start;padding:0;color:inherit}
 .rail-card img{width:100%;height:118px;object-fit:cover;display:block}
+.rail-card.no-img .rail-card-body{padding-top:16px;padding-bottom:16px}
+.rail-card.no-img{background:linear-gradient(160deg,rgba(217,180,106,.10),var(--card) 60%)}
 .rail-card-body{padding:10px 12px 12px}
 .rail-card-name{font-family:'Cairo';font-weight:700;font-size:14.5px;margin:0 0 4px}
 .rail-card-price{font-size:12.5px;color:var(--gold)}
@@ -170,7 +172,8 @@ button{font-family:inherit}
 .payline button{border:1px solid var(--line);background:rgba(217,180,106,.12);color:var(--gold-soft);
   border-radius:999px;padding:6px 11px;font-size:11.5px;font-family:'Cairo';font-weight:700;cursor:pointer}
 
-.seg{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:14px 0 12px}
+.seg{display:flex;gap:8px;margin:14px 0 12px}
+.seg button{flex:1 1 0}
 .seg button{border:1px solid var(--line-soft);background:rgba(255,255,255,.03);color:var(--muted);border-radius:12px;
   padding:11px 6px;font-family:'Cairo';font-weight:700;font-size:12.5px;cursor:pointer;transition:.15s}
 .seg button.on{background:rgba(217,180,106,.16);border-color:var(--gold);color:var(--gold-soft)}
@@ -398,8 +401,8 @@ function renderRail() {
   const sec = $('#rail') && $('#rail').closest('section');
   if (sec) sec.style.display = feat.length ? '' : 'none';
   $('#rail').innerHTML = feat.map(it => `
-    <button class="rail-card" type="button" data-jump="${it.id}">
-      <img src="${it.img}" alt="${it.name}" loading="lazy">
+    <button class="rail-card${it.img ? '' : ' no-img'}" type="button" data-jump="${it.id}">
+      ${it.img ? `<img src="${it.img}" alt="${it.name}" loading="lazy">` : ''}
       <div class="rail-card-body">
         ${it.badge ? `<span class="rail-card-tag">${it.badge}</span>` : ''}
         <p class="rail-card-name">${it.name}</p>
@@ -542,13 +545,15 @@ function addToCart(id) {
 function persistCart() { store.set('cart', cart); }
 
 function dineOn() { return !!(R.service && R.service.dinein) || !!DINE; }
+function delivOn() { return (R.zones || []).some(z => z && z.name && Number.isFinite(Number(z.fee))); }
 function zoneFee() {
-  if (form.type !== 'delivery') return 0;
+  if (form.type !== 'delivery' || !delivOn()) return 0;
   const z = R.zones.find(x => x.name === form.zone);
   return z ? z.fee : 0;
 }
 function zoneOk() {
   if (form.type !== 'delivery') return true;
+  if (!delivOn()) return false;
   return R.zones.some(x => x.name === form.zone);
 }
 function cartTotals() {
@@ -672,7 +677,7 @@ function renderSheet() {
 
     <div class="seg" id="seg">
       ${dineOn() ? `<button type="button" data-type="dinein" class="${form.type === 'dinein' ? 'on' : ''}">على الطاولة</button>` : ''}
-      <button type="button" data-type="delivery" class="${form.type === 'delivery' ? 'on' : ''}">توصيل</button>
+      ${delivOn() ? `<button type="button" data-type="delivery" class="${form.type === 'delivery' ? 'on' : ''}">توصيل</button>` : ''}
       <button type="button" data-type="pickup" class="${form.type === 'pickup' ? 'on' : ''}">استلام من الفرع</button>
     </div>
 
@@ -827,7 +832,7 @@ function buildOrder() {
     pay: form.pay,
     payName: (curPay() || {}).name || 'كاش عند التسليم',
     payInfo: [(curPay() || {}).detail, (curPay() || {}).note].filter(Boolean).join(' · '),
-    items: cart.map(l => ({ n: itemById(l.id).name, q: l.qty, p: l.unit * l.qty, o: l.opts.map(o => o.name) })),
+    items: cart.map(l => ({ n: itemById(l.id).name, q: l.qty, p: l.unit * l.qty, o: l.opts.map(o => o.name), i: l.id })),
     sub: t.sub, fee: t.fee, total: t.total
   };
 }
@@ -939,6 +944,7 @@ function applyCfg(cfg) {
   cart = cart.filter(l => itemById(l.id));
   store.set('cart', cart);
   if (!payMethods().some(p => p.id === form.pay)) { form.pay = payMethods()[0].id; store.set('form', form); }
+  if (!delivOn() && form.type === 'delivery') { form.type = 'pickup'; form.zone = ''; store.set('form', form); }
   if (!(R.zones || []).some(z => z.name === form.zone)) {
     form.zone = (R.zones && R.zones[0] && R.zones[0].name) || '';
     store.set('form', form);
