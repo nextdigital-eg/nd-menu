@@ -2717,12 +2717,19 @@ async function brandCardCanvas(t) {
     g.fillText(b.name, W / 2, 200);
   }
   const label = cardLabel(t.name) || '—';
-  g.textAlign = 'center'; g.direction = 'ltr';
+  g.textAlign = 'center'; g.direction = 'auto';
   g.fillStyle = '#ffffff';
-  let fs = /^[0-9]{1,3}$/.test(label) ? 168 : 104;
-  g.font = '900 ' + fs + 'px Cairo, system-ui, sans-serif';
-  while (fs > 46 && g.measureText(label).width > W - 140) { fs -= 4; g.font = '900 ' + fs + 'px Cairo, system-ui, sans-serif'; }
-  g.fillText(label, W / 2, 500);
+  const bandTop = 344, bandBottom = 508, bandH = bandBottom - bandTop;
+  let fs = /^[0-9]{1,4}$/.test(label) ? 164 : 96;
+  const setF = () => { g.font = '900 ' + fs + 'px Cairo, system-ui, sans-serif'; };
+  setF();
+  let m = g.measureText(label);
+  while (fs > 34 && (m.width > W - 140 || (m.actualBoundingBoxAscent + m.actualBoundingBoxDescent) > bandH)) {
+    fs -= 3; setF(); m = g.measureText(label);
+  }
+  const asc = m.actualBoundingBoxAscent || fs * 0.8, desc = m.actualBoundingBoxDescent || fs * 0.2;
+  const baseline = bandTop + (bandH - (asc + desc)) / 2 + asc;
+  g.fillText(label, W / 2, baseline);
   const slab = 360, sx = (W - slab) / 2, sy = 520;
   g.fillStyle = '#3a2a18'; rr(g, sx, sy, slab, slab, 26); g.fill();
   g.strokeStyle = 'rgba(201,162,39,.75)'; g.lineWidth = 2; rr(g, sx, sy, slab, slab, 26); g.stroke();
