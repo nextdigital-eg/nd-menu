@@ -109,6 +109,7 @@ const CFG = 'menu_orders_cfg';
 let orders = [];
 let filter = 'all';
 let key = '';
+let token = '';
 let online = false;
 let lastSync = 0;
 let pending = [];
@@ -127,15 +128,20 @@ const statusLabel = { new: 'جديد', prep: 'بيتحضر', out: 'خرج', done
 /* ---------- مفتاح المطعم من اللينك ---------- */
 (function readKey() {
   const m = location.search.match(/[?&]k=([^&]+)/);
+  const t = location.search.match(/[?&]t=([^&]+)/);
+  if (t) { token = decodeURIComponent(t[1]); saveCfg({ token }); }
+  else token = cfg().token || '';
   if (m) { key = decodeURIComponent(m[1]); saveCfg({ key }); }
   else key = cfg().key || '';
 })();
 
+const authHeaders = (extra) => Object.assign({}, extra || {}, token ? { Authorization: 'Bearer ' + token } : {});
+
 /* ---------- سحب الأوردرات من السيرفر ---------- */
 async function pull() {
-  if (!key || !R.api) return;
+  if ((!key && !token) || !R.api) return;
   try {
-    const r = await fetch(R.api + '/orders?slug=' + encodeURIComponent(R.slug) + '&k=' + encodeURIComponent(key), { cache: 'no-store' });
+    const r = await fetch(R.api + '/orders?slug=' + encodeURIComponent(R.slug) + '&k=' + encodeURIComponent(key), { cache: 'no-store', headers: authHeaders() });
     if (r.status === 401) { online = false; render(); return; }
     const d = await r.json();
     if (d && d.ok) {
@@ -166,10 +172,10 @@ async function setStatus(id, status) {
   if (!o) return;
   o.status = status;
   save(); render();
-  if (!key || !R.api) return;
+  if ((!key && !token) || !R.api) return;
   try {
     const r = await fetch(R.api + '/status', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      method: 'POST', headers: authHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify({ slug: R.slug, k: key, id, status })
     });
     if (!r.ok) throw new Error('http');
@@ -249,7 +255,7 @@ function render() {
   const shown = orders.filter(o => filter === 'all' || o.status === filter);
   if (!shown.length) {
     list.innerHTML = `<div class="empty"><b>مفيش أوردرات هنا</b>
-      ${key ? 'كل أوردر العميل بيبعته بيتسجل هنا أوتوماتيك، أول ما يوصل هيظهر في اللحظة.' : 'افتح اللينك اللي فيه مفتاح المطعم (?k=…) عشان السجل يقرأ الأوردرات.'}</div>`;
+      ${(key || token) ? 'كل أوردر العميل بيبعته بيتسجل هنا أوتوماتيك، أول ما يوصل هيظهر في اللحظة.' : 'افتح سجل الأوردرات من صفحة الإدارة عشان السجل يقرأ الأوردرات.'}</div>`;
   } else {
     list.innerHTML = shown.map(o => `
       <div class="order">
