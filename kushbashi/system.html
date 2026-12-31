@@ -355,9 +355,9 @@ function dayText(ts) {
   const d = daysSince(ts);
   if (d <= 0) return 'النهاردة';
   if (d === 1) return 'امبارح';
-  if (d < 30) return 'بقاله ' + arNum(d) + ' يوم';
+  if (d < 30) return 'بقاله ' + d + ' يوم';
   const m = Math.floor(d / 30);
-  return 'بقاله ' + arNum(m) + ' شهر';
+  return 'بقاله ' + m + ' شهر';
 }
 function bMonth(c) { const b = String(c.birth || ''); const m = b.split('-')[1]; return m ? Number(m) : 0; }
 function bdaySoon(c) {
@@ -401,13 +401,13 @@ function waOpen(c, kind) {
   return 'https://wa.me/' + ph + '?text=' + encodeURIComponent((MSGS[kind] || MSGS.miss)(c));
 }
 function custCard(c) {
-  const b = c.birth ? ('عيد ميلاده ' + arNum(String(c.birth).split('-').reverse().slice(0, 2).join('/'))) : 'مفيش تاريخ ميلاد';
+  const b = c.birth ? ('عيد ميلاده ' + (String(c.birth).split('-').reverse().slice(0, 2).join('/'))) : 'مفيش تاريخ ميلاد';
   const soon = c.birth ? bdaySoon(c) : null;
-  const bTxt = c.birth ? (soon === 0 ? 'عيد ميلاده النهاردة' : (soon != null && soon <= 30 ? 'عيد ميلاده بعد ' + arNum(soon) + ' يوم' : b)) : b;
+  const bTxt = c.birth ? (soon === 0 ? 'عيد ميلاده النهاردة' : (soon != null && soon <= 30 ? 'عيد ميلاده بعد ' + (soon) + ' يوم' : b)) : b;
   return `<div class="li" style="flex-wrap:wrap;align-items:flex-start">
     <div style="flex:1 1 100%;display:flex;gap:8px;align-items:center">
       <b>${esc(c.name || 'بدون اسم')}</b><span class="sp"></span>
-      <span class="pill ok">${arNum(c.count)} أوردر</span>
+      <span class="pill ok">${(c.count)} أوردر</span>
       <b style="color:var(--gold-soft)">${money(c.total)}</b>
     </div>
     <div class="muted" style="flex:1 1 100%;line-height:1.9">
@@ -424,9 +424,9 @@ function custCard(c) {
 }
 function typeText(c) {
   const t = c.types || {}, p = [];
-  if (t.dinein) p.push(arNum(t.dinein) + ' صالة');
-  if (t.delivery) p.push(arNum(t.delivery) + ' دليفري');
-  if (t.pickup) p.push(arNum(t.pickup) + ' استلام');
+  if (t.dinein) p.push((t.dinein) + ' صالة');
+  if (t.delivery) p.push((t.delivery) + ' دليفري');
+  if (t.pickup) p.push((t.pickup) + ' استلام');
   return p.join(' · ') || '—';
 }
 function custList() {
@@ -445,14 +445,14 @@ async function vCustomers() {
   custs = j.customers || [];
   const rep = custs.filter(c => c.count > 1).length;
   const sum = custs.reduce((a, c) => a + (Number(c.total) || 0), 0);
-  const chips = SEGS.map(sg => `<button class="tab ${custSeg === sg.id ? 'on' : ''}" data-seg="${sg.id}">${esc(sg.name)} (${arNum(segCount(sg.id))})</button>`).join('');
+  const chips = SEGS.map(sg => `<button class="tab ${custSeg === sg.id ? 'on' : ''}" data-seg="${sg.id}">${esc(sg.name)} (${(segCount(sg.id))})</button>`).join('');
   return `<div class="card"><h2>العملاء</h2>
     <div class="kpi" style="margin-bottom:12px">
-      <div><small>عدد العملاء</small><span class="big">${arNum(custs.length)}</span></div>
-      <div><small>عملاء متكررين</small><span class="big">${arNum(rep)}</span></div>
+      <div><small>عدد العملاء</small><span class="big">${(custs.length)}</span></div>
+      <div><small>عملاء متكررين</small><span class="big">${(rep)}</span></div>
       <div><small>إجمالي مشترياتهم</small><span class="big">${money(sum)}</span></div>
     </div>
-    <div class="tabs" style="margin-bottom:10px">${chips}</div>
+    <div class="tabs" style="margin-bottom:10px;flex-wrap:wrap;overflow:visible;row-gap:6px">${chips}</div>
     <div class="row" style="margin-bottom:10px">
       <input id="cq" placeholder="دوّر بالاسم أو الرقم" style="flex:1 1 150px" value="${esc(custQ)}">
       <button class="btn ghost mini" id="cexp">تصدير</button>
