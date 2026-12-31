@@ -153,6 +153,11 @@ main{padding:14px}
 <main>
   <!-- الأصناف -->
   <section class="tab on" id="tab-items">
+    <div class="card" id="catsCard">
+      <h3>ترتيب الأقسام</h3>
+      <div class="hint">الترتيب هنا هو نفسه ترتيب الشريط فوق في المنيو وترتيب السكاشن.</div>
+      <div id="catsList"></div>
+    </div>
     <div class="chips" id="chips"></div>
     <div id="itemsList"></div>
     <button class="add" id="btnAdd">+ صنف جديد</button>
@@ -360,8 +365,22 @@ $('#btnSave').onclick = save;
 function renderAll() {
   $('#hName').textContent = cfg.name || 'إدارة المنيو';
   $('#hSub').textContent = (cfg.items.length) + ' صنف · ' + slug;
-  renderChips(); renderItems(); renderShop(); renderDel(); renderLinks();
+  renderCats(); renderChips(); renderItems(); renderShop(); renderDel(); renderLinks();
   pushPreview();
+}
+
+function renderCats() {
+  const el = $('#catsList'); if (!el) return;
+  el.innerHTML = '';
+  cfg.categories.forEach((c, i) => {
+    const row = document.createElement('div');
+    row.className = 'choice';
+    row.innerHTML = `<input value="${escapeHtml(c.name)}" placeholder="اسم القسم"><button class="arw" data-up style="width:32px;height:32px;border-radius:9px;border:1px solid var(--line);color:var(--mut)">▲</button><button class="arw" data-down style="width:32px;height:32px;border-radius:9px;border:1px solid var(--line);color:var(--mut)">▼</button>`;
+    row.children[0].oninput = e => { c.name = e.target.value; c.short = e.target.value; markDirty(); renderChips(); };
+    row.children[1].onclick = () => { if (i > 0) { cfg.categories.splice(i - 1, 0, cfg.categories.splice(i, 1)[0]); renderCats(); renderChips(); markDirty(); } };
+    row.children[2].onclick = () => { if (i < cfg.categories.length - 1) { cfg.categories.splice(i + 1, 0, cfg.categories.splice(i, 1)[0]); renderCats(); renderChips(); markDirty(); } };
+    el.appendChild(row);
+  });
 }
 
 function renderChips() {
