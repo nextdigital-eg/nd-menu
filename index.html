@@ -799,8 +799,38 @@ function orderText(o) {
   return L.join('\n');
 }
 
+/* ---------- إرسال الأوردر لسجل المطعم (بيتسجل أوتوماتيك) ---------- */
+function pushOrder(o) {
+  if (!R.api || !R.slug) return;
+  const body = JSON.stringify(Object.assign({ slug: R.slug }, o));
+  fetch(R.api + '/order', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body })
+    .then(r => { if (!r.ok) throw new Error('http ' + r.status); })
+    .catch(() => {
+      const q = JSON.parse(localStorage.getItem('menu_queue') || '[]');
+      q.push(body);
+      localStorage.setItem('menu_queue', JSON.stringify(q));
+    });
+}
+
+function flushQueue() {
+  const q = JSON.parse(localStorage.getItem('menu_queue') || '[]');
+  if (!q.length || !R.api) return;
+  const rest = [];
+  let i = 0;
+  const next = () => {
+    if (i >= q.length) { localStorage.setItem('menu_queue', JSON.stringify(rest)); return; }
+    const body = q[i++];
+    fetch(R.api + '/order', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body })
+      .then(r => { if (!r.ok) throw new Error('http'); next(); })
+      .catch(() => { rest.push(body); next(); });
+  };
+  next();
+}
+window.addEventListener('online', flushQueue);
+
 function sendOrder() {
   lastOrder = buildOrder();
+  pushOrder(lastOrder);
   window.open('https://wa.me/' + R.whatsapp + '?text=' + encodeURIComponent(orderText(lastOrder)), '_blank');
   sent = true;
   renderSheet();
@@ -828,6 +858,7 @@ renderRail();
 renderMenu();
 renderTabs();
 updateFab();
+flushQueue();
 spy();
 setTimeout(spy, 200);
 </script>
