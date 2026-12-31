@@ -183,6 +183,23 @@ async function flushPending() {
   for (const p of list) await setStatus(p.id, p.status);
 }
 
+
+function applyTheme() {
+  const a = (R.theme && R.theme.accent) || '#d9b46a';
+  const hex = a.replace('#', '');
+  if (hex.length !== 6) return;
+  const [r, g, b] = [0, 2, 4].map(i => parseInt(hex.substr(i, 2), 16));
+  const mix = (t) => `rgb(${Math.round(r + (255 - r) * t)},${Math.round(g + (255 - g) * t)},${Math.round(b + (255 - b) * t)})`;
+  const root = document.documentElement.style;
+  root.setProperty('--gold', a);
+  root.setProperty('--gold-soft', mix(0.42));
+  root.setProperty('--gold-deep', `rgb(${Math.round(r * 0.8)},${Math.round(g * 0.8)},${Math.round(b * 0.8)})`);
+  root.setProperty('--line', `rgba(${r},${g},${b},.22)`);
+  root.setProperty('--line-soft', `rgba(${r},${g},${b},.12)`);
+}
+
+applyTheme();
+
 /* ---------- رسم ---------- */
 function render() {
   const list = document.getElementById('list');
