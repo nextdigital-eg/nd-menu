@@ -916,8 +916,9 @@ function applyRole() {
   document.querySelectorAll('.tab').forEach(t => {
     const mgrOnly = ['stock', 'staff', 'reports', 'customers', 'items'].includes(t.dataset.t);
     const noTables = t.dataset.t === 'tables' && !hasTables;   // مطعم تيك أواي/دليفري بس
-    const delivOnly = t.dataset.t === 'delivery' && !!hasTables; // الدليفري للمطاعم اللي ملهاش طاولات
-    t.classList.toggle('hide', (mgrOnly && !isMgr()) || noTables || delivOnly);
+    const hasDelivery = (cfgFull.zones || []).some(z => z && z.name); // التوصيل متاح فعلًا في المنيو؟
+    const noDelivery = t.dataset.t === 'delivery' && !hasDelivery;
+    t.classList.toggle('hide', (mgrOnly && !isMgr()) || noTables || noDelivery);
   });
 }
 document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
