@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07110d">
+<title>منيو مطعمك أونلاين — بسلّة وأوردرات جاهزة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800;900&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07110d;--bg2:#0a1a13;--card:#10261a;--gold:#d9b46a;--gold-soft:#eed9ab;--ink:#f5efe3;--muted:#a3b7ab;--line:rgba(217,180,106,.22)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Tajawal',system-ui,sans-serif;line-height:1.7}
+.wrap{max-width:560px;margin:0 auto;padding-bottom:50px}
+.top{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--line)}
+.top b{font-family:'Cairo';font-size:15px}
+.top span{font-size:11.5px;color:var(--muted)}
+.hero{padding:26px 18px 8px}
+.eyebrow{display:inline-block;font-size:12px;color:var(--gold-soft);border:1px solid var(--line);border-radius:999px;padding:5px 11px}
+h1{font-family:'Cairo';font-size:31px;line-height:1.25;margin:14px 0 10px;color:var(--gold-soft)}
+h1 em{font-style:normal;color:#fff}
+.lead{color:#dfe7e1;font-size:15px;margin:0 0 16px}
+.cta{display:flex;gap:10px;margin:16px 0 6px}
+.cta a{flex:1;text-align:center;text-decoration:none;border-radius:14px;padding:14px;font-family:'Cairo';font-weight:800;font-size:14.5px}
+.cta .primary{background:linear-gradient(135deg,#f0d9a5,#c99a49);color:#1c1406}
+.cta .ghost{border:1px solid var(--line);color:var(--gold-soft);background:rgba(217,180,106,.06)}
+.shot{margin:18px 0 6px;border-radius:20px;overflow:hidden;border:1px solid var(--line);background:#0a1a13}
+.shot img{display:block;width:100%}
+.shot .cap{font-size:11.5px;color:var(--muted);padding:9px 12px}
+section{padding:26px 18px 4px}
+h2{font-family:'Cairo';font-size:21px;margin:0 0 4px;color:var(--gold-soft)}
+.sub{color:var(--muted);font-size:13px;margin:0 0 14px}
+.grid{display:grid;gap:10px}
+.card{background:linear-gradient(180deg,var(--card),#0c1d15);border:1px solid rgba(217,180,106,.12);border-radius:16px;padding:13px 14px}
+.card h3{font-family:'Cairo';font-size:15px;margin:0 0 4px}
+.card p{margin:0;font-size:13px;color:var(--muted);line-height:1.65}
+.cmp{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+.cmp th,.cmp td{padding:11px 10px;border-bottom:1px solid rgba(217,180,106,.12);text-align:right;vertical-align:top}
+.cmp th{font-family:'Cairo';font-size:12.5px;color:var(--muted);font-weight:700}
+.cmp td:first-child{color:var(--ink)}
+.cmp .yes{color:#9fe0b3}
+.cmp .no{color:#d9a99a}
+.prices{display:grid;gap:12px}
+.price{background:linear-gradient(180deg,#123024,#0b1b14);border:1px solid var(--line);border-radius:18px;padding:16px}
+.price.best{border-color:var(--gold);box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.price .tag{font-size:11px;color:#1c1406;background:linear-gradient(135deg,#f0d9a5,#c99a49);border-radius:999px;padding:3px 10px;font-family:'Cairo';font-weight:800;display:inline-block;margin-bottom:8px}
+.price h3{font-family:'Cairo';font-size:18px;margin:0 0 2px}
+.price .num{font-family:'Cairo';font-size:30px;font-weight:900;color:var(--gold-soft);margin:6px 0 2px}
+.price .num small{font-size:13px;color:var(--muted);font-weight:500}
+.price ul{margin:10px 0 0;padding:0 18px 0 0;font-size:13px;color:#dbe5de}
+.price li{margin-bottom:6px}
+.note{font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;margin-top:22px}
+footer{padding:26px 18px;border-top:1px solid var(--line);color:var(--muted);font-size:12px;text-align:center}
+footer b{color:var(--gold-soft);font-family:'Cairo'}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><b>نكست ديجيتال</b><span>منيو أونلاين للمطاعم</span></div>
+
+  <div class="hero">
+    <span class="eyebrow">للمطاعم اللي بتوصّل أو بتسلّم من الفرع</span>
+    <h1>منيو مطعمك بقى <em>موقع بسلّة</em>… والأوردر بيوصلك جاهز</h1>
+    <p class="lead">العميل يختار ويحدد الكمية والخيارات والعنوان والوقت، ويبعت الأوردر على واتسابك كامل — وفي نفس اللحظة الأوردر بيتسجل في شاشة عندك في المطبخ.</p>
+    <div class="cta">
+      <a class="primary" href="#prices">شوف الأسعار</a>
+      <a class="ghost" href="https://nextdigital-eg.github.io/nd-menu/" target="_blank" rel="noopener">شوف منيو تجريبي</a>
+    </div>
+  </div>
+
+  <div class="shot">
+    <img src="offer/menu-home.jpg" alt="منيو مطعم على الموبايل" loading="lazy">
+    <div class="cap">المنيو: صور أكل حقيقية، ثيم المطعم، شريط أقسام ثابت تحت، وكارت لكل صنف بخياراته.</div>
+  </div>
+
+  <section>
+    <h2>إيه اللي بيعمله</h2>
+    <p class="sub">مش صورة منيو — ده موقع كامل للمطعم بلينك خاص.</p>
+    <div class="grid">
+      <div class="card"><h3>سلّة حقيقية</h3><p>الصنف + الخيارات (نوع الخبز، الإضافات) + الكمية + الإجمالي، والسعر بيتحدّث مع كل اختيار.</p></div>
+      <div class="card"><h3>رسوم التوصيل والحد الأدنى</h3><p>مناطق التوصيل ورسومها بتتحسب في الإجمالي من أول لحظة، والمنطقة اللي برّه النطاق بتتحول لاستلام.</p></div>
+      <div class="card"><h3>الأوردر كامل قبل ما يتبعت</h3><p>الاسم والموبايل والعنوان ومنطقة التوصيل والوقت (حالًا أو وقت محدد) وطريقة الدفع — كله جوه السلة.</p></div>
+      <div class="card"><h3>رسالة واتساب جاهزة</h3><p>العميل بيدوس زرار واحد، ورسالة منظمة بتوصل لك فيها كل حاجة ورقم أوردر.</p></div>
+      <div class="card"><h3>سجل أوردرات للمطبخ</h3><p>شاشة عندك: جديد / بيتحضر / خرج / تم، صوت لما ييجي أوردر، وعداد في عنوان الصفحة، وطباعة بون.</p></div>
+      <div class="card"><h3>بيانات على جهازك</h3><p>لو النت قطع، السجل بيفضل شغال بآخر نسخة، وأي تغيير حالة بيتزامن أول ما النت يرجع.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>الفرق عن «منيو واتساب» العادي</h2>
+    <p class="sub">المنيو اللي بيتبعت صورة أو PDF أو رسالة طويلة على واتساب.</p>
+    <table class="cmp">
+      <tr><th></th><th>منيو صورة / PDF</th><th>منيو أونلاين بسلّة</th></tr>
+      <tr><td>العميل يشوف الأسعار والصور</td><td class="yes">أيوه</td><td class="yes">أيوه</td></tr>
+      <tr><td>يختار خيارات وكمية والإجمالي يتحسب</td><td class="no">لأ — بيكتب في الشات</td><td class="yes">أيوه</td></tr>
+      <tr><td>العنوان والموبايل والوقت</td><td class="no">انت بتسأل واحد واحد</td><td class="yes">بيتجمعوا قبل الإرسال</td></tr>
+      <tr><td>رسوم التوصيل في الإجمالي</td><td class="no">بتتحسب في الشات</td><td class="yes">بتتحسب أوتوماتيك</td></tr>
+      <tr><td>الأوردر متسجل ومتابَع</td><td class="no">بيضيع بين الرسايل</td><td class="yes">سجل بحالات + طباعة</td></tr>
+      <tr><td>شكل المطعم</td><td class="no">صورة واحدة</td><td class="yes">موقع بلينك وثيم بلون المطعم</td></tr>
+    </table>
+  </section>
+
+  <div class="shot">
+    <img src="offer/menu-orders.jpg" alt="سجل أوردرات المطعم" loading="lazy">
+    <div class="cap">سجل الأوردرات عند المطعم: كل أوردر بحالته وتفاصيله وزرار طباعة.</div>
+  </div>
+
+  <section id="prices">
+    <h2>الأسعار</h2>
+    <p class="sub">مرة واحدة — والاستضافة سنة كاملة على حسابنا.</p>
+    <div class="prices">
+      <div class="price">
+        <h3>نسخة جاهزة</h3>
+        <div class="num">٢٥٠٠ <small>ج.م</small></div>
+        <p class="sub" style="margin:2px 0 0">إحنا بنحط اسم المطعم ولوجو وأصناف وأسعار، وانت بتبعت الصور.</p>
+        <ul>
+          <li>لينك خاص للمطعم + سجل أوردرات بمفتاح</li>
+          <li>تعديل الأصناف والأسعار ومناطق التوصيل</li>
+          <li>رسوم التوصيل والحد الأدنى</li>
+          <li>تسليم في ٢٤–٤٨ ساعة</li>
+        </ul>
+      </div>
+      <div class="price best">
+        <span class="tag">الأكثر طلبًا</span>
+        <h3>نسخة كاملة بالتركيب</h3>
+        <div class="num">٤٥٠٠ <small>ج.م</small></div>
+        <p class="sub" style="margin:2px 0 0">إحنا بنصوّر الأصناف ونظبط المنيو واللينك، ونسلّمك جاهز.</p>
+        <ul>
+          <li>كل اللي في النسخة الجاهزة</li>
+          <li>تصوير الأصناف (جلسة تصوير في المطعم)</li>
+          <li>كتابة الأوصاف والعروض وترتيب الأقسام</li>
+          <li>تدريب المطبخ على شاشة الأوردرات + بون طباعة</li>
+          <li>متابعة أول أسبوع وتعديلات مجانية</li>
+        </ul>
+      </div>
+    </div>
+    <p class="note">الأسعار للنسخة الواحدة للمطعم الواحد. الاستضافة والدعم بعد السنة الأولى: ٢٥٠ ج.م/شهر أو ٢٠٠٠ ج.م/سنة. الدفع كاش أو تحويل.</p>
+  </section>
+
+  <section>
+    <h2>جاهز تشوفه على منيو مطعمك؟</h2>
+    <p class="sub">ابعت اسم المطعم والمنطقة، ونجهزلك نسخة تجريبية بأصنافك خلال يوم.</p>
+    <div class="cta"><a class="primary" href="https://wa.me/201041665487?text=%D8%B9%D8%A7%D9%8A%D8%B2%20%D9%85%D9%86%D9%8A%D9%88%20%D8%A3%D9%88%D9%86%D9%84%D8%A7%D9%8A%D9%86%20%D9%84%D9%84%D9%85%D8%B7%D8%B9%D9%85" target="_blank" rel="noopener">كلّمنا على واتساب</a></div>
+  </section>
+
+  <footer><b>نكست ديجيتال</b> — منيو أونلاين للمطاعم · الإسكندرية</footer>
+</div>
+</body>
+</html>
