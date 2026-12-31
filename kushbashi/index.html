@@ -905,7 +905,7 @@ function boot() {
   setTimeout(spy, 200);
   if (!R.api || !R.slug) return;
   const cacheKey = 'cfg_' + R.slug;
-  fetch(R.api + '/menu?slug=' + encodeURIComponent(R.slug))
+  fetch(R.api + '/menu?slug=' + encodeURIComponent(R.slug) + '&_=' + Date.now(), { cache: 'no-store' })
     .then(r => (r.ok ? r.json() : null))
     .then(cfg => {
       if (!cfg) return;
