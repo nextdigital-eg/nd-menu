@@ -83,7 +83,7 @@ button{font-family:inherit}
   border-radius:999px;padding:2px 8px;font-weight:700;display:inline-block;margin-bottom:6px}
 
 /* ---------- menu sections ---------- */
-.sec{padding:24px 16px 2px;scroll-margin-top:64px}
+.sec{padding:24px 16px 2px;scroll-margin-top:116px}
 .sec-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:12px}
 .sec-title{font-family:'Cairo';font-size:22px;font-weight:800;margin:0;color:var(--gold-soft)}
 .sec-count{font-size:12px;color:var(--muted)}
@@ -114,18 +114,18 @@ button{font-family:inherit}
 .add-btn:active{transform:scale(.985)}
 
 /* ---------- bottom tabs + cart ---------- */
-.tabbar{position:fixed;bottom:0;left:0;right:0;z-index:60;background:rgba(6,15,11,.97);
-  backdrop-filter:blur(16px);border-top:1px solid var(--line-soft);
-  padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
-.tabbar-inner{max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(var(--tabs,5),minmax(0,1fr));gap:6px}
+.tabbar{position:sticky;top:58px;z-index:38;background:rgba(6,15,11,.94);
+  backdrop-filter:blur(16px);border-bottom:1px solid var(--line-soft);
+  padding:8px 10px;margin-bottom:2px}
+.tabbar-inner{max-width:520px;margin:0 auto;display:grid;position:relative;grid-template-columns:repeat(var(--tabs,5),minmax(0,1fr));gap:6px}
 .tab{padding:9px 2px;border-radius:999px;border:1px solid transparent;background:transparent;
   color:var(--muted);font-size:12px;font-family:'Cairo';font-weight:700;white-space:nowrap;overflow:hidden;
   text-overflow:ellipsis;cursor:pointer;transition:.15s;text-align:center}
-.tabbar-inner.many{display:flex;overflow-x:auto;scrollbar-width:none}
+.tabbar-inner.many{display:flex;overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(to left,transparent 0,#000 20px,#000 calc(100% - 20px),transparent 100%);mask-image:linear-gradient(to left,transparent 0,#000 20px,#000 calc(100% - 20px),transparent 100%)}
 .tabbar-inner.many::-webkit-scrollbar{display:none}
 .tabbar-inner.many .tab{flex:0 0 auto;padding:9px 14px}
-.tab.on{background:rgba(217,180,106,.16);color:var(--gold-soft);border-color:var(--line)}
-.cart-fab{position:fixed;bottom:calc(76px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%) translateY(20px);
+.tab.on{background:linear-gradient(180deg,rgba(217,180,106,.30),rgba(217,180,106,.18));color:#fff6e2;border-color:rgba(217,180,106,.55);font-weight:800}
+.cart-fab{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%) translateY(20px);
   z-index:70;width:min(488px,calc(100% - 28px));display:flex;align-items:center;justify-content:space-between;gap:12px;
   background:linear-gradient(135deg,#f0d9a5,#c08f3e);color:#1a1305;border:0;border-radius:16px;padding:13px 16px;
   font-family:'Cairo';font-weight:800;font-size:14px;box-shadow:0 12px 34px rgba(0,0,0,.55);
@@ -237,6 +237,8 @@ body.sheet-open .toast.on{transform:translate(-50%,0)}
     <button class="top-btn" type="button" id="topOrderBtn">اطلب الآن</button>
   </header>
 
+  <nav class="tabbar" aria-label="أقسام المنيو"><div class="tabbar-inner" id="tabbar"></div></nav>
+
   <main>
     <section class="hero" id="hero"></section>
     <div class="rail-head"><h2>الأكثر طلبًا</h2><span>اختيارات الزباين</span></div>
@@ -255,7 +257,7 @@ body.sheet-open .toast.on{transform:translate(-50%,0)}
     <span id="fabTotal">0 ج.م</span>
   </button>
 
-  <nav class="tabbar" aria-label="أقسام المنيو"><div class="tabbar-inner" id="tabbar"></div></nav>
+  
 
   <div class="backdrop" id="backdrop"></div>
   <section class="sheet" id="sheet" aria-label="السلة">
