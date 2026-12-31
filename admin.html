@@ -221,6 +221,19 @@ main{padding:14px}
       <div class="hint" id="qrHint" style="margin:10px 0 0;text-align:center"></div>
     </div>
     <div class="card">
+      <h3>الطاولات والمناطق</h3>
+      <div class="hint">لكل منطقة اسمها وعدد طاولاتها. كل طاولة ليها كود QR بيفتح المنيو ومعاه المنطقة والرقم.</div>
+      <div class="row" style="margin-bottom:10px">
+        <label class="choice" style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="svDinein" style="width:auto"><span>على الطاولة</span></label>
+      </div>
+      <div id="areas"></div>
+      <button class="addsm" id="btnArea">+ إضافة منطقة</button>
+      <div class="linkrow" style="margin-top:12px">
+        <a id="tblPdf" target="_blank">تحميل كروت الطاولات PDF</a>
+      </div>
+      <div class="hint" id="tblHint" style="margin-top:8px"></div>
+    </div>
+    <div class="card">
       <h3>روابط سريعة</h3>
       <div class="linkrow" id="quickLinks"></div>
     </div>
@@ -485,6 +498,8 @@ function normalize() {
   cfg.zones = cfg.zones || [];
   cfg.theme = cfg.theme || { accent: '#d9b46a' };
   cfg.payment = cfg.payment || { cashOnDelivery: true, onlineUrl: '' };
+  cfg.areas = cfg.areas || [];
+  cfg.service = cfg.service || { delivery: true, pickup: true, dinein: false };
 }
 
 /* ================= الحفظ ================= */
@@ -511,7 +526,7 @@ $('#btnSave').onclick = save;
 function renderAll() {
   $('#hName').textContent = cfg.name || 'إدارة المنيو';
   $('#hSub').textContent = (cfg.items.length) + ' صنف · ' + slug;
-  renderCats(); renderChips(); renderItems(); renderShop(); renderDel(); renderPays(); renderQr(); renderLinks();
+  renderCats(); renderChips(); renderItems(); renderShop(); renderDel(); renderPays(); renderQr(); renderTables(); renderLinks();
   pushPreview();
 }
 
@@ -640,6 +655,37 @@ $('#btnZone').onclick = () => { cfg.zones.push({ name: '', fee: 15 }); renderDel
 $('#fMin').oninput = e => { cfg.minOrder = Number(e.target.value) || 0; markDirty(); };
 $('#fPrep').oninput = e => { cfg.prepTime = Number(e.target.value) || 30; markDirty(); };
 
+
+function renderTables() {
+  const box = $('#areas'); if (!box) return;
+  $('#svDinein').checked = !!(cfg.service && cfg.service.dinein);
+  box.innerHTML = '';
+  cfg.areas.forEach((a, i) => {
+    const row = document.createElement('div');
+    row.className = 'choice';
+    row.innerHTML = `<input value="${escapeHtml(a.name || '')}" placeholder="اسم المنطقة (مثال: قسم النساء فقط)">` +
+      `<input type="number" value="${a.tables || 0}" min="0" step="1" placeholder="عدد الطاولات">` +
+      `<button class="del">✕</button>`;
+    row.children[0].oninput = e => { a.name = e.target.value; markDirty(); };
+    row.children[1].oninput = e => { a.tables = Math.max(0, Number(e.target.value) || 0); markDirty(); };
+    row.children[2].onclick = () => { cfg.areas.splice(i, 1); renderTables(); markDirty(); };
+    box.appendChild(row);
+  });
+  const total = cfg.areas.reduce((n, a) => n + (a.tables || 0), 0);
+  const pdf = tableCardsUrl();
+  const a = $('#tblPdf');
+  if (total && pdf) { a.href = pdf; a.style.display = ''; $('#tblHint').textContent = total + ' طاولة في ' + cfg.areas.length + ' منطقة.'; }
+  else { a.removeAttribute('href'); a.style.display = 'none'; $('#tblHint').textContent = 'ضيف منطقة وعدد طاولات عشان الكروت تتولّد.'; }
+}
+
+function tableCardsUrl() {
+  const base = location.href.replace(/[^/]*$/, '');
+  const dir = (slug === 'beit-el-fahm') ? base : base + slug + '/';
+  return total ? dir + 'tables.pdf?v=' + Date.now() : '';
+}
+let total = 0;
+$('#btnArea').onclick = () => { cfg.areas.push({ id: 'a' + Math.random().toString(36).slice(2, 6), name: '', tables: 0 }); renderTables(); markDirty(); };
+$('#svDinein').onchange = e => { cfg.service = cfg.service || {}; cfg.service.dinein = e.target.checked; markDirty(); };
 
 const PAY_DEF = [
   { id: 'cash', name: 'كاش عند التسليم', kind: 'cash' },
