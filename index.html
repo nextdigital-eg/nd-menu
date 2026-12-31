@@ -161,18 +161,34 @@ button{font-family:inherit}
 .payline button{border:1px solid var(--line);background:rgba(217,180,106,.12);color:var(--gold-soft);
   border-radius:999px;padding:6px 11px;font-size:11.5px;font-family:'Cairo';font-weight:700;cursor:pointer}
 
-.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 12px}
+.seg{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:14px 0 12px}
 .seg button{border:1px solid var(--line-soft);background:rgba(255,255,255,.03);color:var(--muted);border-radius:12px;
   padding:11px 6px;font-family:'Cairo';font-weight:700;font-size:12.5px;cursor:pointer;transition:.15s}
 .seg button.on{background:rgba(217,180,106,.16);border-color:var(--gold);color:var(--gold-soft)}
 .field{margin-bottom:10px}
 .field label{display:block;font-size:11.5px;color:var(--muted);margin-bottom:6px}
-.field input,.field textarea{width:100%;background:#0e2419;border:1px solid var(--line-soft);border-radius:12px;
-  color:var(--ink);padding:12px;font-family:inherit;font-size:14px;outline:none}
+.field input,.field textarea,.field select{width:100%;background:#0e2419;border:1px solid var(--line-soft);border-radius:12px;
+  color:var(--ink);padding:12px;font-family:inherit;font-size:14px;outline:none;appearance:none}
+.field select{background-image:linear-gradient(45deg,transparent 50%,var(--gold) 50%),linear-gradient(135deg,var(--gold) 50%,transparent 50%);
+  background-position:calc(0% + 18px) calc(50% + 2px),calc(0% + 13px) calc(50% + 2px);
+  background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-inline-start:34px}
 .field input:focus,.field textarea:focus{border-color:var(--gold)}
 .field textarea{min-height:64px;resize:vertical}
 .err{color:var(--warn);font-size:11.5px;margin-top:5px;display:none}
 .err.on{display:block}
+.zone-warn{border:1px solid rgba(255,180,162,.4);background:rgba(255,180,162,.08);color:#ffc9bc;
+  border-radius:12px;padding:10px 12px;font-size:12px;line-height:1.6;margin:0 0 10px}
+.pickup-note{border:1px solid var(--line-soft);background:rgba(217,180,106,.06);border-radius:12px;
+  padding:11px 12px;font-size:12.5px;color:var(--muted);margin-bottom:10px}
+.confirm{text-align:center;padding:16px 6px 10px}
+.c-kicker{font-size:12px;color:var(--muted);margin:0 0 6px;letter-spacing:.4px}
+.c-no{font-family:'Cairo';font-weight:900;font-size:44px;line-height:1;color:var(--gold-soft);letter-spacing:2px}
+.c-sub{font-size:13px;color:var(--muted);margin:10px 0 4px}
+.c-total{font-size:13px;color:var(--ink);margin:6px 0 18px}
+.c-actions{display:flex;gap:10px}
+.c-actions button{flex:1}
+.c-new{margin-top:14px;background:transparent;border:1px solid var(--line);color:var(--gold-soft);
+  border-radius:12px;padding:12px;font-family:'Cairo';font-weight:700;font-size:13px;width:100%;cursor:pointer}
 .totals{margin:12px 0 6px;border-top:1px solid var(--line-soft);padding-top:10px}
 .trow{display:flex;justify-content:space-between;font-size:13.5px;color:var(--muted);padding:4px 0}
 .trow.total{color:var(--ink);font-family:'Cairo';font-weight:800;font-size:16px;padding-top:8px}
@@ -193,10 +209,12 @@ button{font-family:inherit}
 /* ---------- footer + toast ---------- */
 .foot{padding:26px 18px 130px;text-align:center;color:var(--muted);font-size:12px;border-top:1px solid var(--line-soft);margin-top:26px}
 .foot b{color:var(--gold-soft);font-family:'Cairo'}
-.toast{position:fixed;bottom:calc(146px + env(safe-area-inset-bottom));left:50%;transform:translate(-50%,16px);
+.toast{position:fixed;bottom:calc(90px + env(safe-area-inset-bottom));left:50%;transform:translate(-50%,16px);
   background:#12301f;border:1px solid var(--line);color:var(--gold-soft);padding:10px 16px;border-radius:999px;
   font-size:12.5px;z-index:100;opacity:0;pointer-events:none;transition:.22s;white-space:nowrap}
 .toast.on{opacity:1;transform:translate(-50%,0)}
+body.sheet-open .toast{top:14px;bottom:auto}
+body.sheet-open .toast.on{transform:translate(-50%,0)}
 </style>
 </head>
 <body>
@@ -248,191 +266,12 @@ button{font-family:inherit}
   <div class="toast" id="toast"></div>
 </div>
 
+<script src="menu-data.js"></script>
 <script>
 /* ============================================================
    ١) إعدادات المطعم — عدّل هنا فقط
    كل مطعم = نسخة من الملف ده مع تعديل هذا الجزء
    ============================================================ */
-const RESTAURANT = {
-  name: "بيت الفحم",
-  tagline: "مشاوي على الفحم… وطعم بلدي أصيل",
-  about: "لحوم بلدي طازة تتشوى على الفحم كل يوم، وساندوتشات تتعمل على الطلب.",
-  logo: "",                       // مثال: "photos/logo.png" — لو فاضي بيظهر أول حرف من الاسم
-  cover: "photos/hero-grill.jpg",
-  address: "الإسكندرية – سموحة، شارع فوزي معاذ",
-  hours: "يوميًا من ١٢ الظهر لـ ٢ بعد منتصف الليل",
-  whatsapp: "201041665487",       // رقم واتساب المطعم بالكود الدولي بدون +
-  currency: "ج.م",
-  deliveryFee: 15,                // رسوم التوصيل
-  minOrder: 60,                   // أقل قيمة للتوصيل
-  payment: { cashOnDelivery: true, onlineUrl: "" },  // سيب onlineUrl فاضي لو الدفع كاش بس
-  categories: [
-    { id: "sandwiches", name: "ساندوتشات", short: "ساندوتشات" },
-    { id: "grills",     name: "مشاوي ووجبات", short: "مشاوي" },
-    { id: "starters",   name: "مقبلات", short: "مقبلات" },
-    { id: "drinks",     name: "مشروبات", short: "مشروبات" },
-    { id: "desserts",   name: "حلويات", short: "حلويات" }
-  ],
-  items: [
-    /* ---------- ساندوتشات ---------- */
-    {
-      id: "shawarma-beef", cat: "sandwiches", name: "شاورما لحم", price: 95,
-      img: "photos/shawarma-beef.jpg", badge: "الأكثر طلبًا", featured: true,
-      desc: "لحم بلدي متتبل ومتشوي على السيخ، مع طحينة وخيار مخلل.",
-      options: [
-        { type: "single", name: "نوع الخبز", choices: [
-          { name: "عربي", price: 0 }, { name: "صاج", price: 5 }, { name: "باجيت", price: 8 } ] },
-        { type: "multi", name: "إضافات", choices: [
-          { name: "جبنة شيدر", price: 12 }, { name: "بطاطس جوه الساندوتش", price: 8 },
-          { name: "مخلل زيادة", price: 0 }, { name: "حار", price: 0 } ] }
-      ]
-    },
-    {
-      id: "shawarma-chicken", cat: "sandwiches", name: "شاورما فراخ", price: 80,
-      img: "photos/shawarma-chicken.jpg",
-      desc: "فراخ متبلة على السيخ مع تومية وبطاطس، تتلف في خبز طازة.",
-      options: [
-        { type: "single", name: "نوع الخبز", choices: [
-          { name: "عربي", price: 0 }, { name: "صاج", price: 5 }, { name: "باجيت", price: 8 } ] },
-        { type: "multi", name: "إضافات", choices: [
-          { name: "جبنة شيدر", price: 10 }, { name: "بطاطس جوه الساندوتش", price: 8 },
-          { name: "مخلل زيادة", price: 0 }, { name: "حار", price: 0 } ] }
-      ]
-    },
-    {
-      id: "burger-double", cat: "sandwiches", name: "برجر دوبل", price: 165,
-      img: "photos/burger-double.jpg", badge: "الأكثر طلبًا", featured: true,
-      desc: "قطعتين لحم بقري مع جبنة شيدر سايحة وصوص البيت.",
-      options: [
-        { type: "single", name: "نوع الخبز", choices: [
-          { name: "بريوش", price: 0 }, { name: "كايزر", price: 0 }, { name: "بريوش بالسمسم", price: 5 } ] },
-        { type: "multi", name: "إضافات", choices: [
-          { name: "جبنة زيادة", price: 15 }, { name: "بيكون", price: 25 },
-          { name: "حلقات بصل", price: 10 }, { name: "مخلل", price: 0 } ] }
-      ]
-    },
-    {
-      id: "burger-classic", cat: "sandwiches", name: "برجر كلاسيك", price: 120,
-      img: "photos/burger-classic.jpg",
-      desc: "قطعة لحم ١٥٠ جرام، جبنة وخس وطماطم وصوص خاص.",
-      options: [
-        { type: "single", name: "نوع الخبز", choices: [
-          { name: "بريوش", price: 0 }, { name: "كايزر", price: 0 } ] },
-        { type: "multi", name: "إضافات", choices: [
-          { name: "جبنة زيادة", price: 12 }, { name: "بيكون", price: 25 } ] }
-      ]
-    },
-
-    /* ---------- مشاوي ووجبات ---------- */
-    {
-      id: "mixed-grill", cat: "grills", name: "مشاوي مشكلة", price: 420,
-      img: "photos/mixed-grill.jpg", badge: "الأكثر طلبًا", featured: true,
-      desc: "كباب وكفتة وشيش طاووق مع أرز بالخلطة وسلطة وخبز.",
-      options: [
-        { type: "single", name: "الحجم", choices: [
-          { name: "يكفي فردين", price: 0 }, { name: "يكفي ٤ أفراد", price: 380 } ] },
-        { type: "multi", name: "إضافات", choices: [
-          { name: "طحينة زيادة", price: 10 }, { name: "أرز زيادة", price: 25 }, { name: "خبز بلدي", price: 8 } ] }
-      ]
-    },
-    {
-      id: "shawarma-plate", cat: "grills", name: "صحن شاورما لحم", price: 230,
-      img: "photos/shawarma-plate.jpg",
-      desc: "شاورما لحم مقطعة على الصينية مع بطاطس ومخلل وطحينة وخبز.",
-      options: [
-        { type: "multi", name: "إضافات", choices: [
-          { name: "طحينة زيادة", price: 10 }, { name: "بطاطس زيادة", price: 20 }, { name: "جبنة سايحة", price: 15 } ] }
-      ]
-    },
-    {
-      id: "kofta", cat: "grills", name: "كفتة مشوية", price: 190,
-      img: "photos/kofta.jpg",
-      desc: "كفتة لحم بلدي مشوية على الفحم، مع طحينة وسلطة وخبز.",
-      options: [
-        { type: "multi", name: "إضافات", choices: [
-          { name: "طحينة زيادة", price: 10 }, { name: "أرز بالخلطة", price: 30 }, { name: "جبنة مشوية", price: 20 } ] }
-      ]
-    },
-    {
-      id: "shish-tawook", cat: "grills", name: "شيش طاووق", price: 175,
-      img: "photos/shish-tawook.jpg",
-      desc: "صدور فراخ متبلة بالزبادي والليمون، مع تومية وخبز.",
-      options: [
-        { type: "multi", name: "إضافات", choices: [
-          { name: "تومية زيادة", price: 8 }, { name: "بطاطس جانبية", price: 25 }, { name: "أرز", price: 30 } ] }
-      ]
-    },
-    {
-      id: "rice-chicken", cat: "grills", name: "رز بخاري بالفراخ", price: 155,
-      img: "photos/rice-chicken.jpg",
-      desc: "أرز بسمتي بالبهارات مع ربع فرخة مشوية وصوص.",
-      options: [
-        { type: "multi", name: "إضافات", choices: [
-          { name: "صوص زيادة", price: 5 }, { name: "سلطة", price: 10 }, { name: "زبادي بالخيار", price: 12 } ] }
-      ]
-    },
-
-    /* ---------- مقبلات ---------- */
-    {
-      id: "hummus", cat: "starters", name: "حمص بالطحينة", price: 55,
-      img: "photos/hummus.jpg",
-      desc: "حمص كريمي بالطحينة وزيت الزيتون، مع خبز محمص.",
-      options: [
-        { type: "multi", name: "إضافات", choices: [
-          { name: "صنوبر", price: 15 }, { name: "خبز زيادة", price: 5 } ] }
-      ]
-    },
-    {
-      id: "fattoush", cat: "starters", name: "فتوش", price: 60,
-      img: "photos/fattoush.jpg",
-      desc: "خس وطماطم وخيار ونعنع مع خبز محمص ودبس رمان.",
-      options: []
-    },
-    {
-      id: "fries", cat: "starters", name: "بطاطس مقلية", price: 45,
-      img: "photos/fries.jpg",
-      desc: "بطاطس مقرمشة بتوابل البيت مع صوص تومية.",
-      options: [
-        { type: "single", name: "الحجم", choices: [
-          { name: "وسط", price: 0 }, { name: "كبير", price: 15 } ] },
-        { type: "multi", name: "إضافات", choices: [
-          { name: "جبنة سايحة", price: 12 }, { name: "تومية زيادة", price: 5 } ] }
-      ]
-    },
-
-    /* ---------- مشروبات ---------- */
-    {
-      id: "mango", cat: "drinks", name: "عصير مانجو", price: 45,
-      img: "photos/mango.jpg",
-      desc: "مانجو طبيعي باللبن، يتعمل على الطلب.",
-      options: [
-        { type: "single", name: "الحجم", choices: [
-          { name: "وسط", price: 0 }, { name: "كبير", price: 10 } ] }
-      ]
-    },
-    {
-      id: "lemon-mint", cat: "drinks", name: "ليمون بالنعناع", price: 35,
-      img: "photos/lemon-mint.jpg",
-      desc: "ليمون طازة ونعنع مخفوق، ساقع على الآخر.",
-      options: [
-        { type: "single", name: "الحجم", choices: [
-          { name: "وسط", price: 0 }, { name: "كبير", price: 8 } ] }
-      ]
-    },
-
-    /* ---------- حلويات ---------- */
-    {
-      id: "kunafa", cat: "desserts", name: "كنافة بالكريمة", price: 75,
-      img: "photos/kunafa.jpg",
-      desc: "كنافة ناعمة بالكريمة والقشطة مع شربات خفيف.",
-      options: [
-        { type: "multi", name: "إضافات", choices: [
-          { name: "مكسرات", price: 10 }, { name: "قشطة زيادة", price: 12 } ] }
-      ]
-    }
-  ]
-};
-
 /* ============================================================
    ٢) الكود — مش محتاج تعدّل فيه
    ============================================================ */
@@ -445,7 +284,7 @@ const store = {
 };
 
 let cart = store.get('cart', []);
-let form = store.get('form', { type: 'delivery', address: '', name: '', phone: '', table: '', note: '', pay: 'cash' });
+let form = store.get('form', { type: 'delivery', zone: 'سموحة', address: '', name: '', phone: '', time: 'now', note: '', pay: 'cash' });
 let sent = false;
 
 /* ---- selections لكل صنف: { g0: choiceIndex, multi: Set } ---- */
@@ -648,9 +487,18 @@ function addToCart(id) {
 
 function persistCart() { store.set('cart', cart); }
 
+function zoneFee() {
+  if (form.type !== 'delivery') return 0;
+  const z = R.zones.find(x => x.name === form.zone);
+  return z ? z.fee : 0;
+}
+function zoneOk() {
+  if (form.type !== 'delivery') return true;
+  return R.zones.some(x => x.name === form.zone);
+}
 function cartTotals() {
   const sub = cart.reduce((s, l) => s + l.unit * l.qty, 0);
-  const fee = (form.type === 'delivery' && cart.length) ? R.deliveryFee : 0;
+  const fee = cart.length ? zoneFee() : 0;
   return { sub, fee, total: sub + fee, count: cart.reduce((s, l) => s + l.qty, 0) };
 }
 
@@ -682,32 +530,39 @@ function spy() {
   let current = secs[0] ? secs[0].dataset.cat : null;
   secs.forEach(s => { if (s.getBoundingClientRect().top <= 140) current = s.dataset.cat; });
   tabs.forEach(t => t.classList.toggle('on', t.dataset.tab === current));
-  const active = tabs.find(t => t.classList.contains('on'));
-  if (active) {
-    const bar = $('#tabbar');
-    const r = active.getBoundingClientRect(), br = bar.getBoundingClientRect();
-    if (r.left < br.left + 20 || r.right > br.right - 20) {
-      active.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
-    }
-  }
 }
 window.addEventListener('scroll', spy, { passive: true });
 
 /* ---------- sheet ---------- */
 function openSheet() {
+  sent = false;
+  $('#toast').classList.remove('on');
   renderSheet();
   $('#sheet').classList.add('on');
   $('#backdrop').classList.add('on');
+  document.body.classList.add('sheet-open');
   document.body.style.overflow = 'hidden';
 }
 function closeSheet() {
   $('#sheet').classList.remove('on');
   $('#backdrop').classList.remove('on');
+  document.body.classList.remove('sheet-open');
   document.body.style.overflow = '';
 }
 $('#sheetClose').addEventListener('click', closeSheet);
 $('#backdrop').addEventListener('click', closeSheet);
 $('#cartFab').addEventListener('click', openSheet);
+
+function slots() {
+  const out = [];
+  const start = new Date(Date.now() + R.prepTime * 60000);
+  start.setMinutes(Math.ceil(start.getMinutes() / 15) * 15, 0, 0);
+  for (let i = 0; i < 12; i++) {
+    out.push(new Date(start.getTime() + i * 15 * 60000)
+      .toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }));
+  }
+  return out;
+}
 
 function renderSheet() {
   const body = $('#sheetBody'), foot = $('#sheetFoot');
@@ -717,12 +572,28 @@ function renderSheet() {
     $('#browseBtn').addEventListener('click', () => { closeSheet(); document.querySelector('.sec').scrollIntoView({ behavior: 'smooth' }); });
     return;
   }
+  if (sent && lastOrder) {
+    body.innerHTML = `
+      <div class="confirm">
+        <p class="c-kicker">تم إرسال الأوردر</p>
+        <div class="c-no">${lastOrder.id}</div>
+        <p class="c-sub">ده رقم أوردرك — والأوردر اتسجل في سجل المطعم كـ«جديد».</p>
+        <div class="c-total">الإجمالي ${money(lastOrder.total)} · ${lastOrder.type === 'delivery' ? 'توصيل ' + lastOrder.zone : 'استلام من الفرع'} · ${lastOrder.slot}</div>
+        <div class="c-actions">
+          <button class="btn-primary" type="button" id="openLog">افتح سجل الأوردرات</button>
+          <button class="btn-ghost" type="button" id="resend">افتح واتساب تاني</button>
+        </div>
+        <button class="c-new" type="button" id="newOrder">ابدأ أوردر جديد</button>
+      </div>`;
+    foot.innerHTML = `<p class="hint" style="text-align:center">لو الرسالة ما اتبعتتش، دوس «افتح واتساب تاني» وابعت للمطعم.</p>`;
+    $('#openLog').addEventListener('click', () => window.open(orderLogUrl(), '_blank'));
+    $('#resend').addEventListener('click', () => window.open('https://wa.me/' + R.whatsapp + '?text=' + encodeURIComponent(orderText(lastOrder)), '_blank'));
+    $('#newOrder').addEventListener('click', () => { cart = []; sent = false; lastOrder = null; persistCart(); updateFab(); renderSheet(); });
+    return;
+  }
+
   const t = cartTotals();
   body.innerHTML = `
-    ${sent ? `<div class="sent"><h3>الأوردر جاهز على واتساب</h3>
-      <p>لو واتساب مفتحش معاك، دوس «افتح واتساب» وابعت الرسالة للمطعم.</p>
-      <div class="row"><button class="btn-primary" type="button" id="resend">افتح واتساب</button>
-      <button class="btn-ghost" type="button" id="newOrder">أوردر جديد</button></div></div>` : ''}
     <div id="lines">${cart.map((l, i) => `
       <div class="line">
         <img src="${l.img}" alt="${l.name}">
@@ -746,10 +617,17 @@ function renderSheet() {
     <div class="seg" id="seg">
       <button type="button" data-type="delivery" class="${form.type === 'delivery' ? 'on' : ''}">توصيل</button>
       <button type="button" data-type="pickup" class="${form.type === 'pickup' ? 'on' : ''}">استلام من الفرع</button>
-      <button type="button" data-type="table" class="${form.type === 'table' ? 'on' : ''}">على الطاولة</button>
     </div>
 
     <div id="fields"></div>
+
+    <div class="field">
+      <label for="f-time">${form.type === 'delivery' ? 'وقت التوصيل' : 'وقت الاستلام'}</label>
+      <select id="f-time">
+        <option value="now" ${form.time === 'now' ? 'selected' : ''}>حالًا (خلال ~${R.prepTime} دقيقة)</option>
+        ${slots().map(s => `<option value="${s}" ${form.time === s ? 'selected' : ''}>${s}</option>`).join('')}
+      </select>
+    </div>
 
     <div class="payline">
       <span>الدفع</span>
@@ -759,19 +637,20 @@ function renderSheet() {
     </div>
 
     <div class="field">
-      <label for="note">ملاحظات على الأوردر (اختياري)</label>
-      <textarea id="note" placeholder="مثال: من غير بصل، الصوص جنب">${form.note || ''}</textarea>
+      <label for="f-note">ملاحظات على الأوردر (اختياري)</label>
+      <textarea id="f-note" placeholder="مثال: من غير بصل، الصوص جنب">${form.note || ''}</textarea>
     </div>
 
     <div class="totals">
       <div class="trow"><span>المجموع</span><span>${money(t.sub)}</span></div>
-      ${t.fee ? `<div class="trow"><span>التوصيل</span><span>${money(t.fee)}</span></div>` : ''}
+      <div class="trow"><span>${form.type === 'delivery' ? 'التوصيل' + (form.zone ? ' — ' + form.zone : '') : 'استلام من الفرع'}</span>
+        <span>${form.type === 'delivery' ? money(t.fee) : 'بدون رسوم'}</span></div>
       <div class="trow total"><span>الإجمالي</span><span class="v">${money(t.total)}</span></div>
       ${form.type === 'delivery' && t.sub < R.minOrder ? `<p class="hint bad">أقل قيمة للتوصيل ${money(R.minOrder)} — زوّد ${money(R.minOrder - t.sub)} أو اختار استلام.</p>` : ''}
     </div>`;
 
   foot.innerHTML = `<button class="send-btn" type="button" id="sendBtn">ابعت الأوردر على واتساب</button>
-    <p class="hint" style="text-align:center;margin-top:8px">الرسالة بتوصل للمطعم كاملة: الأصناف والخيارات والكمية والإجمالي.</p>`;
+    <p class="hint" style="text-align:center;margin-top:8px">الرسالة بتوصل للمطعم كاملة، والأوردر بيتسجل في سجل المطعم برقم.</p>`;
 
   renderFields();
   bindSheet();
@@ -780,40 +659,46 @@ function renderSheet() {
 function renderFields() {
   const box = $('#fields');
   if (!box) return;
+  const zoneWarn = form.type === 'delivery' && !zoneOk();
   let html = '';
+  html += `<div class="field"><label for="f-name">الاسم</label>
+    <input id="f-name" type="text" placeholder="اسمك" value="${form.name || ''}">
+    <div class="err" id="err-name">اكتب اسمك.</div></div>
+    <div class="field"><label for="f-phone">رقم الموبايل</label>
+    <input id="f-phone" type="tel" inputmode="tel" placeholder="01xxxxxxxxx" value="${form.phone || ''}">
+    <div class="err" id="err-phone">اكتب رقم موبايل صحيح.</div></div>`;
+
   if (form.type === 'delivery') {
-    html += `<div class="field"><label for="f-address">العنوان بالتفصيل</label>
-      <textarea id="f-address" placeholder="الحي، الشارع، رقم العمارة، الدور، علامة مميزة">${form.address || ''}</textarea>
-      <div class="err" id="err-address">اكتب العنوان بالتفصيل عشان الدليفري يوصلك.</div></div>
-      <div class="field"><label for="f-phone">رقم الموبايل</label>
-      <input id="f-phone" type="tel" inputmode="tel" placeholder="01xxxxxxxxx" value="${form.phone || ''}">
-      <div class="err" id="err-phone">اكتب رقم موبايل صحيح.</div></div>`;
-  } else if (form.type === 'pickup') {
-    html += `<div class="field"><label for="f-name">الاسم</label>
-      <input id="f-name" type="text" placeholder="اسمك" value="${form.name || ''}">
-      <div class="err" id="err-name">اكتب اسمك.</div></div>
-      <div class="field"><label for="f-phone">رقم الموبايل</label>
-      <input id="f-phone" type="tel" inputmode="tel" placeholder="01xxxxxxxxx" value="${form.phone || ''}">
-      <div class="err" id="err-phone">اكتب رقم موبايل صحيح.</div></div>`;
+    html += `<div class="field"><label for="f-zone">منطقة التوصيل</label>
+      <select id="f-zone">
+        ${R.zones.map(z => `<option value="${z.name}" ${form.zone === z.name ? 'selected' : ''}>${z.name} — ${money(z.fee)}</option>`).join('')}
+        <option value="__out" ${form.zone === '__out' ? 'selected' : ''}>منطقة تانية (برّه النطاق)</option>
+      </select></div>
+      ${zoneWarn ? `<div class="zone-warn">المنطقة دي برّه نطاق التوصيل. اختار منطقة من القائمة، أو حوّل الأوردر لـ«استلام من الفرع».</div>` : ''}
+      <div class="field"><label for="f-address">العنوان بالتفصيل</label>
+      <textarea id="f-address" placeholder="الشارع، رقم العمارة، الدور، علامة مميزة">${form.address || ''}</textarea>
+      <div class="err" id="err-address">اكتب العنوان بالتفصيل عشان الدليفري يوصلك.</div></div>`;
   } else {
-    html += `<div class="field"><label for="f-table">رقم الطاولة</label>
-      <input id="f-table" type="text" inputmode="numeric" placeholder="مثال: ١٢" value="${form.table || ''}">
-      <div class="err" id="err-table">اكتب رقم الطاولة.</div></div>
-      <div class="field"><label for="f-name">الاسم (اختياري)</label>
-      <input id="f-name" type="text" placeholder="اسمك" value="${form.name || ''}"></div>`;
+    html += `<div class="pickup-note">الاستلام من: ${R.address}</div>`;
   }
   box.innerHTML = html;
 
-  box.querySelectorAll('input,textarea').forEach(el => {
+  box.querySelectorAll('input,textarea,select').forEach(el => {
     el.addEventListener('input', () => {
+      const k = el.id.replace('f-', '');
+      form[k === 'note' ? 'note' : k] = el.value;
+      store.set('form', form);
+      if (k === 'zone') { updateFab(); renderSheet(); }
+    });
+    el.addEventListener('change', () => {
       const k = el.id.replace('f-', '');
       form[k] = el.value;
       store.set('form', form);
-      if (k === 'note') form.note = el.value;
+      if (k === 'zone' || k === 'time') { updateFab(); renderSheet(); }
     });
   });
-  const note = $('#note');
-  if (note) note.addEventListener('input', () => { form.note = note.value; store.set('form', form); });
+  const note = $('#f-note');
+  if (note) note.addEventListener('input', () => { form.note = note.value; store.set('form', form) });
 }
 
 function bindSheet() {
@@ -822,7 +707,7 @@ function bindSheet() {
     const b = e.target.closest('[data-type]');
     if (!b) return;
     form.type = b.dataset.type; store.set('form', form);
-    renderSheet();
+    updateFab(); renderSheet();
   });
   const lines = $('#lines');
   if (lines) lines.addEventListener('click', e => {
@@ -839,98 +724,86 @@ function bindSheet() {
     if (d) { cart.splice(+d.dataset.del, 1); persistCart(); updateFab(); renderSheet(); }
   });
   const send = $('#sendBtn');
-  if (send) send.addEventListener('click', () => {
-    if (!validate()) return;
-    sendOrder();
-  });
-  const resend = $('#resend');
-  if (resend) resend.addEventListener('click', sendOrder);
+  if (send) send.addEventListener('click', () => { if (validate()) sendOrder(); });
   const paySwitch = $('#paySwitch');
   if (paySwitch) paySwitch.addEventListener('click', () => {
     form.pay = form.pay === 'online' ? 'cash' : 'online';
     store.set('form', form);
     renderSheet();
   });
-  const newOrder = $('#newOrder');
-  if (newOrder) newOrder.addEventListener('click', () => {
-    cart = []; sent = false; persistCart(); updateFab(); renderSheet();
-  });
 }
 
 function validate() {
-  const bad = [];
   document.querySelectorAll('.err').forEach(e => e.classList.remove('on'));
+  let ok = true;
+  if (!form.name || form.name.trim().length < 2) { $('#err-name')?.classList.add('on'); ok = false; }
+  if (!/^[0-9+\s-]{10,}$/.test(form.phone || '')) { $('#err-phone')?.classList.add('on'); ok = false; }
   if (form.type === 'delivery') {
-    if (!form.address || form.address.trim().length < 8) { $('#err-address')?.classList.add('on'); bad.push('address'); }
-    if (!/^[0-9+\s-]{10,}$/.test(form.phone || '')) { $('#err-phone')?.classList.add('on'); bad.push('phone'); }
-  } else if (form.type === 'pickup') {
-    if (!form.name || form.name.trim().length < 2) { $('#err-name')?.classList.add('on'); bad.push('name'); }
-    if (!/^[0-9+\s-]{10,}$/.test(form.phone || '')) { $('#err-phone')?.classList.add('on'); bad.push('phone'); }
-  } else {
-    if (!form.table || !form.table.trim()) { $('#err-table')?.classList.add('on'); bad.push('table'); }
+    if (!zoneOk()) { toast('المنطقة دي برّه نطاق التوصيل'); return false; }
+    if (!form.address || form.address.trim().length < 8) { $('#err-address')?.classList.add('on'); ok = false; }
+    const t = cartTotals();
+    if (t.sub < R.minOrder) { toast('أقل قيمة للتوصيل ' + money(R.minOrder)); return false; }
   }
-  const t = cartTotals();
-  if (form.type === 'delivery' && t.sub < R.minOrder) { toast('أقل قيمة للتوصيل ' + money(R.minOrder)); return false; }
-  return bad.length === 0;
+  if (!ok) toast('كمّل بياناتك الأول');
+  return ok;
 }
 
-function b64url(str) {
-  const bytes = new TextEncoder().encode(str);
-  let bin = '';
-  bytes.forEach(b => bin += String.fromCharCode(b));
-  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-}
+/* ---------- order ---------- */
+let lastOrder = null;
 
-function orderPayload() {
+function buildOrder() {
   const t = cartTotals();
   return {
-    r: R.name, id: String(Math.floor(10000 + Math.random() * 89999)), ts: Date.now(),
-    type: form.type, name: form.name || '', phone: form.phone || '',
-    address: form.address || '', table: form.table || '', note: form.note || '',
+    id: String(Math.floor(10000 + Math.random() * 89999)),
+    ts: Date.now(),
+    type: form.type,
+    zone: form.type === 'delivery' ? form.zone : '',
+    slot: form.time === 'now' ? 'حالًا' : form.time,
+    name: (form.name || '').trim(),
+    phone: (form.phone || '').trim(),
+    address: form.type === 'delivery' ? (form.address || '').trim() : '',
+    note: (form.note || '').trim(),
     pay: form.pay === 'online' ? 'online' : 'cash',
-    items: cart.map(l => ({ n: l.name, q: l.qty, p: l.unit * l.qty, o: l.opts.map(o => o.name) })),
+    items: cart.map(l => ({ n: itemById(l.id).name, q: l.qty, p: l.unit * l.qty, o: l.opts.map(o => o.name) })),
     sub: t.sub, fee: t.fee, total: t.total
   };
 }
 
 function orderLogUrl() {
-  const base = location.origin + location.pathname.replace(/[^/]*$/, '');
-  return base + 'orders.html#o=' + b64url(JSON.stringify(orderPayload()));
+  return location.origin + location.pathname.replace(/[^/]*$/, '') + 'orders.html';
 }
 
-function orderText() {
-  const t = cartTotals();
-  const typeLabel = { delivery: 'توصيل', pickup: 'استلام من الفرع', table: 'على الطاولة' }[form.type];
+function orderText(o) {
   const L = [];
-  L.push('*أوردر جديد من ' + R.name + '*');
+  L.push('*أوردر جديد رقم ' + o.id + '*');
+  L.push('*' + R.name + '*');
   L.push('');
-  cart.forEach(l => {
-    const opt = l.opts.length ? ' (' + l.opts.map(o => o.name).join('، ') + ')' : '';
-    L.push(`${l.qty}× ${l.name}${opt} — ${money(l.unit * l.qty)}`);
+  o.items.forEach(it => {
+    const opt = it.o.length ? ' (' + it.o.join('، ') + ')' : '';
+    L.push(`${it.q}× ${it.n}${opt} — ${money(it.p)}`);
   });
   L.push('');
-  L.push('المجموع: ' + money(t.sub));
-  if (t.fee) L.push('التوصيل: ' + money(t.fee));
-  L.push('*الإجمالي: ' + money(t.total) + '*');
+  L.push('المجموع: ' + money(o.sub));
+  L.push('التوصيل' + (o.zone ? ' (' + o.zone + ')' : '') + ': ' + (o.fee ? money(o.fee) : 'بدون رسوم'));
+  L.push('*الإجمالي: ' + money(o.total) + '*');
   L.push('');
-  L.push('نوع الطلب: ' + typeLabel);
-  if (form.type === 'delivery') L.push('العنوان: ' + form.address.trim());
-  if (form.type === 'table') L.push('رقم الطاولة: ' + form.table.trim());
-  if (form.name && form.name.trim()) L.push('الاسم: ' + form.name.trim());
-  if (form.phone && form.phone.trim()) L.push('الموبايل: ' + form.phone.trim());
-  if (form.note && form.note.trim()) L.push('ملاحظات: ' + form.note.trim());
-  L.push('الدفع: ' + (form.pay === 'online' ? 'أونلاين' : 'كاش عند التسليم'));
+  L.push('نوع الطلب: ' + (o.type === 'delivery' ? 'توصيل' : 'استلام من الفرع'));
+  if (o.address) L.push('العنوان: ' + o.address);
+  L.push('الوقت: ' + o.slot);
+  L.push('الاسم: ' + o.name);
+  L.push('الموبايل: ' + o.phone);
+  if (o.note) L.push('ملاحظات: ' + o.note);
+  L.push('الدفع: ' + (o.pay === 'online' ? 'أونلاين' : 'كاش عند التسليم'));
   L.push('');
   L.push('سجل الأوردر عند المطعم: ' + orderLogUrl());
   return L.join('\n');
 }
 
 function sendOrder() {
-  const url = 'https://wa.me/' + R.whatsapp + '?text=' + encodeURIComponent(orderText());
-  window.open(url, '_blank');
+  lastOrder = buildOrder();
+  window.open('https://wa.me/' + R.whatsapp + '?text=' + encodeURIComponent(orderText(lastOrder)), '_blank');
   sent = true;
   renderSheet();
-  toast('الأوردر اتجهز على واتساب');
 }
 
 /* ---------- misc ---------- */
