@@ -431,6 +431,7 @@ $('#reload').onclick = async () => { try { await loadOps(); await loadOrders(); 
 async function gate() {
   if (!slug) { $('#app').innerHTML = '<div class="card"><h2>محتاج رابط المطعم</h2><p class="muted">افتح الصفحة بـ ?slug=sketo</p></div>'; return; }
   const tabs = document.querySelector('.tabs'); if (tabs) tabs.style.display = 'none';
+  const sub0 = document.querySelector('#brand span'); if (sub0) sub0.textContent = 'لوحة التحكم';
   const rl = $('#reload'); if (rl) rl.style.display = 'none';
   try {
     const m = await (await fetch(API + '/menu?slug=' + encodeURIComponent(slug), { cache: 'no-store' })).json();
