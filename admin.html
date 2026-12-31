@@ -157,6 +157,11 @@ input[type=checkbox]{accent-color:#d9b46a;width:20px;height:20px}
       <div class="hint">الترتيب هنا هو نفسه ترتيب الشريط فوق في المنيو وترتيب السكاشن.</div>
       <div id="catsList"></div>
     </div>
+    <div class="card" id="noImgCard" style="display:none">
+      <h3>أصناف من غير صورة <span id="noImgCount" class="mini" style="background:#3a2a10;color:#e8cd8a;border:0"></span></h3>
+      <div class="hint">دي بتظهر في المنيو كارت نصي نضيف من غير أيقونة مكسورة. ارفع صورة لأي واحد بضغطة.</div>
+      <div id="noImgList"></div>
+    </div>
     <div class="chips" id="chips"></div>
     <div id="itemsList"></div>
     <button class="add" id="btnAdd">+ صنف جديد</button>
@@ -171,6 +176,7 @@ input[type=checkbox]{accent-color:#d9b46a;width:20px;height:20px}
         <div class="empty" id="logoEmpty">📷 اضغط لرفع اللوجو</div>
         <input type="file" accept="image/*" id="logoFile">
       </div>
+      <div class="hint">يفضّل صورة مربعة أو دايرة بخلفية شفافة. لو مرفعتش لوجو، المنيو بيستخدم أول حرف من اسم المطعم في دايرة دهبية — مش مربع فاضي.</div>
       <div class="field"><label>اسم المطعم</label><input id="fName"></div>
       <div class="field"><label>جملة قصيرة تحت الاسم</label><input id="fTagline"></div>
       <div class="field"><label>نبذة (تظهر في أول المنيو)</label><textarea id="fAbout"></textarea></div>
@@ -556,7 +562,38 @@ function renderChips() {
   cfg.categories.forEach(c => el.appendChild(mk(c.id, c.name)));
 }
 
+function renderNoImg() {
+  const box = $('#noImgList'), card = $('#noImgCard'), cnt = $('#noImgCount');
+  if (!box) return;
+  const miss = cfg.items.filter(it => !it.img);
+  card.style.display = miss.length ? '' : 'none';
+  cnt.textContent = miss.length + ' صنف';
+  box.innerHTML = '';
+  miss.forEach(it => {
+    const row = document.createElement('div');
+    row.className = 'item';
+    row.innerHTML = `<div class="ph">Aa</div>
+      <div class="info"><b>${escapeHtml(it.name || 'بدون اسم')}</b><span>${escapeHtml(catName(it.cat))}</span></div>
+      <div class="acts"><button class="mini" data-pick>رفع صورة</button></div>`;
+    const inp = document.createElement('input');
+    inp.type = 'file'; inp.accept = 'image/*'; inp.style.display = 'none';
+    row.appendChild(inp);
+    row.querySelector('[data-pick]').onclick = () => inp.click();
+    inp.onchange = async () => {
+      const f = inp.files && inp.files[0]; if (!f) return;
+      const btn = row.querySelector('[data-pick]');
+      btn.textContent = 'بيرفع…'; btn.disabled = true;
+      try {
+        const url = await uploadImage(f, 'i' + (it.id || Math.random().toString(36).slice(2, 8)));
+        it.img = url; renderNoImg(); renderItems(); markDirty();
+      } catch (e) { btn.textContent = 'فشل — جرّب تاني'; btn.disabled = false; }
+    };
+    box.appendChild(row);
+  });
+}
+
 function renderItems() {
+  renderNoImg();
   const el = $('#itemsList');
   el.innerHTML = '';
   const list = cfg.items.filter(it => curCat === 'all' || it.cat === curCat);
