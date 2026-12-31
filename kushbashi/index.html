@@ -2,7 +2,6 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#07110d">
 <title>منيو وطلب أونلاين</title>
@@ -76,6 +75,8 @@ button{font-family:inherit}
 .rail-card{flex:0 0 63%;scroll-snap-align:start;background:var(--card);border:1px solid var(--line-soft);
   border-radius:18px;overflow:hidden;cursor:pointer;text-align:start;padding:0;color:inherit}
 .rail-card img{width:100%;height:118px;object-fit:cover;display:block}
+.rail-card.no-img .rail-card-body{padding-top:16px;padding-bottom:16px}
+.rail-card.no-img{background:linear-gradient(160deg,rgba(217,180,106,.10),var(--card) 60%)}
 .rail-card-body{padding:10px 12px 12px}
 .rail-card-name{font-family:'Cairo';font-weight:700;font-size:14.5px;margin:0 0 4px}
 .rail-card-price{font-size:12.5px;color:var(--gold)}
@@ -171,7 +172,8 @@ button{font-family:inherit}
 .payline button{border:1px solid var(--line);background:rgba(217,180,106,.12);color:var(--gold-soft);
   border-radius:999px;padding:6px 11px;font-size:11.5px;font-family:'Cairo';font-weight:700;cursor:pointer}
 
-.seg{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:14px 0 12px}
+.seg{display:flex;gap:8px;margin:14px 0 12px}
+.seg button{flex:1 1 0}
 .seg button{border:1px solid var(--line-soft);background:rgba(255,255,255,.03);color:var(--muted);border-radius:12px;
   padding:11px 6px;font-family:'Cairo';font-weight:700;font-size:12.5px;cursor:pointer;transition:.15s}
 .seg button.on{background:rgba(217,180,106,.16);border-color:var(--gold);color:var(--gold-soft)}
@@ -297,6 +299,14 @@ const store = {
 
 let cart = store.get('cart', []);
 let form = store.get('form', { type: 'delivery', zone: 'سموحة', address: '', name: '', phone: '', time: 'now', note: '', pay: 'cash' });
+/* وضع «على الطاولة»: كود QR الطاولة بيفتح المنيو ومعاه ?area=&table= */
+const DINE = (() => {
+  const u = new URLSearchParams(location.search);
+  const t = (u.get('table') || '').trim();
+  if (!t) return null;
+  return { table: t.slice(0, 6), area: (u.get('area') || '').trim().slice(0, 40) };
+})();
+if (DINE) { form.type = 'dinein'; form.zone = ''; form.address = ''; store.set('form', form); }
 let sent = false;
 
 /* ---- selections لكل صنف: { g0: choiceIndex, multi: Set } ---- */
@@ -391,8 +401,8 @@ function renderRail() {
   const sec = $('#rail') && $('#rail').closest('section');
   if (sec) sec.style.display = feat.length ? '' : 'none';
   $('#rail').innerHTML = feat.map(it => `
-    <button class="rail-card" type="button" data-jump="${it.id}">
-      <img src="${it.img}" alt="${it.name}" loading="lazy">
+    <button class="rail-card${it.img ? '' : ' no-img'}" type="button" data-jump="${it.id}">
+      ${it.img ? `<img src="${it.img}" alt="${it.name}" loading="lazy">` : ''}
       <div class="rail-card-body">
         ${it.badge ? `<span class="rail-card-tag">${it.badge}</span>` : ''}
         <p class="rail-card-name">${it.name}</p>
@@ -534,13 +544,16 @@ function addToCart(id) {
 
 function persistCart() { store.set('cart', cart); }
 
+function dineOn() { return !!(R.service && R.service.dinein) || !!DINE; }
+function delivOn() { return (R.zones || []).some(z => z && z.name && Number.isFinite(Number(z.fee))); }
 function zoneFee() {
-  if (form.type !== 'delivery') return 0;
+  if (form.type !== 'delivery' || !delivOn()) return 0;
   const z = R.zones.find(x => x.name === form.zone);
   return z ? z.fee : 0;
 }
 function zoneOk() {
   if (form.type !== 'delivery') return true;
+  if (!delivOn()) return false;
   return R.zones.some(x => x.name === form.zone);
 }
 function cartTotals() {
@@ -663,14 +676,15 @@ function renderSheet() {
       </div>`).join('')}</div>
 
     <div class="seg" id="seg">
-      <button type="button" data-type="delivery" class="${form.type === 'delivery' ? 'on' : ''}">توصيل</button>
+      ${dineOn() ? `<button type="button" data-type="dinein" class="${form.type === 'dinein' ? 'on' : ''}">على الطاولة</button>` : ''}
+      ${delivOn() ? `<button type="button" data-type="delivery" class="${form.type === 'delivery' ? 'on' : ''}">توصيل</button>` : ''}
       <button type="button" data-type="pickup" class="${form.type === 'pickup' ? 'on' : ''}">استلام من الفرع</button>
     </div>
 
     <div id="fields"></div>
 
     <div class="field">
-      <label for="f-time">${form.type === 'delivery' ? 'وقت التوصيل' : 'وقت الاستلام'}</label>
+      <label for="f-time">${form.type === 'delivery' ? 'وقت التوصيل' : (form.type === 'dinein' ? 'وقت التحضير' : 'وقت الاستلام')}</label>
       <select id="f-time">
         <option value="now" ${form.time === 'now' ? 'selected' : ''}>حالًا (خلال ~${R.prepTime} دقيقة)</option>
         ${slots().map(s => `<option value="${s}" ${form.time === s ? 'selected' : ''}>${s}</option>`).join('')}
@@ -692,7 +706,7 @@ function renderSheet() {
 
     <div class="totals">
       <div class="trow"><span>المجموع</span><span>${money(t.sub)}</span></div>
-      <div class="trow"><span>${form.type === 'delivery' ? 'التوصيل' + (form.zone ? ' — ' + form.zone : '') : 'استلام من الفرع'}</span>
+      <div class="trow"><span>${form.type === 'delivery' ? 'التوصيل' + (form.zone ? ' — ' + form.zone : '') : (form.type === 'dinein' ? 'على الطاولة' + (DINE ? ' ' + DINE.table : '') : 'استلام من الفرع')}</span>
         <span>${form.type === 'delivery' ? money(t.fee) : 'بدون رسوم'}</span></div>
       <div class="trow total"><span>الإجمالي</span><span class="v">${money(t.total)}</span></div>
       ${form.type === 'delivery' && t.sub < R.minOrder ? `<p class="hint bad">أقل قيمة للتوصيل ${money(R.minOrder)} — زوّد ${money(R.minOrder - t.sub)} أو اختار استلام.</p>` : ''}
@@ -717,7 +731,9 @@ function renderFields() {
     <input id="f-phone" type="tel" inputmode="tel" placeholder="01xxxxxxxxx" value="${form.phone || ''}">
     <div class="err" id="err-phone">اكتب رقم موبايل صحيح.</div></div>`;
 
-  if (form.type === 'delivery') {
+  if (form.type === 'dinein') {
+    html += `<div class="pickup-note">${DINE ? (DINE.area ? DINE.area + ' — ' : '') + 'طاولة ' + DINE.table : 'اختار الطاولة من الكود اللي على الطاولة.'}</div>`;
+  } else if (form.type === 'delivery') {
     html += `<div class="field"><label for="f-zone">منطقة التوصيل</label>
       <select id="f-zone">
         ${R.zones.map(z => `<option value="${z.name}" ${form.zone === z.name ? 'selected' : ''}>${z.name} — ${money(z.fee)}</option>`).join('')}
@@ -805,6 +821,8 @@ function buildOrder() {
     id: String(Math.floor(10000 + Math.random() * 89999)),
     ts: Date.now(),
     type: form.type,
+    area: form.type === 'dinein' && DINE ? DINE.area : '',
+    table: form.type === 'dinein' && DINE ? DINE.table : '',
     zone: form.type === 'delivery' ? form.zone : '',
     slot: form.time === 'now' ? 'حالًا' : form.time,
     name: (form.name || '').trim(),
@@ -814,7 +832,7 @@ function buildOrder() {
     pay: form.pay,
     payName: (curPay() || {}).name || 'كاش عند التسليم',
     payInfo: [(curPay() || {}).detail, (curPay() || {}).note].filter(Boolean).join(' · '),
-    items: cart.map(l => ({ n: itemById(l.id).name, q: l.qty, p: l.unit * l.qty, o: l.opts.map(o => o.name) })),
+    items: cart.map(l => ({ n: itemById(l.id).name, q: l.qty, p: l.unit * l.qty, o: l.opts.map(o => o.name), i: l.id })),
     sub: t.sub, fee: t.fee, total: t.total
   };
 }
@@ -837,7 +855,8 @@ function orderText(o) {
   L.push('التوصيل' + (o.zone ? ' (' + o.zone + ')' : '') + ': ' + (o.fee ? money(o.fee) : 'بدون رسوم'));
   L.push('*الإجمالي: ' + money(o.total) + '*');
   L.push('');
-  L.push('نوع الطلب: ' + (o.type === 'delivery' ? 'توصيل' : 'استلام من الفرع'));
+  L.push('نوع الطلب: ' + (o.type === 'delivery' ? 'توصيل' : (o.type === 'dinein' ? 'على الطاولة' : 'استلام من الفرع')));
+  if (o.type === 'dinein') L.push((o.area ? o.area + ' — ' : '') + 'طاولة ' + (o.table || ''));
   if (o.address) L.push('العنوان: ' + o.address);
   L.push('الوقت: ' + o.slot);
   L.push('الاسم: ' + o.name);
@@ -925,6 +944,7 @@ function applyCfg(cfg) {
   cart = cart.filter(l => itemById(l.id));
   store.set('cart', cart);
   if (!payMethods().some(p => p.id === form.pay)) { form.pay = payMethods()[0].id; store.set('form', form); }
+  if (!delivOn() && form.type === 'delivery') { form.type = 'pickup'; form.zone = ''; store.set('form', form); }
   if (!(R.zones || []).some(z => z.name === form.zone)) {
     form.zone = (R.zones && R.zones[0] && R.zones[0].name) || '';
     store.set('form', form);
