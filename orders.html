@@ -30,6 +30,15 @@ h1 span{color:var(--gold-soft)}
 .filters button{flex:0 0 auto;border:1px solid var(--line-soft);background:transparent;color:var(--muted);
   border-radius:999px;padding:7px 13px;font-family:'Cairo';font-size:12px;font-weight:700;cursor:pointer}
 .filters button.on{background:rgba(217,180,106,.16);border-color:var(--gold);color:var(--gold-soft)}
+.paste-wrap{padding:12px 16px 0}
+.paste-toggle{width:100%;border:1px dashed var(--line);background:rgba(217,180,106,.06);color:var(--gold-soft);
+  border-radius:12px;padding:11px;font-family:'Cairo';font-weight:700;font-size:12.5px;cursor:pointer}
+.paste-panel{display:none;margin-top:10px}
+.paste-panel.open{display:block}
+.paste-panel textarea{width:100%;min-height:104px;background:#0e2419;border:1px solid var(--line-soft);border-radius:12px;
+  color:var(--ink);padding:11px;font-family:inherit;font-size:13px;resize:vertical;box-sizing:border-box}
+.paste-btn{width:100%;margin-top:8px;border:0;border-radius:12px;padding:12px;font-family:'Cairo';font-weight:800;
+  background:linear-gradient(135deg,#f0d9a5,#c99a49);color:#1c1406;cursor:pointer}
 .list{padding:10px 16px 0}
 .order{background:linear-gradient(180deg,var(--card),var(--card2));border:1px solid var(--line-soft);border-radius:16px;
   padding:12px 13px;margin-bottom:12px}
@@ -39,6 +48,7 @@ h1 span{color:var(--gold-soft)}
 .status{font-size:11px;font-family:'Cairo';font-weight:700;border-radius:999px;padding:4px 10px;white-space:nowrap}
 .status.new{background:rgba(240,200,120,.16);color:var(--new);border:1px solid rgba(240,200,120,.35)}
 .status.prep{background:rgba(143,184,255,.14);color:var(--prep);border:1px solid rgba(143,184,255,.32)}
+.status.out{background:rgba(217,180,106,.16);color:var(--gold-soft);border:1px solid rgba(217,180,106,.35)}
 .status.done{background:rgba(127,220,154,.14);color:var(--ok);border:1px solid rgba(127,220,154,.3)}
 .o-items{border-top:1px dashed var(--line-soft);border-bottom:1px dashed var(--line-soft);padding:8px 0;margin-bottom:8px}
 .o-item{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:3px 0}
@@ -86,54 +96,107 @@ h1 span{color:var(--gold-soft)}
     <button type="button" data-f="all" class="on">الكل</button>
     <button type="button" data-f="new">جديد</button>
     <button type="button" data-f="prep">بيتحضر</button>
+    <button type="button" data-f="out">خرج</button>
     <button type="button" data-f="done">تم</button>
   </div>
 
+  <div class="paste-wrap">
+    <button id="pasteToggle" class="paste-toggle" type="button">+ أضف أوردر من رسالة واتساب</button>
+    <div class="paste-panel" id="pastePanel">
+      <textarea id="pasteBox" placeholder="انسخ رسالة الأوردر من واتساب (من «أوردر جديد رقم…» لآخر سطر) والصقها هنا"></textarea>
+      <button id="pasteBtn" type="button" class="paste-btn">سجّل الأوردر</button>
+    </div>
+  </div>
   <div class="list" id="list"></div>
 </div>
 <div class="toast" id="toast"></div>
 <div id="receipt"></div>
 
+<script src="menu-data.js"></script>
 <script>
+const R = window.RESTAURANT || { name: 'المطعم', zones: [], items: [] };
 const KEY = 'orders_v1';
 let orders = [];
 let filter = 'all';
-let restName = 'المطعم';
+const restName = R.name;
 
 function load() { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { return []; } }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(orders)); } catch (e) {} }
 
-function unb64url(s) {
-  s = s.replace(/-/g, '+').replace(/_/g, '/');
-  while (s.length % 4) s += '=';
-  const bin = atob(s);
-  const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
-  return new TextDecoder().decode(bytes);
-}
-
-function readIncoming() {
-  const h = location.hash || '';
-  const m = h.match(/[#&]o=([^&]+)/);
-  if (!m) return null;
-  try {
-    const o = JSON.parse(unb64url(m[1]));
-    history.replaceState(null, '', location.pathname);
-    return o;
-  } catch (e) { return null; }
-}
-
 const money = n => Number(n).toLocaleString('en-US') + ' ج.م';
 const timeOf = ts => new Date(ts).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
-const typeLabel = { delivery: 'توصيل', pickup: 'استلام من الفرع', table: 'على الطاولة' };
-const statusLabel = { new: 'جديد', prep: 'بيتحضر', done: 'تم' };
+const typeLabel = { delivery: 'توصيل', pickup: 'استلام من الفرع' };
+const statusLabel = { new: 'جديد', prep: 'بيتحضر', out: 'خرج', done: 'تم' };
+
+const num = s => Number(String(s).replace(/[^\d]/g, '')) || 0;
+
+function parseMessage(raw) {
+  const text = String(raw || '').replace(/\u200f|\u200e/g, '');
+  const lines = text.split('\n').map(l => l.replace(/\*/g, '').trim()).filter(Boolean);
+  const get = re => { for (const l of lines) { const m = l.match(re); if (m) return m; } return null; };
+  const idm = get(/أوردر جديد رقم\s*(\d+)/);
+  if (!idm) return null;
+
+  const items = [];
+  for (const l of lines) {
+    const m = l.match(/^(\d+)\s*[×x]\s*(.+?)(?:\s*\((.+)\))?\s*[—–-]\s*([\d,]+)\s*ج\.م/);
+    if (m) items.push({ q: Number(m[1]), n: m[2].trim(), o: m[3] ? m[3].split('،').map(s => s.trim()) : [], p: num(m[4]) });
+  }
+  const totalM = get(/الإجمالي:\s*([\d,]+)/);
+  const subM = get(/المجموع:\s*([\d,]+)/);
+  const feeM = get(/التوصيل(?:\s*\((.+?)\))?:\s*(بدون رسوم|[\d,]+)/);
+  const typeM = get(/نوع الطلب:\s*(.+)/);
+  const addrM = get(/العنوان:\s*(.+)/);
+  const slotM = get(/الوقت:\s*(.+)/);
+  const nameM = get(/الاسم:\s*(.+)/);
+  const phoneM = get(/الموبايل:\s*(.+)/);
+  const noteM = get(/ملاحظات:\s*(.+)/);
+  const payM = get(/الدفع:\s*(.+)/);
+
+  return {
+    r: restName,
+    id: idm[1],
+    ts: Date.now(),
+    type: (typeM && typeM[1].includes('استلام')) ? 'pickup' : 'delivery',
+    zone: (feeM && feeM[1]) ? feeM[1] : '',
+    slot: slotM ? slotM[1] : '',
+    name: nameM ? nameM[1] : '',
+    phone: phoneM ? phoneM[1] : '',
+    address: addrM ? addrM[1] : '',
+    note: noteM ? noteM[1] : '',
+    pay: (payM && payM[1].includes('أونلاين')) ? 'online' : 'cash',
+    items,
+    sub: subM ? num(subM[1]) : 0,
+    fee: (feeM && feeM[2] !== 'بدون رسوم') ? num(feeM[2]) : 0,
+    total: totalM ? num(totalM[1]) : 0,
+    status: 'new'
+  };
+}
+
+function addFromText(raw) {
+  const o = parseMessage(raw);
+  if (!o) { flashMsg('مش لاقي أوردر في النص — اتأكد إنك لصقت الرسالة كاملة.'); return false; }
+  if (orders.some(x => x.id === o.id)) { flashMsg('الأوردر رقم ' + o.id + ' متسجل قبل كده.'); return false; }
+  orders.unshift(o);
+  save(); render();
+  flashMsg('تم تسجيل أوردر رقم ' + o.id);
+  return true;
+}
+
+function flashMsg(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('on');
+  clearTimeout(flashMsg._t);
+  flashMsg._t = setTimeout(() => t.classList.remove('on'), 2600);
+}
 
 function render() {
   const list = document.getElementById('list');
   const shown = orders.filter(o => filter === 'all' || o.status === filter);
   if (!shown.length) {
     list.innerHTML = `<div class="empty"><b>مفيش أوردرات هنا</b>
-      لما العميل يبعت الأوردر على واتساب، دوس على لينك «سجل الأوردر عند المطعم» اللي في آخر الرسالة،
-      والأوردر هيظهر هنا وتقدر تأكده وتطبع البون.</div>`;
+      انسخ رسالة الأوردر من واتساب، والصقها فوق في «أضف أوردر من رسالة واتساب»، وهيظهر هنا بكل تفاصيله.</div>`;
   } else {
     list.innerHTML = shown.map(o => `
       <div class="order">
@@ -147,16 +210,19 @@ function render() {
         <div class="o-items">
           ${o.items.map(it => `<div class="o-item"><div>${it.q}× ${it.n}${it.o && it.o.length ? `<span class="opt">${it.o.join(' · ')}</span>` : ''}</div><div>${money(it.p)}</div></div>`).join('')}
         </div>
-        ${o.type === 'delivery' && o.address ? `<div class="o-meta">العنوان: <b>${o.address}</b></div>` : ''}
-        ${o.type === 'table' && o.table ? `<div class="o-meta">الطاولة: <b>${o.table}</b></div>` : ''}
+        ${o.zone ? `<div class="o-meta">المنطقة: <b>${o.zone}</b></div>` : ''}
+        ${o.address ? `<div class="o-meta">العنوان: <b>${o.address}</b></div>` : ''}
+        ${o.slot ? `<div class="o-meta">الوقت: <b>${o.slot}</b></div>` : ''}
         ${o.name ? `<div class="o-meta">الاسم: <b>${o.name}</b></div>` : ''}
         ${o.phone ? `<div class="o-meta">الموبايل: <b>${o.phone}</b></div>` : ''}
         ${o.note ? `<div class="o-meta">ملاحظات: <b>${o.note}</b></div>` : ''}
         <div class="o-meta">الدفع: <b>${o.pay === 'online' ? 'أونلاين' : 'كاش عند التسليم'}</b></div>
         <div class="o-total"><span>الإجمالي${o.fee ? ' (شامل التوصيل)' : ''}</span><span class="v">${money(o.total)}</span></div>
         <div class="actions">
-          ${o.status !== 'prep' && o.status !== 'done' ? `<button type="button" class="primary" data-set="prep" data-id="${o.id}">ابدأ التحضير</button>` : ''}
-          ${o.status === 'prep' ? `<button type="button" class="primary" data-set="done" data-id="${o.id}">تم التسليم</button>` : ''}
+          ${o.status === 'new' ? `<button type="button" class="primary" data-set="prep" data-id="${o.id}">ابدأ التحضير</button>` : ''}
+          ${o.status === 'prep' && o.type === 'delivery' ? `<button type="button" class="primary" data-set="out" data-id="${o.id}">خرج مع الدليفري</button>` : ''}
+          ${o.status === 'prep' && o.type !== 'delivery' ? `<button type="button" class="primary" data-set="done" data-id="${o.id}">تم الاستلام</button>` : ''}
+          ${o.status === 'out' ? `<button type="button" class="primary" data-set="done" data-id="${o.id}">تم التسليم</button>` : ''}
           ${o.status === 'done' ? `<button type="button" data-set="prep" data-id="${o.id}">رجّعه بيتحضر</button>` : ''}
           <button type="button" data-print="${o.id}">طباعة</button>
           <button type="button" class="ghost" data-del="${o.id}">حذف</button>
@@ -179,11 +245,7 @@ document.getElementById('list').addEventListener('click', e => {
     return;
   }
   const del = e.target.closest('[data-del]');
-  if (del) {
-    orders = orders.filter(x => x.id !== del.dataset.del);
-    save(); render();
-    return;
-  }
+  if (del) { orders = orders.filter(x => x.id !== del.dataset.del); save(); render(); return; }
   const pr = e.target.closest('[data-print]');
   if (pr) printOrder(pr.dataset.print);
 });
@@ -194,6 +256,16 @@ document.getElementById('filters').addEventListener('click', e => {
   filter = b.dataset.f;
   document.querySelectorAll('#filters button').forEach(x => x.classList.toggle('on', x === b));
   render();
+});
+
+document.getElementById('pasteBtn').addEventListener('click', () => {
+  const ta = document.getElementById('pasteBox');
+  if (!ta.value.trim()) { flashMsg('الصق رسالة الأوردر الأول'); return; }
+  if (addFromText(ta.value)) { ta.value = ''; document.getElementById('pastePanel').classList.remove('open'); }
+});
+
+document.getElementById('pasteToggle').addEventListener('click', () => {
+  document.getElementById('pastePanel').classList.toggle('open');
 });
 
 function printOrder(id) {
@@ -207,8 +279,9 @@ function printOrder(id) {
     ${o.items.map(it => `<div class="r-line"><span>${it.q}× ${it.n}${it.o && it.o.length ? ' (' + it.o.join('، ') + ')' : ''}</span><span>${money(it.p)}</span></div>`).join('')}
     ${o.fee ? `<div class="r-line"><span>توصيل</span><span>${money(o.fee)}</span></div>` : ''}
     <div class="r-line r-total"><span>الإجمالي</span><span>${money(o.total)}</span></div>
+    ${o.zone ? `<div class="r-line"><span>المنطقة</span><span>${o.zone}</span></div>` : ''}
     ${o.address ? `<div class="r-line"><span>العنوان</span><span>${o.address}</span></div>` : ''}
-    ${o.table ? `<div class="r-line"><span>الطاولة</span><span>${o.table}</span></div>` : ''}
+    ${o.slot ? `<div class="r-line"><span>الوقت</span><span>${o.slot}</span></div>` : ''}
     ${o.phone ? `<div class="r-line"><span>الموبايل</span><span>${o.phone}</span></div>` : ''}
     ${o.note ? `<div class="r-line"><span>ملاحظات</span><span>${o.note}</span></div>` : ''}
     <div class="r-line"><span>الدفع</span><span>${o.pay === 'online' ? 'أونلاين' : 'كاش عند التسليم'}</span></div>
@@ -218,21 +291,6 @@ function printOrder(id) {
 
 /* boot */
 orders = load();
-const incoming = readIncoming();
-if (incoming) {
-  restName = incoming.r || restName;
-  incoming.status = 'new';
-  if (!orders.some(o => o.id === incoming.id)) {
-    orders.unshift(incoming);
-    save();
-    const t = document.getElementById('toast');
-    t.textContent = 'وصل أوردر جديد #' + incoming.id;
-    t.classList.add('on');
-    setTimeout(() => t.classList.remove('on'), 2400);
-  }
-} else if (orders.length) {
-  restName = orders[0].r || restName;
-}
 render();
 </script>
 </body>
