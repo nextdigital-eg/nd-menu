@@ -228,9 +228,6 @@ main{padding:14px}
       </div>
       <div id="areas"></div>
       <button class="addsm" id="btnArea">+ إضافة منطقة</button>
-      <div class="linkrow" style="margin-top:12px">
-        <a id="tblPdf" target="_blank">تحميل كروت الطاولات PDF</a>
-      </div>
       <div class="hint" id="tblHint" style="margin-top:8px"></div>
     </div>
     <div class="card">
@@ -671,18 +668,10 @@ function renderTables() {
     row.children[2].onclick = () => { cfg.areas.splice(i, 1); renderTables(); markDirty(); };
     box.appendChild(row);
   });
-  const total = cfg.areas.reduce((n, a) => n + (a.tables || 0), 0);
-  const pdf = tableCardsUrl();
-  const a = $('#tblPdf');
-  if (total && pdf) { a.href = pdf; a.style.display = ''; $('#tblHint').textContent = total + ' طاولة في ' + cfg.areas.length + ' منطقة.'; }
-  else { a.removeAttribute('href'); a.style.display = 'none'; $('#tblHint').textContent = 'ضيف منطقة وعدد طاولات عشان الكروت تتولّد.'; }
+  total = cfg.areas.reduce((n, a) => n + (a.tables || 0), 0);
+  $('#tblHint').textContent = total ? (total + ' طاولة في ' + cfg.areas.length + ' منطقة. كروت QR لكل طاولة جاية في التحديث اللي بعده.') : 'ضيف منطقة وعدد طاولات.';
 }
 
-function tableCardsUrl() {
-  const base = location.href.replace(/[^/]*$/, '');
-  const dir = (slug === 'beit-el-fahm') ? base : base + slug + '/';
-  return total ? dir + 'tables.pdf?v=' + Date.now() : '';
-}
 let total = 0;
 $('#btnArea').onclick = () => { cfg.areas.push({ id: 'a' + Math.random().toString(36).slice(2, 6), name: '', tables: 0 }); renderTables(); markDirty(); };
 $('#svDinein').onchange = e => { cfg.service = cfg.service || {}; cfg.service.dinein = e.target.checked; markDirty(); };
