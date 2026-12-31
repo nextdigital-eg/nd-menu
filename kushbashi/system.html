@@ -92,6 +92,7 @@ padding:10px 18px;border-radius:999px;font-weight:800;opacity:0;transition:.25s;
     <button class="tab" data-t="delivery">الدليفري</button>
     <button class="tab" data-t="stock">المخزون</button>
     <button class="tab" data-t="staff">الموظفين</button>
+    <button class="tab" data-t="items">الأصناف</button>
     <button class="tab" data-t="customers">العملاء</button>
     <button class="tab" data-t="reports">التقارير</button>
   </div>
@@ -242,7 +243,7 @@ async function loadMenu() {
     const j = await apiGet('/admin/menu');
     cfgFull = j.cfg || {};
     if (j.cfg) {
-      menuItems = (j.cfg.items || []).map(x => ({ id: x.id, name: x.name }));
+      menuItems = (j.cfg.items || []).map(x => ({ id: x.id, name: x.name, price: x.price, img: x.img || '', cat: x.cat }));
       const nm = j.cfg.name || j.cfg.brand || '';
       if (nm && $('#brand')) $('#brand').childNodes[0].nodeValue = 'منظومة ' + nm;
       if (nm) document.title = 'منظومة ' + nm + ' — إدارة';
@@ -260,6 +261,7 @@ function view() {
   if (tab === 'staff') return vStaff();
   if (tab === 'reports') return vReports();
   if (tab === 'customers') return vCustomers();
+  if (tab === 'items') return vItems();
   return '';
 }
 
@@ -582,6 +584,155 @@ function exportCust() {
   toast('نزل الملف');
 }
 
+
+/* ============ إدارة المنيو ============ */
+let lastImg = null;
+function itemRow(i) {
+  const badge = i.soldOut ? ' <span class="pill warn">خلصان</span>' : '';
+  return '<div class="li" style="gap:8px;flex-wrap:wrap">' +
+    '<img src="' + esc(i.img || '') + '" alt="" style="width:52px;height:52px;border-radius:10px;object-fit:cover;background:#0d0f13;flex:0 0 52px" onerror="this.style.visibility=\'hidden\'">' +
+    '<div style="flex:1;min-width:110px"><b style="display:block;font-size:13.5px">' + esc(i.name) + badge + '</b>' +
+    '<span class="muted">' + money(i.price) + '</span></div>' +
+    '<div class="row" style="gap:4px">' +
+    '<button class="btn mini ghost" data-up="' + esc(i.id) + '">↑</button>' +
+    '<button class="btn mini ghost" data-down="' + esc(i.id) + '">↓</button>' +
+    '<button class="btn mini ghost" data-edit="' + esc(i.id) + '">تعديل</button>' +
+    '<button class="btn mini ghost" data-pic="' + esc(i.id) + '">صورة</button>' +
+    '<button class="btn mini ghost" data-hide="' + esc(i.id) + '">' + (i.soldOut ? 'متاح' : 'خلصان') + '</button>' +
+    '<button class="btn mini bad" data-del="' + esc(i.id) + '">حذف</button>' +
+    '</div></div>';
+}
+function vItems() {
+  const cats = cfgFull.categories || [];
+  const items = cfgFull.items || [];
+  const q = String(window.__iq || '').trim().toLowerCase();
+  const rows = items.filter(function (i) { return !q || String(i.name).toLowerCase().indexOf(q) >= 0; });
+  const byCat = {};
+  rows.forEach(function (i) { (byCat[i.cat] = byCat[i.cat] || []).push(i); });
+  const blocks = cats.map(function (c) {
+    const list = byCat[c.id] || [];
+    return '<div class="card"><div class="row" style="margin-bottom:8px">' +
+      '<h3 style="margin:0;flex:1">' + esc(c.name) + ' <span class="muted">(' + arNum(list.length) + ')</span></h3>' +
+      '<button class="btn mini ghost" data-cup="' + esc(c.id) + '">↑</button>' +
+      '<button class="btn mini ghost" data-cdown="' + esc(c.id) + '">↓</button>' +
+      '<button class="btn mini ghost" data-addto="' + esc(c.id) + '">+ صنف</button></div>' +
+      '<div class="list">' + (list.map(itemRow).join('') || '<p class="muted">مفيش أصناف في القسم ده.</p>') + '</div></div>';
+  }).join('');
+  return '<div class="card"><h2>إدارة المنيو</h2>' +
+    '<p class="muted" style="margin:0 0 10px">أي تغيير بيتحفظ على السيرفر وبيظهر في المنيو على طول.</p>' +
+    '<div class="row" style="margin-bottom:10px">' +
+    '<input id="iq" placeholder="دوّر على صنف" value="' + esc(window.__iq || '') + '" style="flex:1 1 150px">' +
+    '<button class="btn" id="addItem">+ صنف جديد</button>' +
+    '<button class="btn ghost" id="addCat">+ قسم جديد</button></div>' +
+    (lastImg ? '<div class="row" style="background:rgba(217,180,106,.08);border:1px solid rgba(217,180,106,.3);border-radius:12px;padding:8px 10px"><span class="muted" style="flex:1">غيّرت صورة «' + esc(lastImg.name) + '»</span><button class="btn mini ghost" id="undoPic">تراجع</button></div>' : '') +
+    '</div>' + blocks;
+}
+function newId(p) { return p + '-' + Math.random().toString(36).slice(2, 6); }
+async function saveCfg(msg) {
+  const r = await apiPut('/admin/menu', cfgFull);
+  if (r && r.ok) { toast(msg || 'اتحفظ'); await loadMenu(); render(); }
+  else toast((r && r.error) || 'مش اتحفظ');
+  return r;
+}
+function itemSheet(item, catId) {
+  const isNew = !item;
+  const it = item || { id: newId('it'), cat: catId || ((cfgFull.categories || [])[0] || {}).id, name: '', price: 0, desc: '', img: '', options: [] };
+  const g = (it.options || [])[0] || { name: '', choices: [] };
+  const catOpts = (cfgFull.categories || []).map(function (c) {
+    return '<option value="' + esc(c.id) + '"' + (c.id === it.cat ? ' selected' : '') + '>' + esc(c.name) + '</option>';
+  }).join('');
+  const box = document.createElement('div');
+  box.className = 'sheet';
+  box.innerHTML = '<div><h2 style="margin-bottom:10px">' + (isNew ? 'صنف جديد' : 'تعديل ' + esc(it.name)) + '</h2>' +
+    '<label class="muted" style="font-size:12px">الاسم</label><input id="fName" value="' + esc(it.name) + '" style="margin:4px 0 8px">' +
+    '<label class="muted" style="font-size:12px">السعر (ج.م)</label><input id="fPrice" type="number" min="0" step="1" inputmode="numeric" value="' + (Number(it.price) || 0) + '" style="margin:4px 0 8px">' +
+    '<label class="muted" style="font-size:12px">القسم</label><select id="fCat" style="margin:4px 0 8px">' + catOpts + '</select>' +
+    '<label class="muted" style="font-size:12px">وصف (اختياري)</label><input id="fDesc" value="' + esc(it.desc || '') + '" style="margin:4px 0 8px">' +
+    '<label class="muted" style="font-size:12px">اختيارات (اختياري)</label>' +
+    '<input id="fOptName" placeholder="اسم المجموعة" value="' + esc(g.name || '') + '" style="margin:4px 0 6px">' +
+    '<input id="fOpts" placeholder="شامي, بيتي بان" value="' + esc((g.choices || []).map(function (c) { return c.name; }).join(', ')) + '" style="margin:0 0 10px">' +
+    '<div class="row"><button class="btn" id="fSave" style="flex:1">حفظ</button><button class="btn ghost" id="fCancel">إلغاء</button></div></div>';
+  document.body.appendChild(box);
+  box.onclick = function (e) { if (e.target === box) closeSheet(); };
+  box.querySelector('#fCancel').onclick = closeSheet;
+  box.querySelector('#fSave').onclick = async function () {
+    const name = box.querySelector('#fName').value.trim();
+    const raw = String(box.querySelector('#fPrice').value).trim();
+    if (!name) return toast('اكتب اسم الصنف');
+    if (!/^\d+$/.test(raw)) return toast('السعر لازم رقم صحيح من غير كسور');
+    const price = Number(raw);
+    if (!isFinite(price) || price < 0) return toast('السعر ماينفعش يكون سالب');
+    const optName = box.querySelector('#fOptName').value.trim();
+    const opts = box.querySelector('#fOpts').value.split(',').map(function (x) { return x.trim(); }).filter(Boolean);
+    it.name = name; it.price = Math.round(price); it.cat = box.querySelector('#fCat').value;
+    it.desc = box.querySelector('#fDesc').value.trim();
+    it.options = (optName && opts.length) ? [{ name: optName, type: 'single', choices: opts.map(function (n) { return { name: n, price: 0 }; }) }] : [];
+    if (isNew) cfgFull.items.push(it);
+    closeSheet();
+    await saveCfg(isNew ? 'اتضاف' : 'اتعدل');
+  };
+}
+async function moveIn(arr, idx, dir) {
+  const k = idx + dir;
+  if (k < 0 || k >= arr.length) return false;
+  const t = arr[idx]; arr[idx] = arr[k]; arr[k] = t;
+  return true;
+}
+function pickPhoto(id) {
+  const item = (cfgFull.items || []).find(function (x) { return x.id === id; });
+  if (!item) return;
+  const inp = document.createElement('input');
+  inp.type = 'file'; inp.accept = 'image/*';
+  inp.onchange = function () { const f = inp.files && inp.files[0]; if (f) handlePhoto(item, f); };
+  inp.click();
+}
+async function handlePhoto(item, file) {
+  if (!/^image\//.test(file.type || '')) return toast('الملف ده مش صورة');
+  if (file.size > 8 * 1024 * 1024) return toast('الصورة أكبر من ٨ ميجا — اختار صورة أصغر');
+  const url = URL.createObjectURL(file);
+  const img = new Image();
+  try { await new Promise(function (res, rej) { img.onload = res; img.onerror = function () { rej(new Error('bad')); }; img.src = url; }); }
+  catch (e) { URL.revokeObjectURL(url); return toast('الصورة مش مقروءة — جرّب صورة تانية'); }
+  const side = Math.min(img.width, img.height);
+  const cv = document.createElement('canvas'); cv.width = 800; cv.height = 800;
+  cv.getContext('2d').drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 800, 800);
+  URL.revokeObjectURL(url);
+  const blob = await new Promise(function (r) { cv.toBlob(r, 'image/jpeg', 0.85); });
+  if (!blob) return toast('مش عارف أجهّز الصورة');
+  photoSheet(item, blob, cv.toDataURL('image/jpeg', 0.6));
+}
+function photoSheet(item, blob, preview) {
+  const box = document.createElement('div');
+  box.className = 'sheet';
+  box.innerHTML = '<div><h2 style="margin-bottom:6px">صورة ' + esc(item.name) + '</h2>' +
+    '<p class="muted" style="margin:0 0 10px">اتقصت مربعة (٨٠٠×٨٠٠) وحجمها ' + Math.round(blob.size / 1024) + ' كيلو.</p>' +
+    '<img src="' + preview + '" alt="" style="width:100%;border-radius:14px;display:block">' +
+    '<div class="row" style="margin-top:12px"><button class="btn" id="pSave" style="flex:1">حفظ الصورة</button>' +
+    '<button class="btn ghost" id="pCancel">إلغاء</button></div></div>';
+  document.body.appendChild(box);
+  box.onclick = function (e) { if (e.target === box) closeSheet(); };
+  box.querySelector('#pCancel').onclick = closeSheet;
+  box.querySelector('#pSave').onclick = async function () {
+    const btn = box.querySelector('#pSave');
+    btn.disabled = true; btn.textContent = 'بيتحفظ…';
+    try {
+      const r = await fetch(API + '/admin/upload?' + qsa() + '&id=' + encodeURIComponent(item.id),
+        { method: 'POST', headers: Object.assign({ 'Content-Type': 'image/jpeg' }, auth()), body: blob });
+      const j = await r.json();
+      if (!j.ok || !j.url) throw new Error(j.error || 'فشل الرفع');
+      const it = (cfgFull.items || []).find(function (x) { return x.id === item.id; });
+      const old = it ? it.img : '';
+      if (it) it.img = j.url;
+      const put = await apiPut('/admin/menu', cfgFull);
+      if (!put || !put.ok) throw new Error('اترفعت بس مش اتحفظت في المنيو');
+      lastImg = { id: item.id, name: item.name, old: old };
+      closeSheet(); toast('الصورة اتغيرت'); await loadMenu(); render();
+    } catch (e) {
+      btn.disabled = false; btn.textContent = 'حفظ الصورة';
+      toast(e.message || 'مش اتحفظت');
+    }
+  };
+}
 async function vReports() {
   const now = new Date();
   const start = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
@@ -656,6 +807,27 @@ function bind() {
     const seats = Number(prompt('عدد الكراسي', '4') || 4);
     ops.tables = (ops.tables || []).concat([{ id: uid('t'), name, area, seats }]);
     await apiPut('/ops', { ops: { tables: ops.tables } }); toast('اتضافت'); render();
+  };
+  const iq = $('#iq');
+  if (iq) iq.oninput = function () { window.__iq = iq.value; render(); };
+  document.querySelectorAll('[data-pic]').forEach(function (b) { b.onclick = function () { pickPhoto(b.dataset.pic); }; });
+  const addItemBtn = $('#addItem'); if (addItemBtn) addItemBtn.onclick = function () { itemSheet(null, null); };
+  document.querySelectorAll('[data-addto]').forEach(function (b) { b.onclick = function () { itemSheet(null, b.dataset.addto); }; });
+  document.querySelectorAll('[data-edit]').forEach(function (b) { b.onclick = function () { const it = (cfgFull.items || []).find(function (x) { return x.id === b.dataset.edit; }); if (it) itemSheet(it); }; });
+  document.querySelectorAll('[data-hide]').forEach(function (b) { b.onclick = async function () { const it = (cfgFull.items || []).find(function (x) { return x.id === b.dataset.hide; }); if (!it) return; it.soldOut = !it.soldOut; await saveCfg(it.soldOut ? 'اتعلّم خلصان' : 'رجع متاح'); }; });
+  document.querySelectorAll('[data-del]').forEach(function (b) { b.onclick = async function () { const id = b.dataset.del; const it = (cfgFull.items || []).find(function (x) { return x.id === id; }); if (!it) return; if (!confirm('نحذف «' + it.name + '» من المنيو نهائي؟')) return; cfgFull.items = cfgFull.items.filter(function (x) { return x.id !== id; }); await saveCfg('اتحذف'); }; });
+  document.querySelectorAll('[data-up]').forEach(function (b) { b.onclick = async function () { const arr = cfgFull.items || []; const idx = arr.findIndex(function (x) { return x.id === b.dataset.up; }); if (idx < 0) return; if (await moveIn(arr, idx, -1)) await saveCfg('اتظبط الترتيب'); }; });
+  document.querySelectorAll('[data-down]').forEach(function (b) { b.onclick = async function () { const arr = cfgFull.items || []; const idx = arr.findIndex(function (x) { return x.id === b.dataset.down; }); if (idx < 0) return; if (await moveIn(arr, idx, 1)) await saveCfg('اتظبط الترتيب'); }; });
+  document.querySelectorAll('[data-cup]').forEach(function (b) { b.onclick = async function () { const arr = cfgFull.categories || []; const idx = arr.findIndex(function (x) { return x.id === b.dataset.cup; }); if (idx < 0) return; if (await moveIn(arr, idx, -1)) await saveCfg('اتظبط ترتيب الأقسام'); }; });
+  document.querySelectorAll('[data-cdown]').forEach(function (b) { b.onclick = async function () { const arr = cfgFull.categories || []; const idx = arr.findIndex(function (x) { return x.id === b.dataset.cdown; }); if (idx < 0) return; if (await moveIn(arr, idx, 1)) await saveCfg('اتظبط ترتيب الأقسام'); }; });
+  const addCatBtn = $('#addCat'); if (addCatBtn) addCatBtn.onclick = async function () { const name = prompt('اسم القسم الجديد'); if (!name) return; const id = 'c' + Math.random().toString(36).slice(2, 6); cfgFull.categories = (cfgFull.categories || []).concat([{ id: id, name: name.trim(), short: name.trim().slice(0, 10) }]); await saveCfg('اتضاف قسم'); };
+  const undoPic = $('#undoPic');
+  if (undoPic) undoPic.onclick = async function () {
+    const it = (cfgFull.items || []).find(function (x) { return x.id === lastImg.id; });
+    if (!it) return;
+    it.img = lastImg.old || '';
+    const put = await apiPut('/admin/menu', cfgFull);
+    if (put && put.ok) { toast('رجعنا الصورة القديمة'); lastImg = null; await loadMenu(); render(); }
   };
   const cq = $('#cq');
   if (cq) cq.oninput = () => { custQ = cq.value; $('#custList').innerHTML = custList(); bindCust(); };
@@ -742,7 +914,7 @@ function applyRole() {
     ? 'طاولات · مطبخ · مخزون · عملاء · تقارير'
     : 'تيك أواي · دليفري · مطبخ · مخزون · عملاء · تقارير';
   document.querySelectorAll('.tab').forEach(t => {
-    const mgrOnly = ['stock', 'staff', 'reports', 'customers'].includes(t.dataset.t);
+    const mgrOnly = ['stock', 'staff', 'reports', 'customers', 'items'].includes(t.dataset.t);
     const noTables = t.dataset.t === 'tables' && !hasTables;   // مطعم تيك أواي/دليفري بس
     const delivOnly = t.dataset.t === 'delivery' && !!hasTables; // الدليفري للمطاعم اللي ملهاش طاولات
     t.classList.toggle('hide', (mgrOnly && !isMgr()) || noTables || delivOnly);
