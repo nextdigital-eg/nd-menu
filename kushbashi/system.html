@@ -430,6 +430,13 @@ $('#reload').onclick = async () => { try { await loadOps(); await loadOrders(); 
 /* ============ بوابة الدخول ============ */
 async function gate() {
   if (!slug) { $('#app').innerHTML = '<div class="card"><h2>محتاج رابط المطعم</h2><p class="muted">افتح الصفحة بـ ?slug=sketo</p></div>'; return; }
+  const tabs = document.querySelector('.tabs'); if (tabs) tabs.style.display = 'none';
+  const rl = $('#reload'); if (rl) rl.style.display = 'none';
+  try {
+    const m = await (await fetch(API + '/menu?slug=' + encodeURIComponent(slug), { cache: 'no-store' })).json();
+    const nm = m && (m.name || m.brand);
+    if (nm) { $('#brand').childNodes[0].nodeValue = 'منظومة ' + nm; document.title = 'منظومة ' + nm + ' — إدارة'; }
+  } catch (e) {}
   let st = { configured: false, session: false };
   try { const r = await fetch(API + '/auth/state?slug=' + encodeURIComponent(slug)); st = await r.json(); } catch (e) {}
   if (!st.configured) return setupScreen();
