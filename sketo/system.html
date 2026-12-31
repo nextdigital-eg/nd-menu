@@ -2731,15 +2731,17 @@ async function brandCardCanvas(t) {
   g.textAlign = 'center'; g.textBaseline = 'alphabetic';
   g.fillStyle = '#c6a66a';
   const bandTop = 598, bandBottom = 743, bandH = bandBottom - bandTop;
-  let fs = 200, track = 20;
+  const digitsOnly = /^[0-9]+$/.test(label);
+  let fs = digitsOnly ? 208 : 190, track = Math.round(fs * 0.1);
   const fits = (f, tr) => {
     g.font = '600 ' + f + 'px "PF Serif", Georgia, serif';
     const m = g.measureText(label);
     const w = m.width + tr * Math.max(0, label.length - 1);
-    const h = (m.actualBoundingBoxAscent || f * .7) + (m.actualBoundingBoxDescent || f * .2);
-    return w <= 900 && h <= bandH;
+    const asc0 = m.actualBoundingBoxAscent || f * .7;
+    const h = digitsOnly ? asc0 : asc0 + (m.actualBoundingBoxDescent || f * .2);
+    return w <= 900 && h <= bandH + 4;
   };
-  while (fs > 40 && !fits(fs, track)) { fs -= 4; track = Math.max(4, Math.round(fs * 0.1)); }
+  while (fs > 40 && !fits(fs, track)) { fs -= 2; track = Math.max(4, Math.round(fs * 0.1)); }
   g.font = '600 ' + fs + 'px "PF Serif", Georgia, serif';
   const mm = g.measureText(label);
   const asc = mm.actualBoundingBoxAscent || fs * .7, desc = mm.actualBoundingBoxDescent || fs * .2;
@@ -2752,7 +2754,7 @@ async function brandCardCanvas(t) {
   spaced('SCAN FOR THE MENU', W / 2, 1285, 30, 8, '400');
   if (b.footer) {
     g.fillStyle = '#8c7c5e';
-    spaced(b.footer, W / 2, 1432, 20, 5, '400');
+    spaced(b.footer, W / 2, 1432, 18.5, 4.5, '400');
   }
   return c;
 }
