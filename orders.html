@@ -269,7 +269,7 @@ function render() {
         ${o.name ? `<div class="o-meta">الاسم: <b>${o.name}</b></div>` : ''}
         ${o.phone ? `<div class="o-meta">الموبايل: <b>${o.phone}</b></div>` : ''}
         ${o.note ? `<div class="o-meta">ملاحظات: <b>${o.note}</b></div>` : ''}
-        <div class="o-meta">الدفع: <b>${o.pay === 'online' ? 'أونلاين' : 'كاش عند التسليم'}</b></div>
+        <div class="o-meta">الدفع: <b>${o.payName || (o.pay === 'online' ? 'أونلاين' : 'كاش عند التسليم')}</b></div>
         <div class="o-total"><span>الإجمالي${o.fee ? ' (شامل التوصيل)' : ''}</span><span class="v">${money(o.total)}</span></div>
         <div class="actions">
           ${o.status === 'new' ? `<button type="button" class="primary" data-set="prep" data-id="${o.id}">ابدأ التحضير</button>` : ''}
@@ -334,7 +334,7 @@ function printOrder(id) {
     ${o.slot ? `<div class="r-line"><span>الوقت</span><span>${o.slot}</span></div>` : ''}
     ${o.phone ? `<div class="r-line"><span>الموبايل</span><span>${o.phone}</span></div>` : ''}
     ${o.note ? `<div class="r-line"><span>ملاحظات</span><span>${o.note}</span></div>` : ''}
-    <div class="r-line"><span>الدفع</span><span>${o.pay === 'online' ? 'أونلاين' : 'كاش عند التسليم'}</span></div>
+    <div class="r-line"><span>الدفع</span><span>${o.payName || (o.pay === 'online' ? 'أونلاين' : 'كاش عند التسليم')}${o.payInfo ? ' — ' + o.payInfo : ''}</span></div>
     <p style="font-size:11px;margin-top:10px">شكرًا لطلبك — ${restName}</p>`;
   window.print();
 }
