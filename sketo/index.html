@@ -38,7 +38,7 @@ button{font-family:inherit}
 .logo-mark{width:44px;height:44px;object-fit:contain;border:0;background:transparent;border-radius:0}
 .brand-mark{display:block;width:min(56%,210px);height:auto;margin:0 auto 14px}
 /* اللوجو جوه صورة الهيرو، فوق على الشمال، بهالة سودة ناعمة وراه */
-.hero-logo{position:absolute;top:10px;left:16px;z-index:3;width:min(23%,88px);pointer-events:none}
+.hero-logo{position:absolute;top:12px;left:16px;z-index:3;width:min(17%,64px);pointer-events:none}
 .hero-logo .brand-mark{width:100%;margin:0;position:relative;z-index:1;filter:drop-shadow(0 1px 5px rgba(0,0,0,.55))}
 .logo-letter{width:42px;height:42px;border-radius:50%;border:1px solid var(--gold);display:grid;place-items:center;
   font-family:'Cairo';font-weight:800;font-size:18px;color:var(--gold-soft);background:radial-gradient(circle at 30% 20%,#1a3325,#0b1a13);flex:0 0 auto}
@@ -58,7 +58,7 @@ button{font-family:inherit}
 .eyebrow{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--gold-soft);
   border:1px solid var(--line);border-radius:999px;padding:5px 11px;background:rgba(7,17,13,.5)}
 .eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--gold)}
-.hero h1{font-family:'Cairo';font-weight:900;font-size:38px;line-height:1.15;margin:12px 0 6px;color:var(--gold-soft);
+.hero h1{font-family:'Cairo';font-weight:900;font-size:48px;line-height:1.12;margin:10px 0 8px;color:var(--gold-soft);letter-spacing:-.2px;
   text-shadow:0 2px 24px rgba(0,0,0,.6)}
 .hero p{margin:0;color:#e8e1d3;font-size:15px;max-width:33ch}
 .hero-line{font-size:12.5px;color:#cfc7b8;opacity:.9;letter-spacing:.02em}
@@ -391,7 +391,7 @@ function renderHero() {
   $('#hero').innerHTML = `
     ${R.cover ? `<img class="hero-img" src="${R.cover}" alt="أكل ${R.name}" fetchpriority="high">` : ''}
     <div class="hero-shade"></div>
-    ${R.logo ? `<div class="hero-logo"><img class="brand-mark" src="${R.logo}" alt="${R.name}" fetchpriority="high"></div>` : ''}
+    ${(R.logoMark || R.logo) ? `<div class="hero-logo"><img class="brand-mark" src="${R.logoMark || R.logo}" alt="${R.name}" fetchpriority="high"></div>` : ''}
     <div class="hero-body">
       <span class="eyebrow"><span class="dot"></span>${R.tagline || 'منيو'}</span>
       <h1>${R.name}</h1>
