@@ -364,6 +364,8 @@ function renderHero() {
 /* ---------- rail ---------- */
 function renderRail() {
   const feat = R.items.filter(i => i.featured && !i.soldOut).slice(0, 6);
+  const sec = $('#rail') && $('#rail').closest('section');
+  if (sec) sec.style.display = feat.length ? '' : 'none';
   $('#rail').innerHTML = feat.map(it => `
     <button class="rail-card" type="button" data-jump="${it.id}">
       <img src="${it.img}" alt="${it.name}" loading="lazy">
