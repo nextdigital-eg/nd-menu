@@ -379,7 +379,8 @@ function renderHero() {
       <h1>${R.name}</h1>
       <p class="hero-line">${[R.hours, R.address].filter(Boolean).join(' · ') || R.about || ''}</p>
     </div>`;
-  $('#heroOrder').addEventListener('click', () => {
+  const ho = $('#heroOrder');
+  if (ho) ho.addEventListener('click', () => {
     const first = document.querySelector('.sec');
     if (first) first.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
