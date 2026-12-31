@@ -2659,21 +2659,74 @@ function qrCanvas(text, px) {
   return c;
 }
 function qrDataUrl(text, px) { return qrCanvas(text, px).toDataURL('image/png'); }
-function showTableQr(t) {
-  const url = tableUrl(t), data = qrDataUrl(url, 720);
+function brandInfo() {
+  const c = cfgFull || {};
+  const wa = String(c.whatsapp || c.phone || '').replace(/\D/g, '');
+  return { name: c.name || 'المطعم', logo: c.logo || '', wa: wa, waShow: c.phone || wa };
+}
+function loadImg(src) {
+  return new Promise(res => {
+    if (!src) return res(null);
+    const im = new Image();
+    im.crossOrigin = 'anonymous';
+    im.onload = () => res(im); im.onerror = () => res(null);
+    im.src = src;
+  });
+}
+async function brandCardCanvas(t) {
+  const b = brandInfo();
+  const W = 720, H = 1040;
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d');
+  try { await document.fonts.ready; } catch (e) {}
+  g.fillStyle = '#0e1a15'; g.fillRect(0, 0, W, H);
+  g.strokeStyle = '#c9a227'; g.lineWidth = 6; g.strokeRect(14, 14, W - 28, H - 28);
+  const logo = b.logo ? await loadImg(b.logo) : null;
+  let y = 70;
+  if (logo) {
+    const sz = 150, r = 26;
+    g.save(); g.beginPath();
+    g.moveTo(W / 2 - sz / 2 + r, y); g.arcTo(W / 2 + sz / 2, y, W / 2 + sz / 2, y + sz, r);
+    g.arcTo(W / 2 + sz / 2, y + sz, W / 2 - sz / 2, y + sz, r); g.arcTo(W / 2 - sz / 2, y + sz, W / 2 - sz / 2, y, r);
+    g.arcTo(W / 2 - sz / 2, y, W / 2 + sz / 2, y, r); g.closePath(); g.clip();
+    g.drawImage(logo, W / 2 - sz / 2, y, sz, sz); g.restore();
+    y += sz + 26;
+  }
+  g.textAlign = 'center'; g.direction = 'rtl';
+  g.fillStyle = '#f0d9a4';
+  g.font = '800 ' + (logo ? 40 : 62) + 'px Cairo, system-ui, sans-serif';
+  g.fillText(b.name, W / 2, y + (logo ? 34 : 50));
+  y += logo ? 74 : 110;
+  g.fillStyle = '#ffffff'; g.font = '900 92px Cairo, system-ui, sans-serif';
+  g.fillText(t.name, W / 2, y + 60);
+  y += 92;
+  const qrPx = 430, qx = (W - qrPx) / 2, qy = y + 26, pad = 18;
+  g.fillStyle = '#ffffff'; g.fillRect(qx - pad, qy - pad, qrPx + pad * 2, qrPx + pad * 2);
+  const qc = qrCanvas(tableUrl(t), qrPx + 40);
+  g.drawImage(qc, qx, qy, qrPx, qrPx);
+  y = qy + qrPx + pad + 58;
+  g.fillStyle = '#c9d3c9'; g.font = '700 32px Cairo, system-ui, sans-serif';
+  g.fillText('امسح الكود واطلب من موبايلك', W / 2, y);
+  y += 52;
+  g.fillStyle = '#e9c96a'; g.font = '700 30px Cairo, system-ui, sans-serif';
+  g.fillText('واتساب ' + (b.waShow || b.wa || ''), W / 2, y);
+  return c;
+}
+async function showTableQr(t) {
   const old = document.getElementById('qrOverlay'); if (old) old.remove();
+  const url = tableUrl(t);
+  const card = await brandCardCanvas(t);
+  const data = card.toDataURL('image/png');
+  const fname = ('table-' + t.name).replace(/[^\w\u0600-\u06FF-]+/g, '-') + '.png';
   const ov = document.createElement('div');
   ov.id = 'qrOverlay';
-  ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:9999;display:flex;align-items:center;justify-content:center;padding:18px';
-  const fname = ('table-' + t.name).replace(/[^\w\u0600-\u06FF-]+/g, '-') + '.png';
-  ov.innerHTML = '<div style="background:#0e1a15;border:1px solid #2a3a32;border-radius:18px;padding:18px;max-width:360px;width:100%;text-align:center">'
-    + '<div style="color:#f0d9a4;font-weight:800;font-size:18px;margin-bottom:4px">' + esc(t.name) + '</div>'
-    + '<div style="color:#8fa39a;font-size:12px;margin-bottom:12px">امسح الكود واطلب من موبايلك</div>'
-    + '<img src="' + data + '" style="width:100%;max-width:300px;background:#fff;padding:8px;border-radius:12px">'
-    + '<div style="display:flex;gap:8px;margin-top:14px">'
-    + '<a href="' + data + '" download="' + fname + '" style="flex:1;text-align:center;text-decoration:none;background:#e9c96a;color:#111;font-weight:800;padding:12px;border-radius:12px">تنزيل PNG</a>'
+  ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto';
+  ov.innerHTML = '<div style="background:#0b1512;border:1px solid #2a3a32;border-radius:18px;padding:14px;max-width:340px;width:100%;text-align:center">'
+    + '<img src="' + data + '" style="width:100%;border-radius:12px;display:block">'
+    + '<div style="display:flex;gap:8px;margin-top:12px">'
+    + '<a id="qrDl" href="' + data + '" download="' + fname + '" style="flex:1;text-align:center;text-decoration:none;background:#e9c96a;color:#111;font-weight:800;padding:12px;border-radius:12px">تنزيل PNG</a>'
     + '<button type="button" id="qrClose" style="flex:1;background:#1b2a23;color:#e8e1d3;border:1px solid #2a3a32;border-radius:12px;padding:12px;font-weight:700">قفل</button>'
-    + '</div><div style="color:#5f7268;font-size:10px;margin-top:10px;word-break:break-all;direction:ltr">' + esc(url) + '</div></div>';
+    + '</div><div style="color:#5f7268;font-size:9px;margin-top:8px;word-break:break-all;direction:ltr">' + esc(url) + '</div></div>';
   document.body.appendChild(ov);
   ov.addEventListener('click', e => { if (e.target === ov) ov.remove(); });
   document.getElementById('qrClose').onclick = () => ov.remove();
@@ -2685,15 +2738,7 @@ function printTableCards() {
   const brand = (document.title.replace('منظومة ', '').replace(' — إدارة', '')) || 'المطعم';
   const areaName2 = id => ((ops.areas || []).find(a => a.id === id) || {}).name || '';
   const cards = tables.map(t => {
-    const url = tableUrl(t);
-    const qr = qrDataUrl(url, 480);
-    return `<div class="card">
-      <div class="brand">${esc(brand)}</div>
-      <div class="tname">${esc(t.name)}</div>
-      <img src="${qr}" alt="">
-      <div class="hint">امسح الكود واطلب من موبايلك</div>
-      <div class="area">${esc(areaName2(t.area))}</div>
-    </div>`;
+    return `<div class="card"><img class="full" src="${qrDataUrl(tableUrl(t), 520)}" alt="${esc(t.name)}"></div>`;
   }).join('');
   const NOPRINT = /[?&]noprint=1/.test(location.search);
   const w = window.open('', '_blank');
@@ -2703,7 +2748,7 @@ function printTableCards() {
     '.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:5mm}' +
     '.card{border:1.5px dashed #999;border-radius:6mm;padding:4mm;text-align:center;page-break-inside:avoid;height:60mm;display:flex;flex-direction:column;align-items:center;justify-content:space-between;background:#0e1a15;color:#f0d9a4}' +
     '.brand{font-size:3.4mm;font-weight:700;color:#e9d9ae}.tname{font-size:11mm;font-weight:800;color:#fff;line-height:1}' +
-    'img{width:32mm;height:32mm;background:#fff;padding:1mm;border-radius:2mm}' +
+    'img.full{width:100%;height:100%;object-fit:contain;border-radius:5mm}' +
     '.hint{font-size:2.9mm;color:#c9d3c9}.area{font-size:2.6mm;color:#8fa39a}' +
     '@media print{.card{border-color:#bbb}}</style></head><body><div class="grid">' + cards + '</div>' +
     '<script>var NOPRINT=' + (NOPRINT?'true':'false') + ';window.onload=function(){if(!NOPRINT)setTimeout(function(){window.print()},900)}<\/script></body></html>');
