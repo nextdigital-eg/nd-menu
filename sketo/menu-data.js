@@ -4,7 +4,7 @@ const RESTAURANT = {
   "tagline": "كافيه وشيشة — دريم جولد، سيدي جابر",
   "about": "كافيه في كمبوند دريم جولد على شارع النصر — قهوة على الأصول، مشروبات باردة، حلويات وشيشة. فاتح ٢٤ ساعة.",
   "logo": "",
-  "cover": "",
+  "cover": "photos/cafe-interior-1.jpg",
   "address": "كمبوند دريم جولد، شارع النصر (عادل أبو زهرة)، عزبة النزهة، سيدي جابر، الإسكندرية",
   "hours": "فاتح ٢٤ ساعة، طول الأسبوع",
   "slug": "sketo",
@@ -124,7 +124,7 @@ const RESTAURANT = {
       "name": "قهوة تركي",
       "price": 28,
       "desc": "تركي أصلي على الأصول.",
-      "img": "",
+      "img": "photos/coffee-cup-1.jpg",
       "options": []
     },
     {
@@ -133,7 +133,7 @@ const RESTAURANT = {
       "name": "تركي محوّج",
       "price": 28,
       "desc": "بنكهة الهيل والقرنفل.",
-      "img": "",
+      "img": "photos/coffee-cup-2.jpg",
       "options": []
     },
     {
@@ -142,7 +142,7 @@ const RESTAURANT = {
       "name": "قهوة دوبل",
       "price": 35,
       "desc": "جرعة مضاعفة من النكهة.",
-      "img": "",
+      "img": "photos/coffee-cup-3.jpg",
       "options": []
     },
     {
@@ -151,7 +151,7 @@ const RESTAURANT = {
       "name": "قهوة فرنساوي",
       "price": 30,
       "desc": "ناعمة ومتوازنة.",
-      "img": "",
+      "img": "photos/espresso-1.jpg",
       "options": []
     },
     {
@@ -160,7 +160,7 @@ const RESTAURANT = {
       "name": "قهوة بندق",
       "price": 40,
       "desc": "بنكهة البندق المحمص.",
-      "img": "",
+      "img": "photos/mocha-1.jpg",
       "options": []
     },
     {
@@ -169,7 +169,7 @@ const RESTAURANT = {
       "name": "قهوة نوتيلا",
       "price": 40,
       "desc": "غنية بطعم النوتيلا.",
-      "img": "",
+      "img": "photos/coffee-cup-1.jpg",
       "options": []
     },
     {
@@ -178,7 +178,7 @@ const RESTAURANT = {
       "name": "اسبريسو S",
       "price": 40,
       "desc": "جرعة سنجل قوية.",
-      "img": "",
+      "img": "photos/espresso-1.jpg",
       "options": []
     },
     {
@@ -187,7 +187,7 @@ const RESTAURANT = {
       "name": "اسبريسو D",
       "price": 45,
       "desc": "جرعة دوبل مركّزة.",
-      "img": "",
+      "img": "photos/espresso-2.jpg",
       "options": []
     },
     {
@@ -196,7 +196,7 @@ const RESTAURANT = {
       "name": "ماكياتو S",
       "price": 50,
       "desc": "اسبريسو مع لمسة فوم.",
-      "img": "",
+      "img": "photos/espresso-3.jpg",
       "options": []
     },
     {
@@ -205,7 +205,7 @@ const RESTAURANT = {
       "name": "ماكياتو D",
       "price": 60,
       "desc": "دوبل ماكياتو كريمي.",
-      "img": "",
+      "img": "photos/latte-art-1.jpg",
       "options": []
     },
     {
@@ -214,7 +214,7 @@ const RESTAURANT = {
       "name": "لاتيه",
       "price": 50,
       "desc": "حليب مبخّر ناعم.",
-      "img": "",
+      "img": "photos/espresso-1.jpg",
       "options": []
     },
     {
@@ -223,7 +223,7 @@ const RESTAURANT = {
       "name": "موكا",
       "price": 50,
       "desc": "اسبريسو وشوكولاتة وحليب.",
-      "img": "",
+      "img": "photos/espresso-2.jpg",
       "options": []
     },
     {
@@ -232,7 +232,7 @@ const RESTAURANT = {
       "name": "موكا نوتيلا",
       "price": 50,
       "desc": "موكا بنكهة النوتيلا.",
-      "img": "",
+      "img": "photos/espresso-3.jpg",
       "options": []
     },
     {
@@ -241,7 +241,7 @@ const RESTAURANT = {
       "name": "هبانش موكا",
       "price": 50,
       "desc": "تركيبة موكا خاصة.",
-      "img": "",
+      "img": "photos/latte-art-1.jpg",
       "options": []
     },
     {
@@ -250,7 +250,7 @@ const RESTAURANT = {
       "name": "كابتشينو",
       "price": 50,
       "desc": "فوم حريري فوق اسبريسو.",
-      "img": "",
+      "img": "photos/espresso-1.jpg",
       "options": []
     },
     {
@@ -259,7 +259,7 @@ const RESTAURANT = {
       "name": "لات وايت",
       "price": 50,
       "desc": "Flat White بقوام مخملي.",
-      "img": "",
+      "img": "photos/espresso-2.jpg",
       "options": []
     },
     {
@@ -268,7 +268,7 @@ const RESTAURANT = {
       "name": "كافيه",
       "price": 40,
       "desc": "قهوة الصباح المثالية.",
-      "img": "",
+      "img": "photos/espresso-3.jpg",
       "options": []
     },
     {
@@ -277,7 +277,7 @@ const RESTAURANT = {
       "name": "ر هيد",
       "price": 50,
       "desc": "تركيبة المحل الخاصة.",
-      "img": "",
+      "img": "photos/latte-art-1.jpg",
       "options": []
     },
     {
@@ -286,7 +286,7 @@ const RESTAURANT = {
       "name": "ريكان كوفي",
       "price": 50,
       "desc": "قهوة بطابع مميز.",
-      "img": "",
+      "img": "photos/espresso-1.jpg",
       "options": []
     },
     {
@@ -295,7 +295,7 @@ const RESTAURANT = {
       "name": "كولا كوفي",
       "price": 55,
       "desc": "قهوة باردة بنكهة الكولا.",
-      "img": "",
+      "img": "photos/espresso-2.jpg",
       "options": []
     },
     {
@@ -304,7 +304,7 @@ const RESTAURANT = {
       "name": "كورتادو بلاك",
       "price": 40,
       "desc": "كورتادو سادة.",
-      "img": "",
+      "img": "photos/latte-art-1.jpg",
       "options": []
     },
     {
@@ -313,7 +313,7 @@ const RESTAURANT = {
       "name": "كورتادو فلات",
       "price": 45,
       "desc": "بقوام Flat ناعم.",
-      "img": "",
+      "img": "photos/latte-art-2.jpg",
       "options": []
     },
     {
@@ -322,7 +322,7 @@ const RESTAURANT = {
       "name": "كورتادو",
       "price": 50,
       "desc": "اسبريسو متوازن مع حليب.",
-      "img": "",
+      "img": "photos/latte-art-3.jpg",
       "options": []
     },
     {
@@ -331,7 +331,7 @@ const RESTAURANT = {
       "name": "أفوكادو كوفي",
       "price": 60,
       "desc": "أفوكادو كريمي مع قهوة.",
-      "img": "",
+      "img": "photos/coffee-cup-2.jpg",
       "options": []
     },
     {
@@ -340,7 +340,7 @@ const RESTAURANT = {
       "name": "كون بانانا",
       "price": 60,
       "desc": "قهوة بنكهة الموز.",
-      "img": "",
+      "img": "photos/latte-art-1.jpg",
       "options": []
     },
     {
@@ -349,7 +349,7 @@ const RESTAURANT = {
       "name": "موهيتو",
       "price": 50,
       "desc": "ليمون ونعناع منعش.",
-      "img": "",
+      "img": "photos/iced-coffee-1.jpg",
       "options": []
     },
     {
@@ -358,7 +358,7 @@ const RESTAURANT = {
       "name": "موهيتو بلو سكاي",
       "price": 50,
       "desc": "موهيتو بنكهة البلو.",
-      "img": "",
+      "img": "photos/iced-coffee-2.jpg",
       "options": []
     },
     {
@@ -367,7 +367,7 @@ const RESTAURANT = {
       "name": "صن شاين",
       "price": 45,
       "desc": "مشروب مثلج منعش.",
-      "img": "",
+      "img": "photos/iced-coffee-3.jpg",
       "options": []
     },
     {
@@ -376,7 +376,7 @@ const RESTAURANT = {
       "name": "شيري كولا",
       "price": 50,
       "desc": "كولا بنكهة الكرز.",
-      "img": "",
+      "img": "photos/frappe-1.jpg",
       "options": []
     },
     {
@@ -385,7 +385,7 @@ const RESTAURANT = {
       "name": "آيس لاتيه",
       "price": 50,
       "desc": "لاتيه مثلج كريمي.",
-      "img": "",
+      "img": "photos/frappe-2.jpg",
       "options": []
     },
     {
@@ -394,7 +394,7 @@ const RESTAURANT = {
       "name": "آيس موكا",
       "price": 55,
       "desc": "موكا باردة شوكولاتية.",
-      "img": "",
+      "img": "photos/iced-coffee-1.jpg",
       "options": []
     },
     {
@@ -403,7 +403,7 @@ const RESTAURANT = {
       "name": "آيس شوكليت",
       "price": 50,
       "desc": "شوكولاتة باردة غنية.",
-      "img": "",
+      "img": "photos/iced-coffee-2.jpg",
       "options": []
     },
     {
@@ -412,7 +412,7 @@ const RESTAURANT = {
       "name": "آيس كوفي",
       "price": 50,
       "desc": "قهوة باردة منعشة.",
-      "img": "",
+      "img": "photos/iced-coffee-3.jpg",
       "options": []
     },
     {
@@ -421,7 +421,7 @@ const RESTAURANT = {
       "name": "آيس كابتشينو",
       "price": 50,
       "desc": "كابتشينو مثلج بفوم.",
-      "img": "",
+      "img": "photos/frappe-1.jpg",
       "options": []
     },
     {
@@ -430,7 +430,7 @@ const RESTAURANT = {
       "name": "آيس نسكافيه",
       "price": 50,
       "desc": "نسكافيه مثلج.",
-      "img": "",
+      "img": "photos/frappe-2.jpg",
       "options": []
     },
     {
@@ -439,7 +439,7 @@ const RESTAURANT = {
       "name": "بيبسي / سفن / جولد / ميراندا",
       "price": 30,
       "desc": "مشروبات غازية.",
-      "img": "",
+      "img": "photos/iced-coffee-1.jpg",
       "options": []
     },
     {
@@ -448,7 +448,7 @@ const RESTAURANT = {
       "name": "دايت",
       "price": 30,
       "desc": "صودا دايت.",
-      "img": "",
+      "img": "photos/iced-coffee-2.jpg",
       "options": []
     },
     {
@@ -457,7 +457,7 @@ const RESTAURANT = {
       "name": "فيروز / بريل",
       "price": 35,
       "desc": "مشروبات منعشة.",
-      "img": "",
+      "img": "photos/iced-coffee-3.jpg",
       "options": []
     },
     {
@@ -466,7 +466,7 @@ const RESTAURANT = {
       "name": "ريد بُل",
       "price": 25,
       "desc": "مشروب طاقة.",
-      "img": "",
+      "img": "photos/frappe-1.jpg",
       "options": []
     },
     {
@@ -475,7 +475,7 @@ const RESTAURANT = {
       "name": "مياه صغيرة",
       "price": 10,
       "desc": "مياه معدنية.",
-      "img": "",
+      "img": "photos/frappe-2.jpg",
       "options": []
     },
     {
@@ -484,7 +484,7 @@ const RESTAURANT = {
       "name": "هوت نوتيلا",
       "price": 45,
       "desc": "شوكولاتة ساخنة بالنوتيلا.",
-      "img": "",
+      "img": "photos/hot-chocolate-1.jpg",
       "options": []
     },
     {
@@ -493,7 +493,7 @@ const RESTAURANT = {
       "name": "هوت وايت شوكليت",
       "price": 45,
       "desc": "شوكولاتة بيضاء كريمية.",
-      "img": "",
+      "img": "photos/hot-chocolate-2.jpg",
       "options": []
     },
     {
@@ -502,7 +502,7 @@ const RESTAURANT = {
       "name": "هوت شوكليت",
       "price": 45,
       "desc": "شوكولاتة ساخنة كلاسيك.",
-      "img": "",
+      "img": "photos/hot-chocolate-3.jpg",
       "options": []
     },
     {
@@ -511,7 +511,7 @@ const RESTAURANT = {
       "name": "هوت شوكليت جيرسي",
       "price": 50,
       "desc": "بحليب الجيرسي الغني.",
-      "img": "",
+      "img": "photos/mocha-2.jpg",
       "options": []
     },
     {
@@ -520,7 +520,7 @@ const RESTAURANT = {
       "name": "هوت سيدر",
       "price": 35,
       "desc": "مشروب ساخن دافئ.",
-      "img": "",
+      "img": "photos/mocha-3.jpg",
       "options": []
     },
     {
@@ -529,7 +529,7 @@ const RESTAURANT = {
       "name": "هوت شوكليت مورو",
       "price": 50,
       "desc": "شوكولاتة مورو غنية.",
-      "img": "",
+      "img": "photos/hot-chocolate-1.jpg",
       "options": []
     },
     {
@@ -538,7 +538,7 @@ const RESTAURANT = {
       "name": "هوت ستيك رز",
       "price": 50,
       "desc": "ستيكرز ساخن كريمي.",
-      "img": "",
+      "img": "photos/hot-chocolate-2.jpg",
       "options": []
     },
     {
@@ -547,7 +547,7 @@ const RESTAURANT = {
       "name": "هوت أوريو",
       "price": 50,
       "desc": "شوكولاتة بطعم الأوريو.",
-      "img": "",
+      "img": "photos/hot-chocolate-3.jpg",
       "options": []
     },
     {
@@ -556,7 +556,7 @@ const RESTAURANT = {
       "name": "هوت شوكليت مارشميلو",
       "price": 60,
       "desc": "مع مارشميلو ذائب.",
-      "img": "",
+      "img": "photos/mocha-2.jpg",
       "options": []
     },
     {
@@ -565,7 +565,7 @@ const RESTAURANT = {
       "name": "شاي باكيت / زردة",
       "price": 15,
       "desc": "شاي كلاسيك.",
-      "img": "",
+      "img": "photos/tea-cup-1.jpg",
       "options": []
     },
     {
@@ -574,7 +574,7 @@ const RESTAURANT = {
       "name": "شاي فواكه",
       "price": 25,
       "desc": "شاي بنكهة الفواكه.",
-      "img": "",
+      "img": "photos/tea-cup-2.jpg",
       "options": []
     },
     {
@@ -583,7 +583,7 @@ const RESTAURANT = {
       "name": "شاي لاتيه",
       "price": 30,
       "desc": "شاي بالحليب الكريمي.",
-      "img": "",
+      "img": "photos/tea-cup-3.jpg",
       "options": []
     },
     {
@@ -592,7 +592,7 @@ const RESTAURANT = {
       "name": "أعشاب",
       "price": 20,
       "desc": "مشروب أعشاب طبيعي.",
-      "img": "",
+      "img": "photos/hot-chocolate-2.jpg",
       "options": []
     },
     {
@@ -601,7 +601,7 @@ const RESTAURANT = {
       "name": "كوكتيل أعشاب",
       "price": 25,
       "desc": "بلسون / نعناع / كركديه.",
-      "img": "",
+      "img": "photos/coffee-cup-1.jpg",
       "options": []
     },
     {
@@ -610,7 +610,7 @@ const RESTAURANT = {
       "name": "قرفة / جنزبيل",
       "price": 25,
       "desc": "ساخن بالماء.",
-      "img": "",
+      "img": "photos/tea-cup-1.jpg",
       "options": []
     },
     {
@@ -619,7 +619,7 @@ const RESTAURANT = {
       "name": "قرفة / جنزبيل بالحليب",
       "price": 30,
       "desc": "ساخن بالحليب.",
-      "img": "",
+      "img": "photos/tea-cup-2.jpg",
       "options": []
     },
     {
@@ -628,7 +628,7 @@ const RESTAURANT = {
       "name": "كوفي ميكس",
       "price": 25,
       "desc": "قهوة سريعة كريمية.",
-      "img": "",
+      "img": "photos/tea-cup-3.jpg",
       "options": []
     },
     {
@@ -637,7 +637,7 @@ const RESTAURANT = {
       "name": "فيتامين C",
       "price": 30,
       "desc": "برتقال + ليمون + عسل + قرفة.",
-      "img": "",
+      "img": "photos/hot-chocolate-2.jpg",
       "options": []
     },
     {
@@ -646,7 +646,7 @@ const RESTAURANT = {
       "name": "سحلب مكسرات",
       "price": 40,
       "desc": "سحلب بالمكسرات.",
-      "img": "",
+      "img": "photos/coffee-cup-1.jpg",
       "options": []
     },
     {
@@ -655,7 +655,7 @@ const RESTAURANT = {
       "name": "سحلب فواكه",
       "price": 40,
       "desc": "سحلب بالفواكه.",
-      "img": "",
+      "img": "photos/tea-cup-1.jpg",
       "options": []
     },
     {
@@ -664,7 +664,7 @@ const RESTAURANT = {
       "name": "سحلب نوتيلا",
       "price": 40,
       "desc": "سحلب بالنوتيلا.",
-      "img": "",
+      "img": "photos/tea-cup-2.jpg",
       "options": []
     },
     {
@@ -673,7 +673,7 @@ const RESTAURANT = {
       "name": "سحلب لوتس",
       "price": 40,
       "desc": "سحلب بنكهة اللوتس.",
-      "img": "",
+      "img": "photos/tea-cup-3.jpg",
       "options": []
     },
     {
@@ -682,7 +682,7 @@ const RESTAURANT = {
       "name": "زبادي فواكه",
       "price": 50,
       "desc": "زبادي + مانجو + فراولة.",
-      "img": "",
+      "img": "photos/milkshake-1.jpg",
       "options": []
     },
     {
@@ -691,7 +691,7 @@ const RESTAURANT = {
       "name": "فلوريدا",
       "price": 60,
       "desc": "مانجو + فراولة + جوافة.",
-      "img": "",
+      "img": "photos/milkshake-2.jpg",
       "options": []
     },
     {
@@ -700,7 +700,7 @@ const RESTAURANT = {
       "name": "هاي ميكس",
       "price": 60,
       "desc": "موز + مانجو + كيوي.",
-      "img": "",
+      "img": "photos/milkshake-3.jpg",
       "options": []
     },
     {
@@ -709,7 +709,7 @@ const RESTAURANT = {
       "name": "كازابلانكا",
       "price": 60,
       "desc": "جوافة + كيوي + مانجو + بلو + فانيليا.",
-      "img": "",
+      "img": "photos/smoothie-1.jpg",
       "options": []
     },
     {
@@ -718,7 +718,7 @@ const RESTAURANT = {
       "name": "باور ميكس",
       "price": 60,
       "desc": "فانيليا + بلح + عسل + حلاوة + لوتس.",
-      "img": "",
+      "img": "photos/milkshake-1.jpg",
       "options": []
     },
     {
@@ -727,7 +727,7 @@ const RESTAURANT = {
       "name": "بيناكولادا",
       "price": 50,
       "desc": "أناناس + فانيليا + جوز هند.",
-      "img": "",
+      "img": "photos/milkshake-2.jpg",
       "options": []
     },
     {
@@ -736,7 +736,7 @@ const RESTAURANT = {
       "name": "شينو كوفي",
       "price": 50,
       "desc": "فرابتشينو قهوة كريمي.",
-      "img": "",
+      "img": "photos/frappe-1.jpg",
       "options": []
     },
     {
@@ -745,7 +745,7 @@ const RESTAURANT = {
       "name": "شينو أوريو",
       "price": 60,
       "desc": "فرابتشينو بالأوريو.",
-      "img": "",
+      "img": "photos/frappe-2.jpg",
       "options": []
     },
     {
@@ -754,7 +754,7 @@ const RESTAURANT = {
       "name": "شينو لوتس",
       "price": 50,
       "desc": "فرابتشينو بنكهة اللوتس.",
-      "img": "",
+      "img": "photos/frappe-3.jpg",
       "options": []
     },
     {
@@ -763,7 +763,7 @@ const RESTAURANT = {
       "name": "شينو نوتيلا",
       "price": 50,
       "desc": "فرابتشينو بالنوتيلا.",
-      "img": "",
+      "img": "photos/iced-coffee-2.jpg",
       "options": []
     },
     {
@@ -772,7 +772,7 @@ const RESTAURANT = {
       "name": "شينو كراميل",
       "price": 50,
       "desc": "فرابتشينو بالكراميل.",
-      "img": "",
+      "img": "photos/frappe-1.jpg",
       "options": []
     },
     {
@@ -781,7 +781,7 @@ const RESTAURANT = {
       "name": "شينو فسدق",
       "price": 60,
       "desc": "فرابتشينو بالفسدق.",
-      "img": "",
+      "img": "photos/frappe-2.jpg",
       "options": []
     },
     {
@@ -790,7 +790,7 @@ const RESTAURANT = {
       "name": "شينو ميكس",
       "price": 60,
       "desc": "خلطة الشيف.",
-      "img": "",
+      "img": "photos/frappe-3.jpg",
       "options": []
     },
     {
@@ -799,7 +799,7 @@ const RESTAURANT = {
       "name": "ليمون فريش",
       "price": 30,
       "desc": "ليمون طازج منعش.",
-      "img": "",
+      "img": "photos/fresh-juice-1.jpg",
       "options": []
     },
     {
@@ -808,7 +808,7 @@ const RESTAURANT = {
       "name": "ليمون نعناع",
       "price": 35,
       "desc": "ليمون مع نعناع طازج.",
-      "img": "",
+      "img": "photos/fresh-juice-2.jpg",
       "options": []
     },
     {
@@ -817,7 +817,7 @@ const RESTAURANT = {
       "name": "ليمون بلو",
       "price": 40,
       "desc": "ليمون بنكهة البلو.",
-      "img": "",
+      "img": "photos/fresh-juice-3.jpg",
       "options": []
     },
     {
@@ -826,7 +826,7 @@ const RESTAURANT = {
       "name": "برتقال فريش",
       "price": 39,
       "desc": "برتقال طازج.",
-      "img": "",
+      "img": "photos/smoothie-2.jpg",
       "options": []
     },
     {
@@ -835,7 +835,7 @@ const RESTAURANT = {
       "name": "برتقال بلو",
       "price": 40,
       "desc": "برتقال بنكهة البلو.",
-      "img": "",
+      "img": "photos/fresh-juice-1.jpg",
       "options": []
     },
     {
@@ -844,7 +844,7 @@ const RESTAURANT = {
       "name": "زبادي عسل",
       "price": 40,
       "desc": "زبادي مع عسل طبيعي.",
-      "img": "",
+      "img": "photos/fresh-juice-2.jpg",
       "options": []
     },
     {
@@ -853,7 +853,7 @@ const RESTAURANT = {
       "name": "فراولة",
       "price": 40,
       "desc": "عصير فراولة طازج.",
-      "img": "",
+      "img": "photos/fresh-juice-3.jpg",
       "options": []
     },
     {
@@ -862,7 +862,7 @@ const RESTAURANT = {
       "name": "جوافة",
       "price": 40,
       "desc": "عصير جوافة طازج.",
-      "img": "",
+      "img": "photos/smoothie-2.jpg",
       "options": []
     },
     {
@@ -871,7 +871,7 @@ const RESTAURANT = {
       "name": "بلح",
       "price": 40,
       "desc": "عصير بلح بالحليب.",
-      "img": "",
+      "img": "photos/fresh-juice-1.jpg",
       "options": []
     },
     {
@@ -880,7 +880,7 @@ const RESTAURANT = {
       "name": "رمان",
       "price": 40,
       "desc": "عصير رمان طبيعي.",
-      "img": "",
+      "img": "photos/fresh-juice-2.jpg",
       "options": []
     },
     {
@@ -889,7 +889,7 @@ const RESTAURANT = {
       "name": "بطيخ",
       "price": 40,
       "desc": "عصير بطيخ منعش.",
-      "img": "",
+      "img": "photos/fresh-juice-3.jpg",
       "options": []
     },
     {
@@ -898,7 +898,7 @@ const RESTAURANT = {
       "name": "كيوي",
       "price": 40,
       "desc": "عصير كيوي طازج.",
-      "img": "",
+      "img": "photos/smoothie-2.jpg",
       "options": []
     },
     {
@@ -907,7 +907,7 @@ const RESTAURANT = {
       "name": "مانجو",
       "price": 40,
       "desc": "مانجو طازجة.",
-      "img": "",
+      "img": "photos/fresh-juice-1.jpg",
       "options": []
     },
     {
@@ -916,7 +916,7 @@ const RESTAURANT = {
       "name": "موز",
       "price": 40,
       "desc": "موز بالحليب.",
-      "img": "",
+      "img": "photos/fresh-juice-2.jpg",
       "options": []
     },
     {
@@ -925,7 +925,7 @@ const RESTAURANT = {
       "name": "عصير مكسرات",
       "price": 50,
       "desc": "كوكتيل مكسرات بالحليب.",
-      "img": "",
+      "img": "photos/fresh-juice-3.jpg",
       "options": []
     },
     {
@@ -934,7 +934,7 @@ const RESTAURANT = {
       "name": "ميلك أوريو",
       "price": 50,
       "desc": "ميلك شيك بالأوريو.",
-      "img": "",
+      "img": "photos/milkshake-2.jpg",
       "options": []
     },
     {
@@ -943,7 +943,7 @@ const RESTAURANT = {
       "name": "ميلك لوتس",
       "price": 45,
       "desc": "ميلك شيك باللوتس.",
-      "img": "",
+      "img": "photos/milkshake-3.jpg",
       "options": []
     },
     {
@@ -952,7 +952,7 @@ const RESTAURANT = {
       "name": "ميلك فسدق",
       "price": 65,
       "desc": "ميلك شيك بالفسدق.",
-      "img": "",
+      "img": "photos/milkshake-1.jpg",
       "options": []
     },
     {
@@ -961,7 +961,7 @@ const RESTAURANT = {
       "name": "ميلك نوتيلا",
       "price": 45,
       "desc": "ميلك شيك بالنوتيلا.",
-      "img": "",
+      "img": "photos/milkshake-2.jpg",
       "options": []
     },
     {
@@ -970,7 +970,7 @@ const RESTAURANT = {
       "name": "ميلك ستيكرز",
       "price": 55,
       "desc": "ميلك شيك ستيكرز.",
-      "img": "",
+      "img": "photos/milkshake-3.jpg",
       "options": []
     },
     {
@@ -979,7 +979,7 @@ const RESTAURANT = {
       "name": "ميلك مورو",
       "price": 65,
       "desc": "ميلك شيك مورو.",
-      "img": "",
+      "img": "photos/milkshake-1.jpg",
       "options": []
     },
     {
@@ -988,7 +988,7 @@ const RESTAURANT = {
       "name": "ميلك جيرسي",
       "price": 60,
       "desc": "بحليب الجيرسي.",
-      "img": "",
+      "img": "photos/milkshake-2.jpg",
       "options": []
     },
     {
@@ -997,7 +997,7 @@ const RESTAURANT = {
       "name": "ميلك توينكز",
       "price": 55,
       "desc": "ميلك شيك توينكز.",
-      "img": "",
+      "img": "photos/milkshake-3.jpg",
       "options": []
     },
     {
@@ -1006,7 +1006,7 @@ const RESTAURANT = {
       "name": "ميلك هوهوز",
       "price": 55,
       "desc": "ميلك شيك هوهوز.",
-      "img": "",
+      "img": "photos/milkshake-1.jpg",
       "options": []
     },
     {
@@ -1015,7 +1015,7 @@ const RESTAURANT = {
       "name": "ميلك كومبو",
       "price": 60,
       "desc": "أوريو + توينكز + نوتيلا + مكسرات.",
-      "img": "",
+      "img": "photos/milkshake-2.jpg",
       "options": []
     },
     {
@@ -1024,7 +1024,7 @@ const RESTAURANT = {
       "name": "ميلك بلوبيري",
       "price": 45,
       "desc": "حليب مع توت أزرق.",
-      "img": "",
+      "img": "photos/milkshake-3.jpg",
       "options": []
     },
     {
@@ -1033,7 +1033,7 @@ const RESTAURANT = {
       "name": "ميلك ليمون نعناع",
       "price": 45,
       "desc": "حليب بليمون ونعناع.",
-      "img": "",
+      "img": "photos/milkshake-2.jpg",
       "options": []
     },
     {
@@ -1042,7 +1042,7 @@ const RESTAURANT = {
       "name": "ميلك بلو",
       "price": 50,
       "desc": "حليب بنكهة البلو.",
-      "img": "",
+      "img": "photos/fresh-juice-1.jpg",
       "options": []
     },
     {
@@ -1051,7 +1051,7 @@ const RESTAURANT = {
       "name": "ميلك كيوي",
       "price": 60,
       "desc": "حليب بالكيوي.",
-      "img": "",
+      "img": "photos/milkshake-3.jpg",
       "options": []
     },
     {
@@ -1060,7 +1060,7 @@ const RESTAURANT = {
       "name": "ميلك فراولة",
       "price": 85,
       "desc": "حليب بالفراولة.",
-      "img": "",
+      "img": "photos/milkshake-2.jpg",
       "options": []
     },
     {
@@ -1069,7 +1069,7 @@ const RESTAURANT = {
       "name": "ميلك ميكس توت",
       "price": 45,
       "desc": "حليب بمكس التوت.",
-      "img": "",
+      "img": "photos/fresh-juice-1.jpg",
       "options": []
     },
     {
@@ -1078,7 +1078,7 @@ const RESTAURANT = {
       "name": "ميلك خوخ",
       "price": 45,
       "desc": "حليب بالخوخ.",
-      "img": "",
+      "img": "photos/milkshake-3.jpg",
       "options": []
     },
     {
@@ -1087,7 +1087,7 @@ const RESTAURANT = {
       "name": "ميلك أناناس",
       "price": 45,
       "desc": "حليب بالأناناس.",
-      "img": "",
+      "img": "photos/milkshake-2.jpg",
       "options": []
     },
     {
@@ -1096,7 +1096,7 @@ const RESTAURANT = {
       "name": "ميلك ريقو بلس",
       "price": 45,
       "desc": "جوافة + ليمون + نعناع.",
-      "img": "",
+      "img": "photos/fresh-juice-1.jpg",
       "options": []
     },
     {
@@ -1105,7 +1105,7 @@ const RESTAURANT = {
       "name": "موزي بلوبيري",
       "price": 40,
       "desc": "موز + بلوبيري.",
-      "img": "",
+      "img": "photos/smoothie-1.jpg",
       "options": []
     },
     {
@@ -1114,7 +1114,7 @@ const RESTAURANT = {
       "name": "موزي ليمون نعناع",
       "price": 40,
       "desc": "موز + ليمون + نعناع.",
-      "img": "",
+      "img": "photos/smoothie-2.jpg",
       "options": []
     },
     {
@@ -1123,7 +1123,7 @@ const RESTAURANT = {
       "name": "موزي بلو",
       "price": 45,
       "desc": "موز بنكهة البلو.",
-      "img": "",
+      "img": "photos/smoothie-3.jpg",
       "options": []
     },
     {
@@ -1132,7 +1132,7 @@ const RESTAURANT = {
       "name": "موزي بطيخ",
       "price": 45,
       "desc": "موز + بطيخ.",
-      "img": "",
+      "img": "photos/fresh-juice-2.jpg",
       "options": []
     },
     {
@@ -1141,7 +1141,7 @@ const RESTAURANT = {
       "name": "موزي رمان",
       "price": 45,
       "desc": "موز + رمان.",
-      "img": "",
+      "img": "photos/smoothie-1.jpg",
       "options": []
     },
     {
@@ -1150,7 +1150,7 @@ const RESTAURANT = {
       "name": "موزي كيوي",
       "price": 50,
       "desc": "موز + كيوي.",
-      "img": "",
+      "img": "photos/smoothie-2.jpg",
       "options": []
     },
     {
@@ -1159,7 +1159,7 @@ const RESTAURANT = {
       "name": "موزي مانجو",
       "price": 45,
       "desc": "موز + مانجو.",
-      "img": "",
+      "img": "photos/smoothie-3.jpg",
       "options": []
     },
     {
@@ -1168,7 +1168,7 @@ const RESTAURANT = {
       "name": "موزي فراولة",
       "price": 45,
       "desc": "موز + فراولة.",
-      "img": "",
+      "img": "photos/fresh-juice-2.jpg",
       "options": []
     },
     {
@@ -1177,7 +1177,7 @@ const RESTAURANT = {
       "name": "موزي تفاح",
       "price": 45,
       "desc": "موز + تفاح.",
-      "img": "",
+      "img": "photos/smoothie-1.jpg",
       "options": []
     },
     {
@@ -1186,7 +1186,7 @@ const RESTAURANT = {
       "name": "موزي أناناس",
       "price": 45,
       "desc": "موز + أناناس.",
-      "img": "",
+      "img": "photos/smoothie-2.jpg",
       "options": []
     },
     {
@@ -1195,7 +1195,7 @@ const RESTAURANT = {
       "name": "موزي ميكس توت",
       "price": 45,
       "desc": "موز + مكس توت.",
-      "img": "",
+      "img": "photos/smoothie-3.jpg",
       "options": []
     },
     {
@@ -1204,7 +1204,7 @@ const RESTAURANT = {
       "name": "موزي هالك",
       "price": 45,
       "desc": "خلطة هالك الخضراء.",
-      "img": "",
+      "img": "photos/fresh-juice-2.jpg",
       "options": []
     },
     {
@@ -1213,7 +1213,7 @@ const RESTAURANT = {
       "name": "ليمون موزي نعناع",
       "price": 50,
       "desc": "ليمون + موز + نعناع.",
-      "img": "",
+      "img": "photos/smoothie-1.jpg",
       "options": []
     },
     {
@@ -1222,7 +1222,7 @@ const RESTAURANT = {
       "name": "أم علي مكسرات",
       "price": 50,
       "desc": "أم علي بالمكسرات.",
-      "img": "",
+      "img": "photos/cheesecake-2.jpg",
       "options": []
     },
     {
@@ -1231,7 +1231,7 @@ const RESTAURANT = {
       "name": "أم علي فواكه",
       "price": 55,
       "desc": "أم علي بالفواكه.",
-      "img": "",
+      "img": "photos/cheesecake-3.jpg",
       "options": []
     },
     {
@@ -1240,7 +1240,7 @@ const RESTAURANT = {
       "name": "أم علي نوتيلا",
       "price": 50,
       "desc": "أم علي بالنوتيلا.",
-      "img": "",
+      "img": "photos/croissant-1.jpg",
       "options": []
     },
     {
@@ -1249,7 +1249,7 @@ const RESTAURANT = {
       "name": "أم علي ميكس شوكليت",
       "price": 55,
       "desc": "بمكس الشوكولاتة.",
-      "img": "",
+      "img": "photos/croissant-2.jpg",
       "options": []
     },
     {
@@ -1258,7 +1258,7 @@ const RESTAURANT = {
       "name": "أم علي VIP",
       "price": 65,
       "desc": "نوتيلا + وايت + توينكز + هوهوز + أوريو.",
-      "img": "",
+      "img": "photos/croissant-3.jpg",
       "options": []
     },
     {
@@ -1267,7 +1267,7 @@ const RESTAURANT = {
       "name": "فروت سلاد",
       "price": 40,
       "desc": "تشكيلة فواكه طازجة.",
-      "img": "",
+      "img": "photos/cheesecake-2.jpg",
       "options": []
     },
     {
@@ -1276,7 +1276,7 @@ const RESTAURANT = {
       "name": "أوريو مادلز",
       "price": 65,
       "desc": "حلى أوريو غني.",
-      "img": "",
+      "img": "photos/cheesecake-3.jpg",
       "options": []
     },
     {
@@ -1285,7 +1285,7 @@ const RESTAURANT = {
       "name": "آيس كريم",
       "price": 40,
       "desc": "كرات آيس كريم.",
-      "img": "",
+      "img": "photos/croissant-1.jpg",
       "options": []
     },
     {
@@ -1294,7 +1294,7 @@ const RESTAURANT = {
       "name": "شوكليت فروت",
       "price": 55,
       "desc": "فواكه مغطاة بالشوكولاتة.",
-      "img": "",
+      "img": "photos/croissant-2.jpg",
       "options": []
     },
     {
@@ -1303,7 +1303,7 @@ const RESTAURANT = {
       "name": "شيشة سلوم",
       "price": 15,
       "desc": "تركيبة سلوم.",
-      "img": "",
+      "img": "photos/shisha-1.jpg",
       "options": []
     },
     {
@@ -1312,7 +1312,7 @@ const RESTAURANT = {
       "name": "شيشة ف",
       "price": 15,
       "desc": "تركيبة خاصة.",
-      "img": "",
+      "img": "photos/shisha-2.jpg",
       "options": []
     },
     {
@@ -1321,7 +1321,7 @@ const RESTAURANT = {
       "name": "شيشة فواكه",
       "price": 69,
       "desc": "نكهة فواكه.",
-      "img": "",
+      "img": "photos/shisha-3.jpg",
       "options": []
     },
     {
@@ -1330,7 +1330,7 @@ const RESTAURANT = {
       "name": "شيشة مغربي",
       "price": 40,
       "desc": "معسل مغربي.",
-      "img": "",
+      "img": "photos/shisha-1.jpg",
       "options": []
     },
     {
@@ -1339,7 +1339,7 @@ const RESTAURANT = {
       "name": "شيشة فاخر",
       "price": 20,
       "desc": "تركيبة فاخرة.",
-      "img": "",
+      "img": "photos/shisha-2.jpg",
       "options": []
     },
     {
@@ -1348,7 +1348,7 @@ const RESTAURANT = {
       "name": "شيشة ميكس",
       "price": 65,
       "desc": "خلطة نكهات.",
-      "img": "",
+      "img": "photos/shisha-3.jpg",
       "options": []
     },
     {
@@ -1357,7 +1357,7 @@ const RESTAURANT = {
       "name": "شيشة VIP آيس",
       "price": 75,
       "desc": "نكهة فاخرة مع آيس.",
-      "img": "",
+      "img": "photos/shisha-1.jpg",
       "options": []
     },
     {
@@ -1366,7 +1366,7 @@ const RESTAURANT = {
       "name": "رفة حجر",
       "price": 50,
       "desc": "تغيير حجر.",
-      "img": "",
+      "img": "photos/shisha-2.jpg",
       "options": []
     },
     {
