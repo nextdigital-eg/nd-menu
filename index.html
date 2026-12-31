@@ -275,7 +275,7 @@ body.sheet-open .toast.on{transform:translate(-50%,0)}
 /* ============================================================
    ٢) الكود — مش محتاج تعدّل فيه
    ============================================================ */
-const R = RESTAURANT;
+let R = RESTAURANT;
 const $ = (s, r) => (r || document).querySelector(s);
 const money = n => n.toLocaleString('en-US') + ' ' + R.currency;
 const store = {
@@ -866,16 +866,66 @@ function flash(el) {
 }
 
 /* ---------- boot ---------- */
-applyTheme();
-renderBrand();
-renderHero();
-renderRail();
-renderMenu();
-renderTabs();
-updateFab();
-flushQueue();
-spy();
-setTimeout(spy, 200);
+/* ---------- تحميل بيانات المطعم من السيرفر (مع نسخة محلية لو النت قطع) ---------- */
+function rerenderAll() { applyTheme(); renderBrand(); renderHero(); renderRail(); renderMenu(); renderTabs(); updateFab(); }
+
+function initSel() {
+  Object.keys(sel).forEach(k => delete sel[k]);
+  R.items.forEach(it => {
+    const s = { multi: {} };
+    (it.options || []).forEach((g, gi) => { s['g' + gi] = g.type === 'single' ? 0 : {}; });
+    sel[it.id] = s;
+  });
+}
+
+function applyCfg(cfg) {
+  if (!cfg || !Array.isArray(cfg.items)) return false;
+  const keepApi = R.api, keepSlug = R.slug;
+  Object.assign(R, cfg);
+  R.api = cfg.api || keepApi;
+  R.slug = cfg.slug || keepSlug;
+  R.items = R.items.map(it => Object.assign({}, it, { options: it.options || [] }));
+  initSel();
+  cart = cart.filter(l => itemById(l.id));
+  store.set('cart', cart);
+  if (!(R.zones || []).some(z => z.name === form.zone)) {
+    form.zone = (R.zones && R.zones[0] && R.zones[0].name) || '';
+    store.set('form', form);
+  }
+  rerenderAll();
+  return true;
+}
+
+function boot() {
+  rerenderAll();
+  flushQueue();
+  spy();
+  setTimeout(spy, 200);
+  if (!R.api || !R.slug) return;
+  const cacheKey = 'cfg_' + R.slug;
+  fetch(R.api + '/menu?slug=' + encodeURIComponent(R.slug))
+    .then(r => (r.ok ? r.json() : null))
+    .then(cfg => {
+      if (!cfg) return;
+      try { localStorage.setItem(cacheKey, JSON.stringify(cfg)); } catch (e) {}
+      applyCfg(cfg);
+    })
+    .catch(() => {
+      try {
+        const c = JSON.parse(localStorage.getItem(cacheKey) || 'null');
+        if (c) applyCfg(c);
+      } catch (e) {}
+    });
+}
+boot();
+
+/* معاينة فورية من صفحة الإدارة */
+window.addEventListener('message', e => {
+  const d = e.data;
+  if (!d || d.type !== 'nd-preview' || !d.cfg) return;
+  applyCfg(d.cfg);
+  window.scrollTo(0, 0);
+});
 </script>
 </body>
 </html>
