@@ -52,6 +52,10 @@ input:focus,select:focus{outline:1px solid var(--gold)}
 .ocol{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;min-height:120px}
 .ocol h4{margin:0 0 10px;font-size:13px;color:var(--muted);display:flex;justify-content:space-between}
 .ord{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px}
+.ord.isnew{border-color:#d9b46a;box-shadow:0 0 0 1px rgba(217,180,106,.35),0 0 18px rgba(217,180,106,.12);animation:newpulse 1.6s ease-in-out infinite}
+@keyframes newpulse{0%,100%{box-shadow:0 0 0 1px rgba(217,180,106,.30),0 0 12px rgba(217,180,106,.08)}50%{box-shadow:0 0 0 2px rgba(217,180,106,.55),0 0 24px rgba(217,180,106,.20)}}
+.ord.isnew .pill{background:rgba(217,180,106,.22);color:#f4dfae;border-color:#d9b46a}
+#snd.off{opacity:.55}
 .ord .h{display:flex;gap:6px;align-items:center;margin-bottom:6px}
 .ord .n{font-weight:800}
 .ord .it{font-size:12.5px;color:#cfd6e2;padding:3px 0;display:flex;gap:6px;align-items:center}
@@ -82,6 +86,7 @@ padding:10px 18px;border-radius:999px;font-weight:800;opacity:0;transition:.25s;
     <button class="tab" data-t="staff">الموظفين</button>
     <button class="tab" data-t="reports">التقارير</button>
   </div>
+  <button class="btn ghost mini" id="snd" title="صوت التنبيه">الصوت: شغال</button>
   <button class="btn ghost mini" id="reload">تحديث</button>
 </div></div>
 
@@ -162,9 +167,67 @@ function needLogin() {
   };
 }
 
+/* ============ تنبيه الأوردر الجديد ============ */
+const SND = { on: localStorage.getItem(LS + 'sound') !== 'off', ctx: null, timer: null, beeps: 0 };
+function unlockAudio() {
+  if (!SND.ctx) { try { SND.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { SND.ctx = null; } }
+  if (SND.ctx && SND.ctx.state === 'suspended') SND.ctx.resume();
+}
+['pointerdown', 'touchstart', 'keydown'].forEach(ev => document.addEventListener(ev, unlockAudio, { once: true, passive: true }));
+
+function beep() {
+  SND.beeps++;
+  if (!SND.on) return;
+  unlockAudio();
+  const c = SND.ctx; if (!c) return;
+  const t0 = c.currentTime;
+  [0, 0.18].forEach((off, i) => {
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = 'sine'; o.frequency.value = i ? 1180 : 880;
+    g.gain.setValueAtTime(0.0001, t0 + off);
+    g.gain.exponentialRampToValueAtTime(0.35, t0 + off + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + off + 0.16);
+    o.connect(g); g.connect(c.destination);
+    o.start(t0 + off); o.stop(t0 + off + 0.18);
+  });
+}
+
+const unseen = new Set();
+function trackNew(list) {
+  const fresh = list.filter(o => o.status === 'new' && !unseen.has(o.id) && !seenIds.has(o.id));
+  if (fresh.length) { fresh.forEach(o => unseen.add(o.id)); beep(); }
+  [...unseen].forEach(id => {
+    const o = list.find(x => x.id === id);
+    if (!o || o.status !== 'new') unseen.delete(id);
+  });
+  if (!unseen.size) stopRing(); else startRing();
+  paintTitle();
+}
+let seenIds = new Set();
+function startRing() {
+  if (SND.timer) return;
+  SND.timer = setInterval(() => { if (unseen.size) beep(); else stopRing(); }, 30000);
+}
+function stopRing() { if (SND.timer) { clearInterval(SND.timer); SND.timer = null; } }
+function arNum(n) { return String(n).replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[d]); }
+function paintTitle() {
+  const base = document.title.replace(/^\([^)]*\)\s*/, '');
+  document.title = (unseen.size ? '(' + arNum(unseen.size) + ') ' : '') + base;
+}
+function setSnd(on, silent) {
+  SND.on = on; localStorage.setItem(LS + 'sound', on ? 'on' : 'off');
+  const b = $('#snd'); if (b) { b.textContent = 'الصوت: ' + (on ? 'شغال' : 'مكتوم'); b.classList.toggle('off', !on); }
+  if (on && !silent) beep();
+}
+
 /* ============ التحميل ============ */
 async function loadOps() { const j = await apiGet('/ops'); ops = Object.assign(ops, j.ops || {}); }
-async function loadOrders() { const j = await apiGet('/orders'); orders = j.orders || []; }
+let firstOrdersLoad = true;
+async function loadOrders() {
+  const j = await apiGet('/orders'); orders = j.orders || [];
+  if (firstOrdersLoad) { orders.forEach(o => seenIds.add(o.id)); firstOrdersLoad = false; }
+  else trackNew(orders);
+}
 async function loadMenu() {
   try {
     const j = await apiGet('/admin/menu');
@@ -195,7 +258,7 @@ function ordCard(o, mode) {
   const where = o.type === 'dinein' ? ('طاولة ' + esc(o.table || '?') + (o.area ? ' · ' + esc(areaName(o.area)) : ''))
     : o.type === 'delivery' ? ('توصيل · ' + esc(o.zone || '')) : 'استلام';
   const next = { new: 'prep', prep: 'ready', ready: 'served', served: 'done' }[o.status];
-  return `<div class="ord">
+  return `<div class="ord ${unseen.has(o.id) ? 'isnew' : ''}" data-id="${esc(o.id)}">
     <div class="h"><span class="n">#${esc(o.id)}</span><span class="pill">${esc(where)}</span>
       <span class="sp"></span><span class="muted">${fmtTime(o.ts)}</span></div>
     ${items}
@@ -309,6 +372,13 @@ async function render() {
 }
 
 function bind() {
+  document.querySelectorAll('.ord').forEach(c => {
+    const id = c.dataset.id || (c.querySelector('.n') ? c.querySelector('.n').textContent.replace('#','') : '');
+    c.onclick = e => {
+      if (e.target.closest('button')) return;
+      if (id && unseen.has(id)) { unseen.delete(id); paintTitle(); if (!unseen.size) stopRing(); render(); }
+    };
+  });
   document.querySelectorAll('[data-next]').forEach(b => b.onclick = async () => {
     const [id, st] = b.dataset.next.split(':');
     await apiPost('/status', { id, status: st }); toast('اتحدّث'); await loadOrders(); render();
@@ -427,12 +497,17 @@ document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
 });
 $('#reload').onclick = async () => { try { await loadOps(); await loadOrders(); } catch (e) {} render(); toast('اتحدّث'); };
 
+/* ============ الصوت ============ */
+setSnd(SND.on, true);
+$('#snd').onclick = () => setSnd(!SND.on);
+
 /* ============ بوابة الدخول ============ */
 async function gate() {
   if (!slug) { $('#app').innerHTML = '<div class="card"><h2>محتاج رابط المطعم</h2><p class="muted">افتح الصفحة بـ ?slug=sketo</p></div>'; return; }
   const tabs = document.querySelector('.tabs'); if (tabs) tabs.style.display = 'none';
   const sub0 = document.querySelector('#brand span'); if (sub0) sub0.textContent = 'لوحة التحكم';
   const rl = $('#reload'); if (rl) rl.style.display = 'none';
+  const sb2 = $('#snd'); if (sb2) sb2.style.display = 'none';
   try {
     const m = await (await fetch(API + '/menu?slug=' + encodeURIComponent(slug), { cache: 'no-store' })).json();
     const nm = m && (m.name || m.brand);
