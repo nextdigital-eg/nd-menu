@@ -897,7 +897,11 @@ function flushQueue() {
 }
 window.addEventListener('online', flushQueue);
 
+let sending = false;
 function sendOrder() {
+  if (sending) return;
+  sending = true;
+  setTimeout(() => { sending = false; }, 8000);
   lastOrder = buildOrder();
   pushOrder(lastOrder);
   window.open('https://wa.me/' + R.whatsapp + '?text=' + encodeURIComponent(orderText(lastOrder)), '_blank');
