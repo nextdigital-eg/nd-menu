@@ -73,6 +73,7 @@ padding:10px 18px;border-radius:999px;font-weight:800;opacity:0;transition:.25s;
     <button class="tab on" data-t="orders">الأوردرات</button>
     <button class="tab" data-t="kitchen">المطبخ</button>
     <button class="tab" data-t="tables">الطاولات</button>
+    <button class="tab" data-t="delivery">الدليفري</button>
     <button class="tab" data-t="stock">المخزون</button>
     <button class="tab" data-t="staff">الموظفين</button>
     <button class="tab" data-t="reports">التقارير</button>
@@ -174,6 +175,7 @@ function view() {
   if (tab === 'orders') return vOrders();
   if (tab === 'kitchen') return vKitchen();
   if (tab === 'tables') return vTables();
+  if (tab === 'delivery') return vDelivery();
   if (tab === 'stock') return vStock();
   if (tab === 'staff') return vStaff();
   if (tab === 'reports') return vReports();
@@ -214,6 +216,16 @@ function vKitchen() {
     ${orders.filter(o => o.status === st).map(o => ordCard(o, 'kitchen')).join('')}</div>`;
   return `<p class="muted" style="margin:0 0 12px">بيتحدّث كل ١٠ ثواني. اقفل الصنف لما يخلص، والأوردر يتحوّل جاهز لوحده.</p>
   <div class="cols">${col('new', 'جديد')}${col('prep', 'بيتحضر')}${col('ready', 'جاهز')}</div>`;
+}
+
+function vDelivery() {
+  const list = orders.filter(o => ['delivery', 'pickup'].includes(o.type) && o.status !== 'cancel');
+  const col = (st, title) => {
+    const rows = list.filter(o => st.includes(o.status));
+    return `<div class="ocol"><h4>${title}<span>${rows.length}</span></h4>${rows.map(o => ordCard(o)).join('')}</div>`;
+  };
+  return `<p class="muted" style="margin:0 0 12px">أوردرات التيك أواي والدليفري. بيتحدّث كل ١٠ ثواني.</p>
+  <div class="cols">${col(['new', 'prep'], 'مستلم في المطبخ')}${col(['ready'], 'في الطريق')}${col(['served', 'done'], 'اتسلّم')}</div>`;
 }
 
 function areaName(id) { const a = (ops.areas || []).find(x => x.id === id); return a ? a.name : ''; }
@@ -379,7 +391,7 @@ async function boot() {
   applyRole(); render();
   clearInterval(timer);
   timer = setInterval(async () => {
-    if (tab !== 'orders' && tab !== 'kitchen') return;
+    if (tab !== 'orders' && tab !== 'kitchen' && tab !== 'delivery') return;
     const before = orders.filter(o => o.status === 'new').length;
     try { await loadOrders(); } catch (e) { return; }
     const after = orders.filter(o => o.status === 'new').length;
@@ -392,7 +404,8 @@ function applyRole() {
   document.querySelectorAll('.tab').forEach(t => {
     const mgrOnly = ['stock', 'staff', 'reports'].includes(t.dataset.t);
     const noTables = t.dataset.t === 'tables' && !hasTables;   // مطعم تيك أواي/دليفري بس
-    t.classList.toggle('hide', (mgrOnly && !isMgr()) || noTables);
+    const delivOnly = t.dataset.t === 'delivery' && !!hasTables; // الدليفري للمطاعم اللي ملهاش طاولات
+    t.classList.toggle('hide', (mgrOnly && !isMgr()) || noTables || delivOnly);
   });
 }
 document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
