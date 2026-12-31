@@ -394,6 +394,8 @@ function renderRail() {
   const feat = R.items.filter(i => i.featured && !i.soldOut).slice(0, 6);
   const sec = $('#rail') && $('#rail').closest('section');
   if (sec) sec.style.display = feat.length ? '' : 'none';
+  const rh = document.querySelector('.rail-head');
+  if (rh) rh.style.display = feat.length ? '' : 'none';
   $('#rail').innerHTML = feat.map(it => `
     <button class="rail-card${it.img ? '' : ' no-img'}" type="button" data-jump="${it.id}">
       ${it.img ? `<img src="${it.img}" alt="${it.name}" loading="lazy">` : ''}
