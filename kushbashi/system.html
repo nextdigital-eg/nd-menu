@@ -84,6 +84,7 @@ padding:10px 18px;border-radius:999px;font-weight:800;opacity:0;transition:.25s;
     <button class="tab" data-t="delivery">الدليفري</button>
     <button class="tab" data-t="stock">المخزون</button>
     <button class="tab" data-t="staff">الموظفين</button>
+    <button class="tab" data-t="customers">العملاء</button>
     <button class="tab" data-t="reports">التقارير</button>
   </div>
   <button class="btn ghost mini" id="snd" title="صوت التنبيه">الصوت: شغال</button>
@@ -249,6 +250,7 @@ function view() {
   if (tab === 'stock') return vStock();
   if (tab === 'staff') return vStaff();
   if (tab === 'reports') return vReports();
+  if (tab === 'customers') return vCustomers();
   return '';
 }
 
@@ -345,6 +347,85 @@ function vStaff() {
       <button class="btn mini ghost" data-staff="${esc(s.id)}">تعديل</button></div>`).join('') || '<p class="muted">مفيش موظفين.</p>'}</div></div>`;
 }
 
+let custs = [], custQ = '';
+const lastTypeName = { dinein: 'صالة', delivery: 'دليفري', pickup: 'استلام' };
+function fmtDate(ts) { try { return new Date(ts).toLocaleString('ar-EG', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); } catch (e) { return '—'; } }
+function typeText(c) {
+  const t = c.types || {}, p = [];
+  if (t.dinein) p.push(t.dinein + ' صالة');
+  if (t.delivery) p.push(t.delivery + ' دليفري');
+  if (t.pickup) p.push(t.pickup + ' استلام');
+  return p.join(' · ') || '—';
+}
+function waLink(c) {
+  let ph = String(c.phone || '').replace(/[^0-9]/g, '');
+  if (ph.charAt(0) === '0') ph = '2' + ph;
+  const brand = document.title.replace('منظومة ', '').replace(' — إدارة', '');
+  const msg = 'أهلًا ' + (c.name || '') + '، معاك ' + brand + '. عندنا جديد في المنيو ومنتظرينك.';
+  return 'https://wa.me/' + ph + '?text=' + encodeURIComponent(msg);
+}
+function custList() {
+  const q = custQ.trim().toLowerCase();
+  const rows = custs.filter(c => !q || String(c.name || '').toLowerCase().indexOf(q) >= 0 || String(c.phone || '').indexOf(q) >= 0);
+  if (!rows.length) return '<p class="muted">' + (q ? 'مفيش عميل بالبحث ده.' : 'مفيش عملاء لسه — أول أوردر بيتحفظ لوحده.') + '</p>';
+  return rows.map(c => `<div class="li" style="flex-wrap:wrap;align-items:flex-start">
+    <div style="flex:1 1 100%;display:flex;gap:8px;align-items:center">
+      <b>${esc(c.name || 'بدون اسم')}</b><span class="sp"></span>
+      <span class="pill ok">${c.count} أوردر</span>
+      <b style="color:var(--gold-soft)">${money(c.total)}</b>
+    </div>
+    <div class="muted" style="flex:1 1 100%;line-height:1.8">
+      ${esc(c.phone)} · آخر أوردر ${esc(fmtDate(c.last))} (${esc(lastTypeName[c.lastType] || '—')})<br>${esc(typeText(c))}
+    </div>
+    <div class="row" style="flex:1 1 100%;margin-top:4px">
+      <a class="btn mini" href="${esc(waLink(c))}" target="_blank" rel="noopener" style="text-decoration:none">واتساب</a>
+      <span class="sp"></span>
+      <button class="btn mini bad" data-delc="${esc(c.phone)}">مسح</button>
+    </div>
+  </div>`).join('');
+}
+async function vCustomers() {
+  let j = { customers: [] };
+  try { j = await apiGet('/customers'); } catch (e) { if (String(e.message) === '401') return ''; }
+  custs = j.customers || [];
+  const rep = custs.filter(c => c.count > 1).length;
+  const sum = custs.reduce((a, c) => a + (Number(c.total) || 0), 0);
+  return `<div class="card"><h2>العملاء</h2>
+    <div class="kpi" style="margin-bottom:12px">
+      <div><small>عدد العملاء</small><span class="big">${custs.length}</span></div>
+      <div><small>عملاء متكررين</small><span class="big">${rep}</span></div>
+      <div><small>إجمالي مشترياتهم</small><span class="big">${money(sum)}</span></div>
+    </div>
+    <div class="row" style="margin-bottom:10px">
+      <input id="cq" placeholder="دوّر بالاسم أو الرقم" style="flex:1 1 150px" value="${esc(custQ)}">
+      <button class="btn ghost" id="cexp">تصدير الأرقام</button>
+      <button class="btn ghost mini" id="creb">تحديث السجل</button>
+    </div>
+    <div class="list" id="custList">${custList()}</div>
+    <p class="muted" style="margin:12px 0 0">بيتجمّع لوحده من الأوردرات — نفس الرقم مرة واحدة. دي بيانات المطعم ومابتطلعش بره النظام؛ التصدير بينزل ملف على جهازك.</p>
+  </div>`;
+}
+function bindCust() {
+  document.querySelectorAll('[data-delc]').forEach(b => b.onclick = async () => {
+    if (!confirm('تمسح العميل ده من سجل العملاء؟')) return;
+    try {
+      await fetch(API + '/customer?' + qsa() + '&phone=' + encodeURIComponent(b.dataset.delc), { method: 'DELETE', headers: auth() });
+      toast('اتمسح'); render();
+    } catch (e) { toast('مش اتمسح'); }
+  });
+}
+function exportCust() {
+  const head = ['الاسم', 'الرقم', 'عدد الأوردرات', 'اجمالي المدفوع', 'اخر أوردر', 'اخر نوع', 'صالة', 'دليفري', 'استلام'];
+  const rows = custs.map(c => [c.name || '', c.phone || '', c.count || 0, c.total || 0, fmtDate(c.last),
+    lastTypeName[c.lastType] || '', (c.types || {}).dinein || 0, (c.types || {}).delivery || 0, (c.types || {}).pickup || 0]);
+  const csv = '\uFEFF' + [head].concat(rows).map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = 'customers-' + slug + '.csv';
+  document.body.appendChild(a); a.click(); a.remove();
+  toast('نزل الملف');
+}
+
 async function vReports() {
   const now = new Date();
   const start = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
@@ -366,7 +447,7 @@ async function vReports() {
 
 /* ============ الرسم ============ */
 async function render() {
-  if (tab === 'reports') { $('#app').innerHTML = '<div class="card"><p class="muted">بيتحسب…</p></div>'; $('#app').innerHTML = await vReports(); bind(); return; }
+  if (tab === 'reports' || tab === 'customers') { $('#app').innerHTML = '<div class="card"><p class="muted">بيتحسب…</p></div>'; $('#app').innerHTML = tab === 'reports' ? await vReports() : await vCustomers(); bind(); return; }
   $('#app').innerHTML = view();
   bind();
 }
@@ -405,6 +486,11 @@ function bind() {
     ops.tables = (ops.tables || []).concat([{ id: uid('t'), name, area, seats }]);
     await apiPut('/ops', { ops: { tables: ops.tables } }); toast('اتضافت'); render();
   };
+  const cq = $('#cq');
+  if (cq) cq.oninput = () => { custQ = cq.value; $('#custList').innerHTML = custList(); bindCust(); };
+  bindCust();
+  const cexp = $('#cexp'); if (cexp) cexp.onclick = exportCust;
+  const creb = $('#creb'); if (creb) creb.onclick = async () => { try { await apiPost('/customers/rebuild', {}); toast('اتحدّث السجل'); render(); } catch (e) { toast('مش اشتغل'); } };
   document.querySelectorAll('[data-tbl]').forEach(el => el.onclick = async () => {
     if (!confirm('تحذف الطاولة دي؟')) return;
     ops.tables = (ops.tables || []).filter(t => t.id !== el.dataset.tbl);
@@ -482,10 +568,10 @@ function applyRole() {
   const hasTables = (ops.areas || []).length || (ops.tables || []).length;
   const sub = document.querySelector('#brand span');
   if (sub) sub.textContent = hasTables
-    ? 'طاولات · مطبخ · مخزون · موظفين · تقارير'
-    : 'تيك أواي · دليفري · مطبخ · مخزون · موظفين · تقارير';
+    ? 'طاولات · مطبخ · مخزون · عملاء · تقارير'
+    : 'تيك أواي · دليفري · مطبخ · مخزون · عملاء · تقارير';
   document.querySelectorAll('.tab').forEach(t => {
-    const mgrOnly = ['stock', 'staff', 'reports'].includes(t.dataset.t);
+    const mgrOnly = ['stock', 'staff', 'reports', 'customers'].includes(t.dataset.t);
     const noTables = t.dataset.t === 'tables' && !hasTables;   // مطعم تيك أواي/دليفري بس
     const delivOnly = t.dataset.t === 'delivery' && !!hasTables; // الدليفري للمطاعم اللي ملهاش طاولات
     t.classList.toggle('hide', (mgrOnly && !isMgr()) || noTables || delivOnly);
