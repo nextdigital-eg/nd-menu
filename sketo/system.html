@@ -2644,43 +2644,36 @@ function vDelivery() {
 function areaName(id) { const a = (ops.areas || []).find(x => x.id === id); return a ? a.name : ''; }
 
 function menuBase() { return location.href.replace(/[^\/]*$/, ''); }
-// منع تكرار أسماء الطاولات والمناطق (مقارنة مرنة: مسافات + أرقام عربي/إنجليزي + كلمة «طاولة»)
-const nmNorm = s => String(s == null ? '' : s).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/^\s*طاولة\s*/, '').replace(/\s+/g, ' ').trim().toLowerCase();
+const nmNorm = s => String(s == null ? '' : s).replace(/[٠-٩]/g, d => '0123456789'['٠١٢٣٤٥٦٧٨٩'.indexOf(d)]).replace(/^\s*طاولة\s*/, '').replace(/\s+/g, ' ').trim().toLowerCase();
 function dupIn(list, name, exceptId) { const k = nmNorm(name); return (list || []).some(x => x.id !== exceptId && nmNorm(x.name) === k); }
-function tableUrl(t) {
-  return menuBase() + '?slug=' + encodeURIComponent(slug) + '&table=' + encodeURIComponent(t.name) + '&area=' + encodeURIComponent(t.area || '');
-}
+function tableUrl(t) { return menuBase() + '?slug=' + encodeURIComponent(slug) + '&table=' + encodeURIComponent(t.name) + '&area=' + encodeURIComponent(t.area || ''); }
 function qrCanvas(text, px) {
   const q = qrcode(0, 'M'); q.addData(text); q.make();
   const n = q.getModuleCount();
   const scale = Math.max(2, Math.floor((px || 640) / (n + 8)));
   const size = (n + 8) * scale;
-  const c = document.createElement('canvas');
-  c.width = c.height = size;
+  const c = document.createElement('canvas'); c.width = c.height = size;
   const g = c.getContext('2d');
-  g.fillStyle = '#fff'; g.fillRect(0, 0, size, size);
-  g.fillStyle = '#000';
+  g.fillStyle = '#fff'; g.fillRect(0, 0, size, size); g.fillStyle = '#000';
   for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q.isDark(r, k)) g.fillRect((k + 4) * scale, (r + 4) * scale, scale, scale);
   return c;
 }
 function qrDataUrl(text, px) { return qrCanvas(text, px).toDataURL('image/png'); }
 function showTableQr(t) {
-  const url = tableUrl(t);
-  const data = qrDataUrl(url, 720);
+  const url = tableUrl(t), data = qrDataUrl(url, 720);
   const old = document.getElementById('qrOverlay'); if (old) old.remove();
   const ov = document.createElement('div');
   ov.id = 'qrOverlay';
   ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:9999;display:flex;align-items:center;justify-content:center;padding:18px';
-  ov.innerHTML = `<div style="background:#0e1a15;border:1px solid #2a3a32;border-radius:18px;padding:18px;max-width:360px;width:100%;text-align:center">
-    <div style="color:#f0d9a4;font-weight:800;font-size:18px;margin-bottom:4px">${esc(t.name)}</div>
-    <div style="color:#8fa39a;font-size:12px;margin-bottom:12px">امسح الكود واطلب من موبايلك</div>
-    <img src="${data}" style="width:100%;max-width:300px;background:#fff;padding:8px;border-radius:12px">
-    <div style="display:flex;gap:8px;margin-top:14px">
-      <a href="${data}" download="${('كود-' + t.name).replace(/[\\/:*?"<>|]/g,'')}.png" style="flex:1;text-align:center;text-decoration:none;background:#e9c96a;color:#111;font-weight:800;padding:12px;border-radius:12px">تنزيل PNG</a>
-      <button type="button" id="qrClose" style="flex:1;background:#1b2a23;color:#e8e1d3;border:1px solid #2a3a32;border-radius:12px;padding:12px;font-weight:700">قفل</button>
-    </div>
-    <div style="color:#5f7268;font-size:10px;margin-top:10px;word-break:break-all;direction:ltr">${esc(url)}</div>
-  </div>`;
+  const fname = ('table-' + t.name).replace(/[^\w\u0600-\u06FF-]+/g, '-') + '.png';
+  ov.innerHTML = '<div style="background:#0e1a15;border:1px solid #2a3a32;border-radius:18px;padding:18px;max-width:360px;width:100%;text-align:center">'
+    + '<div style="color:#f0d9a4;font-weight:800;font-size:18px;margin-bottom:4px">' + esc(t.name) + '</div>'
+    + '<div style="color:#8fa39a;font-size:12px;margin-bottom:12px">امسح الكود واطلب من موبايلك</div>'
+    + '<img src="' + data + '" style="width:100%;max-width:300px;background:#fff;padding:8px;border-radius:12px">'
+    + '<div style="display:flex;gap:8px;margin-top:14px">'
+    + '<a href="' + data + '" download="' + fname + '" style="flex:1;text-align:center;text-decoration:none;background:#e9c96a;color:#111;font-weight:800;padding:12px;border-radius:12px">تنزيل PNG</a>'
+    + '<button type="button" id="qrClose" style="flex:1;background:#1b2a23;color:#e8e1d3;border:1px solid #2a3a32;border-radius:12px;padding:12px;font-weight:700">قفل</button>'
+    + '</div><div style="color:#5f7268;font-size:10px;margin-top:10px;word-break:break-all;direction:ltr">' + esc(url) + '</div></div>';
   document.body.appendChild(ov);
   ov.addEventListener('click', e => { if (e.target === ov) ov.remove(); });
   document.getElementById('qrClose').onclick = () => ov.remove();
@@ -2726,8 +2719,7 @@ function vTables() {
     <div class="grid">${(byArea[a.id] || []).map(t => { const bk = tnorm(t.name); return `<div class="tbl ${busy[bk] ? 'busy' : ''}" data-tbl="${esc(t.id)}">
       <b>${esc(t.name)}</b><small>${esc(t.seats || 4)} كرسي</small>
       ${busy[bk] ? `<div class="pill warn" style="margin-top:6px">مشغولة · ${money(busy[bk].total)}</div>` : `<div class="pill ok" style="margin-top:6px">فاضية</div>`}
-      <button type="button" class="btn mini" data-qr="${esc(t.id)}" style="margin-top:8px">الكود</button>`)
-    .join('') || '<p class="muted">مفيش طاولات في المنطقة دي.</p>'}
+      <button type="button" class="btn mini" data-qr="${esc(t.id)}" style="margin-top:8px">الكود</button>
     </div>`; }).join('') || '<p class="muted">مفيش طاولات في المنطقة دي.</p>'}</div></div>`).join('');
   return `<div class="card"><div class="row"><h2 style="margin:0">الطاولات والمناطق</h2><span class="sp"></span>
     <button class="btn mini" id="printTables">طباعة كروت الطاولات</button><button class="btn mini" id="addArea">+ منطقة</button><button class="btn mini" id="addTable">+ طاولة</button></div>
