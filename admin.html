@@ -1,0 +1,673 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>إدارة المنيو</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800;900&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a1512; --card:#11201a; --card2:#16291f; --line:rgba(217,180,106,.18);
+  --gold:#d9b46a; --gold-soft:#eed9ab; --txt:#eef2ee; --mut:#9db0a5; --red:#e06b5a; --green:#4fb47a;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg);color:var(--txt);font-family:'Tajawal',system-ui,sans-serif;
+  font-size:15px;line-height:1.6;padding-bottom:calc(78px + env(safe-area-inset-bottom));
+}
+h1,h2,h3,.cairo{font-family:'Cairo',system-ui,sans-serif;font-weight:800;margin:0}
+button{font-family:inherit;font-size:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input,select,textarea{
+  font-family:inherit;font-size:15px;width:100%;padding:11px 13px;border-radius:12px;
+  background:#0e1c16;color:var(--txt);border:1px solid var(--line);outline:none
+}
+input:focus,select:focus,textarea:focus{border-color:var(--gold)}
+textarea{min-height:74px;resize:vertical}
+label{display:block;font-size:12.5px;color:var(--mut);margin:0 0 6px 2px}
+.field{margin-bottom:14px}
+.row{display:flex;gap:10px}
+.row>*{flex:1;min-width:0}
+
+/* شاشة القفل */
+#lock{position:fixed;inset:0;background:var(--bg);z-index:90;display:flex;flex-direction:column;justify-content:center;padding:26px;gap:14px}
+#lock h1{font-size:22px;color:var(--gold-soft)}
+#lock p{color:var(--mut);font-size:13.5px;margin:0 0 6px}
+
+/* الهيدر */
+header{
+  position:sticky;top:0;z-index:40;background:rgba(10,21,18,.94);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--line);padding:10px 14px;display:flex;align-items:center;gap:10px
+}
+header .ttl{flex:1;min-width:0}
+header .ttl b{display:block;font-family:'Cairo';font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header .ttl span{font-size:11.5px;color:var(--mut)}
+.save{
+  background:linear-gradient(180deg,var(--gold-soft),var(--gold));color:#1c1406;font-family:'Cairo';
+  font-weight:900;font-size:13.5px;padding:9px 15px;border-radius:11px;white-space:nowrap
+}
+.save[disabled]{opacity:.45}
+.save.dirty{box-shadow:0 0 0 2px rgba(217,180,106,.35)}
+
+/* التابات */
+nav{
+  position:fixed;bottom:0;left:0;right:0;z-index:45;display:flex;background:rgba(12,24,19,.97);
+  backdrop-filter:blur(14px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)
+}
+nav button{flex:1;padding:11px 2px 12px;font-size:11.5px;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:3px}
+nav button .ic{font-size:17px;line-height:1}
+nav button.on{color:var(--gold-soft)}
+nav button.on .ic{transform:translateY(-1px)}
+
+main{padding:14px}
+.tab{display:none}
+.tab.on{display:block}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.card h3{font-size:14px;color:var(--gold-soft);margin-bottom:10px}
+
+/* قائمة الأصناف */
+.chips{display:flex;gap:7px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{white-space:nowrap;font-size:12.5px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);color:var(--mut);background:#0e1c16}
+.chip.on{background:var(--gold);color:#1c1406;border-color:var(--gold);font-weight:700}
+
+.item{display:flex;gap:11px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:15px;padding:9px;margin-bottom:9px}
+.item img,.item .ph{width:56px;height:56px;border-radius:11px;object-fit:cover;background:#0e1c16;flex:none;display:flex;align-items:center;justify-content:center;color:#3c5449;font-size:20px}
+.item .info{flex:1;min-width:0}
+.item .info b{display:block;font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .info span{font-size:12px;color:var(--mut)}
+.item .price{font-family:'Cairo';font-weight:800;font-size:13px;color:var(--gold-soft);white-space:nowrap}
+.item .acts{display:flex;flex-direction:column;gap:4px;align-items:flex-end}
+.item.off{opacity:.5}
+.mini{font-size:11px;padding:5px 8px;border-radius:9px;border:1px solid var(--line);color:var(--mut)}
+.mini.on{background:rgba(224,107,90,.15);border-color:rgba(224,107,90,.5);color:#f0a196}
+.arw{display:flex;gap:4px}
+.arw button{width:26px;height:26px;border-radius:8px;border:1px solid var(--line);color:var(--mut);font-size:13px;line-height:1;display:flex;align-items:center;justify-content:center}
+
+.add{
+  width:100%;padding:13px;border-radius:14px;border:1px dashed rgba(217,180,106,.45);
+  color:var(--gold-soft);font-family:'Cairo';font-weight:800;font-size:14px;background:rgba(217,180,106,.05)
+}
+
+/* محرر الصنف */
+#editor{position:fixed;inset:0;z-index:70;background:var(--bg);overflow-y:auto;display:none;padding-bottom:110px}
+#editor.on{display:block}
+#editor .bar{position:sticky;top:0;background:rgba(10,21,18,.96);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:11px 14px;display:flex;align-items:center;gap:10px;z-index:5}
+#editor .bar b{flex:1;font-family:'Cairo';font-size:15px}
+#editor .body{padding:14px}
+
+.photo-box{position:relative;border-radius:14px;overflow:hidden;border:1px dashed rgba(217,180,106,.4);background:#0e1c16;margin-bottom:14px}
+.photo-box img{display:block;width:100%;height:170px;object-fit:cover}
+.photo-box .empty{height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--mut);font-size:13px}
+.photo-box input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer}
+.photo-hint{font-size:11.5px;color:var(--mut);margin-top:6px}
+
+.opt{background:var(--card2);border:1px solid var(--line);border-radius:13px;padding:11px;margin-bottom:9px}
+.opt .oh{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.opt .oh input{flex:1}
+.opt .oh select{flex:0 0 108px}
+.choice{display:flex;gap:7px;margin-bottom:6px}
+.choice input:first-child{flex:2}
+.choice input[type=number]{flex:0 0 78px;text-align:center}
+.del{width:30px;height:30px;border-radius:9px;border:1px solid rgba(224,107,90,.35);color:#f0a196;flex:none;display:flex;align-items:center;justify-content:center}
+.addsm{font-size:12.5px;color:var(--gold-soft);padding:6px 0}
+
+/* معاينة */
+.preview-wrap{display:flex;flex-direction:column;align-items:center;gap:10px}
+.frame-box{width:390px;max-width:100%;height:720px;border-radius:22px;overflow:hidden;border:1px solid var(--line);background:#000}
+.frame-box iframe{width:390px;height:720px;border:0;display:block}
+
+/* تنبيه */
+#toast{
+  position:fixed;bottom:calc(92px + env(safe-area-inset-bottom));right:50%;transform:translate(50%,14px);
+  background:#1d3428;border:1px solid var(--line);color:var(--gold-soft);padding:10px 18px;border-radius:12px;
+  font-size:13px;opacity:0;pointer-events:none;transition:.25s;z-index:99;max-width:88vw;text-align:center
+}
+#toast.on{opacity:1;transform:translate(50%,0)}
+.hint{font-size:12px;color:var(--mut);margin:-4px 0 12px}
+.sep{height:1px;background:var(--line);margin:14px 0}
+.linkrow{display:flex;gap:8px;flex-wrap:wrap}
+.linkrow a{font-size:12.5px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);color:var(--gold-soft);text-decoration:none}
+</style>
+</head>
+<body>
+
+<!-- قفل -->
+<div id="lock">
+  <h1>إدارة المنيو</h1>
+  <p>الصفحة دي بتفتح بمفتاح المطعم بس. من غير المفتاح مفيش أي وصول.</p>
+  <div class="field"><label>معرّف المطعم (slug)</label><input id="lkSlug" placeholder="beit-el-fahm" dir="ltr"></div>
+  <div class="field"><label>المفتاح</label><input id="lkKey" placeholder="••••••••" dir="ltr"></div>
+  <button class="save" id="lkGo" style="width:100%;padding:13px">دخول</button>
+</div>
+
+<header>
+  <div class="ttl"><b id="hName">إدارة المنيو</b><span id="hSub">جاري التحميل…</span></div>
+  <button class="save" id="btnSave" disabled>حفظ</button>
+</header>
+
+<main>
+  <!-- الأصناف -->
+  <section class="tab on" id="tab-items">
+    <div class="chips" id="chips"></div>
+    <div id="itemsList"></div>
+    <button class="add" id="btnAdd">+ صنف جديد</button>
+  </section>
+
+  <!-- المطعم -->
+  <section class="tab" id="tab-shop">
+    <div class="card">
+      <h3>هوية المطعم</h3>
+      <div class="photo-box" id="logoBox">
+        <img id="logoPrev" alt="" style="display:none;height:120px;object-fit:contain;background:#0e1c16">
+        <div class="empty" id="logoEmpty">📷 اضغط لرفع اللوجو</div>
+        <input type="file" accept="image/*" id="logoFile">
+      </div>
+      <div class="field"><label>اسم المطعم</label><input id="fName"></div>
+      <div class="field"><label>جملة قصيرة تحت الاسم</label><input id="fTagline"></div>
+      <div class="field"><label>نبذة (تظهر في أول المنيو)</label><textarea id="fAbout"></textarea></div>
+      <div class="field"><label>لون المطعم</label>
+        <div class="row" style="align-items:center">
+          <input type="color" id="fAccent" style="height:46px;padding:4px">
+          <input id="fAccentHex" dir="ltr" style="flex:2">
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>التواصل والوصول</h3>
+      <div class="field"><label>رقم واتساب الأوردرات (بالكود الدولي بدون +)</label><input id="fWa" dir="ltr" placeholder="201041665487"></div>
+      <div class="field"><label>رقم المطعم (يظهر للعميل)</label><input id="fPhone" dir="ltr" placeholder="01000000000"></div>
+      <div class="field"><label>العنوان</label><input id="fAddress"></div>
+      <div class="field"><label>مواعيد العمل</label><input id="fHours"></div>
+    </div>
+  </section>
+
+  <!-- التوصيل -->
+  <section class="tab" id="tab-del">
+    <div class="card">
+      <h3>مناطق التوصيل والرسوم</h3>
+      <div class="hint">كل منطقة ليها رسومها. العميل اللي بره المناطق مش هيقدر يكمّل أوردر توصيل.</div>
+      <div id="zones"></div>
+      <button class="addsm" id="btnZone">+ إضافة منطقة</button>
+    </div>
+    <div class="card">
+      <h3>شروط التوصيل</h3>
+      <div class="row">
+        <div class="field"><label>أقل قيمة للتوصيل (ج.م)</label><input type="number" id="fMin" min="0" step="5"></div>
+        <div class="field"><label>وقت التوصيل التقديري (دقيقة)</label><input type="number" id="fPrep" min="5" step="5"></div>
+      </div>
+      <div class="sep"></div>
+      <div class="field"><label>الدفع</label>
+        <select id="fPay">
+          <option value="cash">كاش عند التسليم فقط</option>
+          <option value="both">كاش + دفع أونلاين (لينك)</option>
+        </select>
+      </div>
+      <div class="field" id="payUrlWrap" style="display:none"><label>لينك الدفع الأونلاين</label><input id="fPayUrl" dir="ltr" placeholder="https://…"></div>
+    </div>
+    <div class="card">
+      <h3>روابط سريعة</h3>
+      <div class="linkrow" id="quickLinks"></div>
+    </div>
+  </section>
+
+  <!-- معاينة -->
+  <section class="tab" id="tab-prev">
+    <div class="hint">دي نسخة حقيقية من المنيو بتتحدّث مع كل تعديل قبل الحفظ. الحفظ هو اللي بيخلي التعديل يظهر للعملاء.</div>
+    <div class="preview-wrap">
+      <div class="frame-box"><iframe id="pv" src="index.html?preview=1"></iframe></div>
+      <button class="mini" id="btnPvReload">إعادة تحميل المعاينة</button>
+    </div>
+  </section>
+</main>
+
+<nav>
+  <button class="on" data-tab="items"><span class="ic">🍽️</span>الأصناف</button>
+  <button data-tab="shop"><span class="ic">🏪</span>المطعم</button>
+  <button data-tab="del"><span class="ic">🛵</span>التوصيل</button>
+  <button data-tab="prev"><span class="ic">👁️</span>معاينة</button>
+</nav>
+
+<div id="toast"></div>
+
+<!-- محرر الصنف -->
+<div id="editor">
+  <div class="bar">
+    <button id="edBack" class="mini">رجوع</button>
+    <b id="edTitle">صنف</b>
+    <button id="edSave" class="save">تم</button>
+  </div>
+  <div class="body">
+    <div class="photo-box" id="itemPhotoBox">
+      <img id="edImg" style="display:none">
+      <div class="empty" id="edImgEmpty">📷 صوّر الصنف أو اختار صورة من الموبايل</div>
+      <input type="file" accept="image/*" id="edFile">
+    </div>
+    <div class="photo-hint">الصورة بتتصغّر أوتوماتيك وتتحفظ على السيرفر — مش لينك.</div>
+    <div class="field"><label>اسم الصنف</label><input id="edName"></div>
+    <div class="row">
+      <div class="field"><label>القسم</label><select id="edCat"></select></div>
+      <div class="field"><label>السعر (ج.م)</label><input type="number" id="edPrice" min="0" step="1"></div>
+    </div>
+    <div class="field"><label>الوصف</label><textarea id="edDesc"></textarea></div>
+    <div class="row">
+      <div class="field"><label>بادج (اختياري)</label><input id="edBadge" placeholder="الأكثر طلبًا"></div>
+      <div class="field"><label>حالة الصنف</label>
+        <select id="edSold"><option value="0">متاح</option><option value="1">خلص — يختفي من المنيو</option></select>
+      </div>
+    </div>
+    <div class="sep"></div>
+    <h3 style="font-size:14px;color:var(--gold-soft);margin-bottom:10px">الخيارات (نوع الخبز / إضافات)</h3>
+    <div id="edOpts"></div>
+    <button class="addsm" id="btnOpt">+ إضافة مجموعة خيارات</button>
+  </div>
+</div>
+
+<script>
+/* ================= الأساسيات ================= */
+const $ = s => document.querySelector(s);
+const qs = new URLSearchParams(location.search);
+const LS = 'nd_admin_';
+let slug = qs.get('slug') || localStorage.getItem(LS + 'slug') || '';
+let key = qs.get('k') || localStorage.getItem(LS + 'key') || '';
+let API = localStorage.getItem(LS + 'api') || 'https://nd-menu-api.wageb-eg.workers.dev';
+let cfg = null, dirty = false, editingId = null, curCat = 'all';
+
+const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('on'), 2200); };
+const money = n => (Number(n) || 0).toLocaleString('en-US') + ' ' + (cfg.currency || 'ج.م');
+const uid = p => (p || 'it') + '-' + Math.random().toString(36).slice(2, 7);
+
+function markDirty() {
+  dirty = true;
+  const b = $('#btnSave'); b.classList.add('dirty'); b.disabled = false;
+  pushPreview();
+}
+
+/* ================= الدخول ================= */
+function lock(msg) {
+  $('#lock').style.display = 'flex';
+  $('#lkSlug').value = slug; $('#lkKey').value = key;
+  if (msg) $('#lock').querySelector('p').textContent = msg;
+}
+
+async function load() {
+  if (!slug || !key) { lock(''); return; }
+  $('#hSub').textContent = 'جاري التحميل…';
+  try {
+    const r = await fetch(API + '/admin/menu?slug=' + encodeURIComponent(slug) + '&k=' + encodeURIComponent(key));
+    if (r.status === 401) { lock('المفتاح غلط. جرّب تاني.'); return; }
+    if (!r.ok) throw new Error('http ' + r.status);
+    const d = await r.json();
+    localStorage.setItem(LS + 'slug', slug);
+    localStorage.setItem(LS + 'key', key);
+    localStorage.setItem(LS + 'api', API);
+    $('#lock').style.display = 'none';
+    cfg = d.cfg || blankCfg();
+    normalize();
+    renderAll();
+  } catch (e) {
+    lock('مش قادر أوصل للسيرفر. اتأكد من النت وجرّب تاني.');
+  }
+}
+
+function blankCfg() {
+  return {
+    name: 'مطعم جديد', tagline: '', about: '', logo: '', cover: '', slug,
+    api: API, whatsapp: '', phone: '', address: '', hours: '',
+    currency: 'ج.م', theme: { accent: '#d9b46a' },
+    minOrder: 0, prepTime: 30, deliveryFee: 0,
+    zones: [{ name: 'المنطقة الأولى', fee: 15 }],
+    payment: { cashOnDelivery: true, onlineUrl: '' },
+    categories: [{ id: 'main', name: 'الأطباق', short: 'الأطباق' }],
+    items: []
+  };
+}
+
+function normalize() {
+  cfg.items = (cfg.items || []).map(it => Object.assign({ id: uid(), cat: (cfg.categories[0] || {}).id, name: '', price: 0, desc: '', img: '', options: [], soldOut: false }, it));
+  cfg.categories = cfg.categories || [{ id: 'main', name: 'الأطباق', short: 'الأطباق' }];
+  cfg.zones = cfg.zones || [];
+  cfg.theme = cfg.theme || { accent: '#d9b46a' };
+  cfg.payment = cfg.payment || { cashOnDelivery: true, onlineUrl: '' };
+}
+
+/* ================= الحفظ ================= */
+async function save() {
+  const b = $('#btnSave'); b.disabled = true; b.textContent = 'بيحفظ…';
+  try {
+    cfg.slug = slug; cfg.api = API;
+    const r = await fetch(API + '/admin/menu?slug=' + encodeURIComponent(slug) + '&k=' + encodeURIComponent(key), {
+      method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cfg)
+    });
+    if (!r.ok) throw new Error('http ' + r.status);
+    dirty = false; b.classList.remove('dirty');
+    b.textContent = 'اتحفظ ✓';
+    toast('اتحفظ — المنيو اتحدّث للعملاء');
+    setTimeout(() => { b.textContent = 'حفظ'; }, 1800);
+  } catch (e) {
+    b.textContent = 'حفظ'; b.disabled = false;
+    toast('مش اتحفظ. اتأكد من النت وجرّب تاني.');
+  }
+}
+$('#btnSave').onclick = save;
+
+/* ================= الرسم ================= */
+function renderAll() {
+  $('#hName').textContent = cfg.name || 'إدارة المنيو';
+  $('#hSub').textContent = (cfg.items.length) + ' صنف · ' + slug;
+  renderChips(); renderItems(); renderShop(); renderDel(); renderLinks();
+  pushPreview();
+}
+
+function renderChips() {
+  const el = $('#chips');
+  el.innerHTML = '';
+  const mk = (id, name) => {
+    const b = document.createElement('button');
+    b.className = 'chip' + (curCat === id ? ' on' : '');
+    b.textContent = name;
+    b.onclick = () => { curCat = id; renderChips(); renderItems(); };
+    return b;
+  };
+  el.appendChild(mk('all', 'الكل'));
+  cfg.categories.forEach(c => el.appendChild(mk(c.id, c.name)));
+}
+
+function renderItems() {
+  const el = $('#itemsList');
+  el.innerHTML = '';
+  const list = cfg.items.filter(it => curCat === 'all' || it.cat === curCat);
+  if (!list.length) el.innerHTML = '<div class="hint">مفيش أصناف في القسم ده لسه.</div>';
+  list.forEach(it => {
+    const idx = cfg.items.indexOf(it);
+    const row = document.createElement('div');
+    row.className = 'item' + (it.soldOut ? ' off' : '');
+    row.innerHTML = `
+      ${it.img ? `<img src="${it.img}" alt="">` : `<div class="ph">🍽️</div>`}
+      <div class="info">
+        <b>${escapeHtml(it.name || 'بدون اسم')}</b>
+        <span>${escapeHtml(catName(it.cat))}${it.options && it.options.length ? ' · ' + it.options.length + ' خيارات' : ''}</span>
+      </div>
+      <div class="acts">
+        <div class="price">${money(it.price)}</div>
+        <div class="arw">
+          <button data-up title="فوق">▲</button><button data-down title="تحت">▼</button>
+        </div>
+      </div>`;
+    const toggles = document.createElement('div');
+    toggles.style.cssText = 'display:flex;flex-direction:column;gap:4px;margin-inline-start:2px';
+    toggles.innerHTML = `
+      <button class="mini ${it.soldOut ? 'on' : ''}">${it.soldOut ? 'خلص' : 'متاح'}</button>
+      <button class="mini" data-edit>تعديل</button>`;
+    row.appendChild(toggles);
+    row.querySelector('[data-edit]').onclick = () => openEditor(it.id);
+    row.querySelector('.mini').onclick = (e) => {
+      e.stopPropagation();
+      it.soldOut = !it.soldOut;
+      renderItems(); markDirty();
+      toast(it.soldOut ? 'الصنف اتخبى من المنيو — اضغط حفظ' : 'الصنف رجع للمنيو — اضغط حفظ');
+    };
+    row.querySelector('[data-up]').onclick = () => move(idx, -1);
+    row.querySelector('[data-down]').onclick = () => move(idx, 1);
+    el.appendChild(row);
+  });
+}
+
+function move(i, d) {
+  const j = i + d;
+  if (j < 0 || j >= cfg.items.length) return;
+  const t = cfg.items[i]; cfg.items[i] = cfg.items[j]; cfg.items[j] = t;
+  renderItems(); markDirty();
+}
+
+const catName = id => (cfg.categories.find(c => c.id === id) || {}).name || 'بدون قسم';
+const escapeHtml = s => String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+/* ---------- المطعم ---------- */
+function renderShop() {
+  $('#fName').value = cfg.name || '';
+  $('#fTagline').value = cfg.tagline || '';
+  $('#fAbout').value = cfg.about || '';
+  $('#fAccent').value = (cfg.theme && cfg.theme.accent) || '#d9b46a';
+  $('#fAccentHex').value = (cfg.theme && cfg.theme.accent) || '#d9b46a';
+  $('#fWa').value = cfg.whatsapp || '';
+  $('#fPhone').value = cfg.phone || '';
+  $('#fAddress').value = cfg.address || '';
+  $('#fHours').value = cfg.hours || '';
+  const has = !!cfg.logo;
+  $('#logoPrev').style.display = has ? 'block' : 'none';
+  $('#logoEmpty').style.display = has ? 'none' : 'flex';
+  if (has) $('#logoPrev').src = cfg.logo;
+}
+
+const bind = (sel, fn) => { const el = $(sel); el.oninput = () => { fn(el.value); markDirty(); }; };
+bind('#fName', v => { cfg.name = v; $('#hName').textContent = v || 'إدارة المنيو'; });
+bind('#fTagline', v => cfg.tagline = v);
+bind('#fAbout', v => cfg.about = v);
+bind('#fAccentHex', v => { cfg.theme.accent = v; $('#fAccent').value = /^#[0-9a-f]{6}$/i.test(v) ? v : '#d9b46a'; });
+$('#fAccent').oninput = () => { cfg.theme.accent = $('#fAccent').value; $('#fAccentHex').value = $('#fAccent').value; markDirty(); };
+bind('#fWa', v => cfg.whatsapp = v.replace(/[^0-9]/g, ''));
+bind('#fPhone', v => cfg.phone = v);
+bind('#fAddress', v => cfg.address = v);
+bind('#fHours', v => cfg.hours = v);
+
+/* ---------- التوصيل ---------- */
+function renderDel() {
+  $('#fMin').value = cfg.minOrder || 0;
+  $('#fPrep').value = cfg.prepTime || 30;
+  const online = !!(cfg.payment && cfg.payment.onlineUrl);
+  $('#fPay').value = online ? 'both' : 'cash';
+  $('#payUrlWrap').style.display = online ? 'block' : 'none';
+  $('#fPayUrl').value = (cfg.payment && cfg.payment.onlineUrl) || '';
+  const z = $('#zones'); z.innerHTML = '';
+  cfg.zones.forEach((zn, i) => {
+    const row = document.createElement('div');
+    row.className = 'choice';
+    row.innerHTML = `<input value="${escapeHtml(zn.name)}" placeholder="اسم المنطقة"><input type="number" value="${zn.fee}" min="0" step="5" placeholder="الرسوم"><button class="del">✕</button>`;
+    row.children[0].oninput = e => { zn.name = e.target.value; markDirty(); };
+    row.children[1].oninput = e => { zn.fee = Number(e.target.value) || 0; markDirty(); };
+    row.children[2].onclick = () => { cfg.zones.splice(i, 1); renderDel(); markDirty(); };
+    z.appendChild(row);
+  });
+}
+$('#btnZone').onclick = () => { cfg.zones.push({ name: '', fee: 15 }); renderDel(); markDirty(); };
+$('#fMin').oninput = e => { cfg.minOrder = Number(e.target.value) || 0; markDirty(); };
+$('#fPrep').oninput = e => { cfg.prepTime = Number(e.target.value) || 30; markDirty(); };
+$('#fPay').onchange = e => {
+  const both = e.target.value === 'both';
+  cfg.payment.onlineUrl = both ? (cfg.payment.onlineUrl || '') : '';
+  $('#payUrlWrap').style.display = both ? 'block' : 'none';
+  markDirty();
+};
+$('#fPayUrl').oninput = e => { cfg.payment.onlineUrl = e.target.value.trim(); markDirty(); };
+
+function renderLinks() {
+  const base = location.href.replace(/[^/]*$/, '');
+  $('#quickLinks').innerHTML = `
+    <a href="index.html" target="_blank">المنيو</a>
+    <a href="orders.html?k=${encodeURIComponent(key)}" target="_blank">سجل الأوردرات</a>
+    <a href="index.html?preview=1" target="_blank">معاينة</a>`;
+}
+
+/* ================= محرر الصنف ================= */
+function openEditor(id) {
+  editingId = id;
+  const it = cfg.items.find(i => i.id === id);
+  if (!it) return;
+  $('#edTitle').textContent = it.name || 'صنف جديد';
+  $('#edName').value = it.name || '';
+  $('#edPrice').value = it.price || 0;
+  $('#edDesc').value = it.desc || '';
+  $('#edBadge').value = it.badge || '';
+  $('#edSold').value = it.soldOut ? '1' : '0';
+  const cs = $('#edCat'); cs.innerHTML = cfg.categories.map(c => `<option value="${c.id}"${c.id === it.cat ? ' selected' : ''}>${escapeHtml(c.name)}</option>`).join('');
+  const hasImg = !!it.img;
+  $('#edImg').style.display = hasImg ? 'block' : 'none';
+  $('#edImgEmpty').style.display = hasImg ? 'none' : 'flex';
+  if (hasImg) $('#edImg').src = it.img;
+  renderOpts(it);
+  $('#editor').classList.add('on');
+  window.scrollTo(0, 0);
+}
+$('#edBack').onclick = () => { $('#editor').classList.remove('on'); renderItems(); renderAll(); };
+$('#edSave').onclick = () => {
+  const it = cfg.items.find(i => i.id === editingId);
+  it.name = $('#edName').value.trim();
+  it.price = Number($('#edPrice').value) || 0;
+  it.desc = $('#edDesc').value.trim();
+  it.badge = $('#edBadge').value.trim();
+  it.cat = $('#edCat').value;
+  it.soldOut = $('#edSold').value === '1';
+  $('#editor').classList.remove('on');
+  renderItems(); markDirty();
+  toast('اتعدّل — اضغط حفظ');
+};
+['#edName', '#edPrice', '#edDesc', '#edBadge', '#edCat', '#edSold'].forEach(s => {
+  $(s).addEventListener('input', () => { markDirty(); });
+});
+
+function renderOpts(it) {
+  const box = $('#edOpts'); box.innerHTML = '';
+  (it.options || []).forEach((g, gi) => {
+    const d = document.createElement('div');
+    d.className = 'opt';
+    d.innerHTML = `
+      <div class="oh">
+        <input value="${escapeHtml(g.name)}" placeholder="اسم المجموعة (نوع الخبز)">
+        <select><option value="single"${g.type === 'single' ? ' selected' : ''}>اختيار واحد</option><option value="multi"${g.type === 'multi' ? ' selected' : ''}>متعدد</option></select>
+        <button class="del">✕</button>
+      </div>
+      <div class="chs"></div>
+      <button class="addsm">+ خيار</button>`;
+    d.querySelector('.oh input').oninput = e => { g.name = e.target.value; markDirty(); };
+    d.querySelector('.oh select').onchange = e => { g.type = e.target.value; markDirty(); };
+    d.querySelector('.del').onclick = () => { it.options.splice(gi, 1); renderOpts(it); markDirty(); };
+    const chs = d.querySelector('.chs');
+    (g.choices || []).forEach((c, ci) => {
+      const r = document.createElement('div');
+      r.className = 'choice';
+      r.innerHTML = `<input value="${escapeHtml(c.name)}" placeholder="اسم الخيار"><input type="number" value="${c.price || 0}" step="1" min="0" placeholder="+سعر"><button class="del">✕</button>`;
+      r.children[0].oninput = e => { c.name = e.target.value; markDirty(); };
+      r.children[1].oninput = e => { c.price = Number(e.target.value) || 0; markDirty(); };
+      r.children[2].onclick = () => { g.choices.splice(ci, 1); renderOpts(it); markDirty(); };
+      chs.appendChild(r);
+    });
+    d.querySelector('.addsm').onclick = () => { g.choices = g.choices || []; g.choices.push({ name: '', price: 0 }); renderOpts(it); markDirty(); };
+    box.appendChild(d);
+  });
+}
+$('#btnOpt').onclick = () => {
+  const it = cfg.items.find(i => i.id === editingId);
+  it.options = it.options || [];
+  it.options.push({ type: 'single', name: '', choices: [{ name: '', price: 0 }] });
+  renderOpts(it); markDirty();
+};
+
+$('#btnAdd').onclick = () => {
+  const it = { id: uid(), cat: curCat === 'all' ? (cfg.categories[0] || {}).id : curCat, name: '', price: 0, desc: '', img: '', badge: '', options: [], soldOut: false };
+  cfg.items.unshift(it);
+  openEditor(it.id);
+  markDirty();
+};
+
+/* ================= رفع الصور ================= */
+async function uploadImage(file, id) {
+  const dataUrl = await compress(file);
+  const blob = await (await fetch(dataUrl)).blob();
+  const r = await fetch(API + '/admin/upload?slug=' + encodeURIComponent(slug) + '&k=' + encodeURIComponent(key) + '&id=' + encodeURIComponent(id), {
+    method: 'POST', headers: { 'Content-Type': 'image/jpeg' }, body: blob
+  });
+  if (!r.ok) throw new Error('upload ' + r.status);
+  const d = await r.json();
+  return d.url;
+}
+
+function compress(file, max = 1000, q = 0.82) {
+  return new Promise((res, rej) => {
+    const fr = new FileReader();
+    fr.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        let { width: w, height: h } = img;
+        const k = Math.min(1, max / Math.max(w, h));
+        w = Math.round(w * k); h = Math.round(h * k);
+        const c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        c.getContext('2d').drawImage(img, 0, 0, w, h);
+        res(c.toDataURL('image/jpeg', q));
+      };
+      img.onerror = rej;
+      img.src = fr.result;
+    };
+    fr.onerror = rej;
+    fr.readAsDataURL(file);
+  });
+}
+
+$('#edFile').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  const it = cfg.items.find(i => i.id === editingId);
+  toast('بيرفع الصورة…');
+  try {
+    const local = await compress(f, 1000, 0.85);
+    $('#edImg').src = local; $('#edImg').style.display = 'block'; $('#edImgEmpty').style.display = 'none';
+    const url = await uploadImage(f, it.id);
+    it.img = url;
+    markDirty();
+    toast('الصورة اترفعت ✓ — اضغط حفظ');
+  } catch (err) { toast('الصورة مش اترفعت. جرّب تاني.'); }
+};
+
+$('#logoFile').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  toast('بيرفع اللوجو…');
+  try {
+    const local = await compress(f, 400, 0.9);
+    $('#logoPrev').src = local; $('#logoPrev').style.display = 'block'; $('#logoEmpty').style.display = 'none';
+    const url = await uploadImage(f, 'logo');
+    cfg.logo = url; markDirty();
+    toast('اللوجو اترفع ✓ — اضغط حفظ');
+  } catch (err) { toast('اللوجو مش اترفع. جرّب تاني.'); }
+};
+
+/* ================= التابات والمعاينة ================= */
+document.querySelectorAll('nav button').forEach(b => {
+  b.onclick = () => {
+    document.querySelectorAll('nav button').forEach(x => x.classList.remove('on'));
+    document.querySelectorAll('.tab').forEach(x => x.classList.remove('on'));
+    b.classList.add('on');
+    $('#tab-' + b.dataset.tab).classList.add('on');
+    window.scrollTo(0, 0);
+    if (b.dataset.tab === 'prev') pushPreview(true);
+  };
+});
+
+let pvTimer;
+function pushPreview(force) {
+  if (!cfg) return;
+  clearTimeout(pvTimer);
+  pvTimer = setTimeout(() => {
+    const f = $('#pv');
+    if (!f || !f.contentWindow) return;
+    try { f.contentWindow.postMessage({ type: 'nd-preview', cfg: JSON.parse(JSON.stringify(cfg)) }, '*'); } catch (e) {}
+  }, force ? 0 : 260);
+}
+$('#pv').onload = () => { setTimeout(() => pushPreview(true), 400); };
+$('#btnPvReload').onclick = () => { $('#pv').src = 'index.html?preview=1&t=' + Date.now(); };
+
+$('#lkGo').onclick = () => {
+  slug = $('#lkSlug').value.trim(); key = $('#lkKey').value.trim();
+  load();
+};
+
+/* تحذير قبل الخروج بتعديلات مش محفوظة */
+window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+
+load();
+</script>
+</body>
+</html>
