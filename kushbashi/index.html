@@ -358,7 +358,7 @@ function renderHero() {
 
 /* ---------- rail ---------- */
 function renderRail() {
-  const feat = R.items.filter(i => i.featured).slice(0, 6);
+  const feat = R.items.filter(i => i.featured && !i.soldOut).slice(0, 6);
   $('#rail').innerHTML = feat.map(it => `
     <button class="rail-card" type="button" data-jump="${it.id}">
       <img src="${it.img}" alt="${it.name}" loading="lazy">
@@ -379,7 +379,7 @@ function renderRail() {
 /* ---------- menu ---------- */
 function renderMenu() {
   const html = R.categories.map(cat => {
-    const items = R.items.filter(i => i.cat === cat.id);
+    const items = R.items.filter(i => i.cat === cat.id && !i.soldOut);
     if (!items.length) return '';
     return `
       <section class="sec" id="cat-${cat.id}" data-cat="${cat.id}">
@@ -485,6 +485,7 @@ $('#menu').addEventListener('click', e => {
 });
 
 function addToCart(id) {
+  const _it = itemById(id); if (_it && _it.soldOut) { toast('الصنف ده خلص اليوم'); return; }
   const it = itemById(id);
   const opts = chosenOptions(it);
   const unit = unitPrice(it);
