@@ -337,6 +337,7 @@ function printTableCards() {
       <div class="area">${esc(areaName2(t.area))}</div>
     </div>`;
   }).join('');
+  const NOPRINT = /[?&]noprint=1/.test(location.search);
   const w = window.open('', '_blank');
   if (!w) return toast('المتصفح منع فتح صفحة الطباعة');
   w.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>كروت طاولات — ' + esc(brand) + '</title>' +
@@ -347,7 +348,7 @@ function printTableCards() {
     'img{width:32mm;height:32mm;background:#fff;padding:1mm;border-radius:2mm}' +
     '.hint{font-size:2.9mm;color:#c9d3c9}.area{font-size:2.6mm;color:#8fa39a}' +
     '@media print{.card{border-color:#bbb}}</style></head><body><div class="grid">' + cards + '</div>' +
-    '<script>window.onload=function(){if(location.hash!=="#noprint")setTimeout(function(){window.print()},900)}<\/script></body></html>');
+    '<script>var NOPRINT=' + (NOPRINT?'true':'false') + ';window.onload=function(){if(!NOPRINT)setTimeout(function(){window.print()},900)}<\/script></body></html>');
   w.document.close();
 }
 function vTables() {
