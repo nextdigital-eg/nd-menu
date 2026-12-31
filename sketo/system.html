@@ -467,7 +467,7 @@ function vipCut() {
 }
 function tier(c) {
   const gap = avgGap(c), since = daysSince(c.last);
-  const isVip = c.count >= 6 || ((Number(c.total) || 0) >= vipCut() && (Number(c.total) || 0) > 0);
+  const isVip = c.count >= 6 || (c.count >= 3 && (Number(c.total) || 0) >= vipCut() && (Number(c.total) || 0) > 0);
   if (isVip && gap && since > gap * 2) return { id: 'risk', name: 'في خطر', cls: 'bad' };
   if (isVip) return { id: 'vip', name: 'VIP', cls: 'gold' };
   if (c.count >= 3) return { id: 'regular', name: 'منتظم', cls: 'ok' };
