@@ -320,6 +320,36 @@ function vDelivery() {
 
 function areaName(id) { const a = (ops.areas || []).find(x => x.id === id); return a ? a.name : ''; }
 
+function menuBase() { return location.href.replace(/[^\/]*$/, ''); }
+function printTableCards() {
+  const tables = ops.tables || [];
+  if (!tables.length) return toast('ضيف طاولات الأول');
+  const brand = (document.title.replace('منظومة ', '').replace(' — إدارة', '')) || 'المطعم';
+  const areaName2 = id => ((ops.areas || []).find(a => a.id === id) || {}).name || '';
+  const cards = tables.map(t => {
+    const url = menuBase() + '?slug=' + encodeURIComponent(slug) + '&table=' + encodeURIComponent(t.name) + '&area=' + encodeURIComponent(t.area || '');
+    const qr = 'https://api.qrserver.com/v1/create-qr-code/?size=320x320&margin=0&data=' + encodeURIComponent(url);
+    return `<div class="card">
+      <div class="brand">${esc(brand)}</div>
+      <div class="tname">${esc(t.name)}</div>
+      <img src="${qr}" alt="">
+      <div class="hint">امسح الكود واطلب من موبايلك</div>
+      <div class="area">${esc(areaName2(t.area))}</div>
+    </div>`;
+  }).join('');
+  const w = window.open('', '_blank');
+  if (!w) return toast('المتصفح منع فتح صفحة الطباعة');
+  w.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>كروت طاولات — ' + esc(brand) + '</title>' +
+    '<style>@page{size:A4;margin:8mm}*{box-sizing:border-box}body{font-family:"Cairo",system-ui,sans-serif;margin:0;padding:4mm;background:#fff}' +
+    '.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:5mm}' +
+    '.card{border:1.5px dashed #999;border-radius:6mm;padding:4mm;text-align:center;page-break-inside:avoid;height:60mm;display:flex;flex-direction:column;align-items:center;justify-content:space-between;background:#0e1a15;color:#f0d9a4}' +
+    '.brand{font-size:3.4mm;font-weight:700;color:#e9d9ae}.tname{font-size:11mm;font-weight:800;color:#fff;line-height:1}' +
+    'img{width:32mm;height:32mm;background:#fff;padding:1mm;border-radius:2mm}' +
+    '.hint{font-size:2.9mm;color:#c9d3c9}.area{font-size:2.6mm;color:#8fa39a}' +
+    '@media print{.card{border-color:#bbb}}</style></head><body><div class="grid">' + cards + '</div>' +
+    '<script>window.onload=function(){setTimeout(function(){window.print()},900)}<\/script></body></html>');
+  w.document.close();
+}
 function vTables() {
   const busy = {};
   orders.filter(o => o.type === 'dinein' && !['done', 'cancel', 'served'].includes(o.status)).forEach(o => { busy[o.table] = o; });
@@ -331,7 +361,7 @@ function vTables() {
       ${busy[t.name] ? `<div class="pill warn" style="margin-top:6px">مشغولة · ${money(busy[t.name].total)}</div>` : `<div class="pill ok" style="margin-top:6px">فاضية</div>`}
     </div>`).join('') || '<p class="muted">مفيش طاولات في المنطقة دي.</p>'}</div></div>`).join('');
   return `<div class="card"><div class="row"><h2 style="margin:0">الطاولات والمناطق</h2><span class="sp"></span>
-    <button class="btn mini" id="addArea">+ منطقة</button><button class="btn mini" id="addTable">+ طاولة</button></div>
+    <button class="btn mini" id="printTables">طباعة كروت الطاولات</button><button class="btn mini" id="addArea">+ منطقة</button><button class="btn mini" id="addTable">+ طاولة</button></div>
     <p class="muted" style="margin:10px 0 0">الطاولة اللي عليها أوردر بتظهر «مشغولة» أوتوماتيك.</p></div>
   ${areasHtml || '<div class="card"><p class="muted">ابدأ بإضافة منطقة (مثل «الصالة الرئيسية»)، وبعدها الطاولات.</p></div>'}`;
 }
@@ -793,6 +823,8 @@ function bind() {
     done.push(Number(i));
     await apiPost('/status', { id, doneItems: done }); await loadOrders(); render();
   });
+  const printBtn = $('#printTables');
+  if (printBtn) printBtn.onclick = printTableCards;
   const addArea = $('#addArea');
   if (addArea) addArea.onclick = async () => {
     const name = prompt('اسم المنطقة'); if (!name) return;
