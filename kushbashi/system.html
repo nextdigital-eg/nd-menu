@@ -2718,18 +2718,39 @@ async function showTableQr(t) {
   const card = await brandCardCanvas(t);
   const data = card.toDataURL('image/png');
   const fname = ('table-' + t.name).replace(/[^\w\u0600-\u06FF-]+/g, '-') + '.png';
+
   const ov = document.createElement('div');
   ov.id = 'qrOverlay';
-  ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto';
-  ov.innerHTML = '<div style="background:#0b1512;border:1px solid #2a3a32;border-radius:18px;padding:14px;max-width:340px;width:100%;text-align:center">'
-    + '<img src="' + data + '" style="width:100%;border-radius:12px;display:block">'
-    + '<div style="display:flex;gap:8px;margin-top:12px">'
-    + '<a id="qrDl" href="' + data + '" download="' + fname + '" style="flex:1;text-align:center;text-decoration:none;background:#e9c96a;color:#111;font-weight:800;padding:12px;border-radius:12px">تنزيل PNG</a>'
-    + '<button type="button" id="qrClose" style="flex:1;background:#1b2a23;color:#e8e1d3;border:1px solid #2a3a32;border-radius:12px;padding:12px;font-weight:700">قفل</button>'
-    + '</div><div style="color:#5f7268;font-size:9px;margin-top:8px;word-break:break-all;direction:ltr">' + esc(url) + '</div></div>';
-  document.body.appendChild(ov);
+  ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px';
+  const box = document.createElement('div');
+  box.style.cssText = 'background:#0b1512;border:1px solid #2a3a32;border-radius:18px;padding:14px;max-width:340px;width:100%;text-align:center';
+
+  const img = document.createElement('img');
+  img.style.cssText = 'width:100%;border-radius:12px;display:block';
+  img.src = data;
+  box.appendChild(img);
+
+  const row = document.createElement('div');
+  row.style.cssText = 'display:flex;gap:8px;margin-top:12px';
+
+  const dl = document.createElement('a');
+  dl.id = 'qrDl';
+  dl.href = data; dl.download = fname; dl.textContent = 'تنزيل PNG';
+  dl.style.cssText = 'flex:1;text-align:center;text-decoration:none;background:#e9c96a;color:#111;font-weight:800;padding:12px;border-radius:12px';
+
+  const cl = document.createElement('button');
+  cl.type = 'button'; cl.id = 'qrClose'; cl.textContent = 'قفل';
+  cl.style.cssText = 'flex:1;background:#1b2a23;color:#e8e1d3;border:1px solid #2a3a32;border-radius:12px;padding:12px;font-weight:700';
+  cl.onclick = () => ov.remove();
+
+  row.appendChild(dl); row.appendChild(cl); box.appendChild(row);
+  const small = document.createElement('div');
+  small.style.cssText = 'color:#5f7268;font-size:9px;margin-top:8px;word-break:break-all;direction:ltr';
+  small.textContent = url;
+  box.appendChild(small);
+  ov.appendChild(box);
   ov.addEventListener('click', e => { if (e.target === ov) ov.remove(); });
-  document.getElementById('qrClose').onclick = () => ov.remove();
+  document.body.appendChild(ov);
 }
 
 function printTableCards() {
