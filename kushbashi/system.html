@@ -585,26 +585,107 @@ function exportCust() {
 }
 
 let lastImg = null;
+function itemRow(i) {
+  return `<div class="li" style="gap:8px;flex-wrap:wrap">
+    <img src="${esc(i.img || '')}" alt="" style="width:52px;height:52px;border-radius:10px;object-fit:cover;background:#0d0f13;flex:0 0 52px" onerror="this.style.visibility='hidden'">
+    <div style="flex:1;min-width:110px"><b style="display:block;font-size:13.5px">${esc(i.name)}${i.soldOut ? ' <span class="pill warn">مخفي</span>' : ''}</b>
+      <span class="muted">${money(i.price)}</span></div>
+    <div class="row" style="gap:4px">
+      <button class="btn mini ghost" data-up="${esc(i.id)}" title="فوق">↑</button>
+      <button class="btn mini ghost" data-down="${esc(i.id)}" title="تحت">↓</button>
+      <button class="btn mini ghost" data-edit="${esc(i.id)}">تعديل</button>
+      <button class="btn mini ghost" data-pic="${esc(i.id)}">صورة</button>
+      <button class="btn mini ghost" data-hide="${esc(i.id)}">${i.soldOut ? 'إظهار' : 'إخفاء'}</button>
+      <button class="btn mini bad" data-del="${esc(i.id)}">حذف</button>
+    </div>
+  </div>`;
+}
 function vItems() {
   const cats = (cfgFull.categories || []);
   const q = (window.__iq || '').trim().toLowerCase();
-  const rows = (cfgFull.items || []).filter(i => !q || String(i.name).toLowerCase().indexOf(q) >= 0);
+  const items = (cfgFull.items || []);
+  const rows = items.filter(i => !q || String(i.name).toLowerCase().indexOf(q) >= 0);
   const byCat = {};
   rows.forEach(i => { byCat[i.cat] = byCat[i.cat] || []; byCat[i.cat].push(i); });
-  const blocks = cats.filter(c => byCat[c.id]).map(c => `<div class="card">
-    <h3>${esc(c.name)} <span class="muted">(${arNum(byCat[c.id].length)})</span></h3>
-    <div class="list">${byCat[c.id].map(i => `<div class="li" style="gap:10px">
-      <img src="${esc(i.img || '')}" alt="" style="width:54px;height:54px;border-radius:10px;object-fit:cover;background:#0d0f13;flex:0 0 54px" onerror="this.style.visibility='hidden'">
-      <div style="flex:1;min-width:0"><b style="display:block;font-size:13.5px">${esc(i.name)}</b><span class="muted">${money(i.price)}</span></div>
-      <button class="btn mini ghost" data-pic="${esc(i.id)}">تغيير الصورة</button>
-    </div>`).join('')}</div></div>`).join('');
-  return `<div class="card"><h2>الأصناف وصورها</h2>
-    <p class="muted" style="margin:0 0 10px">دوس «تغيير الصورة» على أي صنف — تختار صورة من تليفونك أو تصورها بالكاميرا. الصورة بتتقص مربعة لوحدها وبتظهر في المنيو على طول.</p>
-    <input id="iq" placeholder="دوّر على صنف" value="${esc(window.__iq || '')}">
-    ${lastImg ? `<div class="row" style="margin-top:10px;background:rgba(217,180,106,.08);border:1px solid rgba(217,180,106,.3);border-radius:12px;padding:8px 10px">
+  const blocks = cats.map((c, ci) => `<div class="card">
+    <div class="row" style="margin-bottom:8px">
+      <h3 style="margin:0;flex:1">${esc(c.name)} <span class="muted">(${arNum((byCat[c.id] || []).length)})</span></h3>
+      <button class="btn mini ghost" data-cup="${esc(c.id)}">↑</button>
+      <button class="btn mini ghost" data-cdown="${esc(c.id)}">↓</button>
+      <button class="btn mini ghost" data-addto="${esc(c.id)}">+ صنف</button>
+    </div>
+    <div class="list">${(byCat[c.id] || []).map(itemRow).join('') || '<p class="muted">مفيش أصناف في القسم ده.</p>'}</div>
+  </div>`).join('');
+  return `<div class="card"><h2>إدارة المنيو</h2>
+    <p class="muted" style="margin:0 0 10px">أي تغيير بيتحفظ على السيرفر وبيظهر في المنيو على طول — من أي جهاز.</p>
+    <div class="row" style="margin-bottom:10px">
+      <input id="iq" placeholder="دوّر على صنف" value="${esc(window.__iq || '')}" style="flex:1 1 150px">
+      <button class="btn" id="addItem">+ صنف جديد</button>
+      <button class="btn ghost" id="addCat">+ قسم جديد</button>
+    </div>
+    ${lastImg ? `<div class="row" style="background:rgba(217,180,106,.08);border:1px solid rgba(217,180,106,.3);border-radius:12px;padding:8px 10px">
       <span class="muted" style="flex:1">غيّرت صورة «${esc(lastImg.name)}»</span>
       <button class="btn mini ghost" id="undoPic">تراجع</button></div>` : ''}
   </div>${blocks}`;
+}
+function newId(prefix) { return prefix + '-' + Math.random().toString(36).slice(2, 6); }
+async function saveCfg(msg) {
+  const r = await apiPut('/admin/menu', cfgFull);
+  if (r && r.ok) { toast(msg || 'اتحفظ'); await loadMenu(); render(); }
+  else toast((r && r.error) || 'مش اتحفظ');
+  return r;
+}
+function itemSheet(item, catId) {
+  const isNew = !item;
+  const it = item || { id: newId('it'), cat: catId || ((cfgFull.categories || [])[0] || {}).id, name: '', price: 0, desc: '', img: '', options: [] };
+  const g = (it.options || [])[0] || { name: '', choices: [] };
+  const box = document.createElement('div');
+  box.className = 'sheet';
+  box.innerHTML = `<div>
+    <h2 style="margin-bottom:10px">${isNew ? 'صنف جديد' : 'تعديل ' + esc(it.name)}</h2>
+    <label class="muted" style="font-size:12px">الاسم</label>
+    <input id="fName" value="${esc(it.name)}" style="margin:4px 0 8px">
+    <label class="muted" style="font-size:12px">السعر (ج.م)</label>
+    <input id="fPrice" type="number" min="0" step="1" inputmode="numeric" value="${Number(it.price) || 0}" style="margin:4px 0 8px">
+    <label class="muted" style="font-size:12px">القسم</label>
+    <select id="fCat" style="margin:4px 0 8px">${(cfgFull.categories || []).map(c => `<option value="${esc(c.id)}" ${c.id === it.cat ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select>
+    <label class="muted" style="font-size:12px">وصف (اختياري)</label>
+    <input id="fDesc" value="${esc(it.desc || '')}" style="margin:4px 0 8px">
+    <label class="muted" style="font-size:12px">اختيارات (اختياري) — مثال: نوع العيش ثم سطر للاختيارات</label>
+    <input id="fOptName" placeholder="اسم المجموعة" value="${esc(g.name || '')}" style="margin:4px 0 6px">
+    <input id="fOpts" placeholder="شامي, بيتي بان" value="${esc((g.choices || []).map(c => c.name).join(', '))}" style="margin:0 0 10px">
+    <div class="row">
+      <button class="btn" id="fSave" style="flex:1">حفظ</button>
+      <button class="btn ghost" id="fCancel">إلغاء</button>
+    </div>
+    <p class="muted" style="margin:10px 0 0;font-size:11.5px">الصورة بتتغير من زرار «صورة» في القايمة.</p>
+  </div>`;
+  document.body.appendChild(box);
+  box.onclick = e => { if (e.target === box) closeSheet(); };
+  box.querySelector('#fCancel').onclick = closeSheet;
+  box.querySelector('#fSave').onclick = async () => {
+    const name = box.querySelector('#fName').value.trim();
+    const priceRaw = box.querySelector('#fPrice').value;
+    const price = Number(priceRaw);
+    if (!name) return toast('اكتب اسم الصنف');
+    if (!/^\d+$/.test(String(priceRaw).trim()) || !isFinite(price) || price < 0) return toast('السعر لازم يكون رقم صحيح موجب');
+    const optName = box.querySelector('#fOptName').value.trim();
+    const opts = box.querySelector('#fOpts').value.split(',').map(x => x.trim()).filter(Boolean);
+    it.name = name;
+    it.price = Math.round(price);
+    it.cat = box.querySelector('#fCat').value;
+    it.desc = box.querySelector('#fDesc').value.trim();
+    it.options = (optName && opts.length) ? [{ name: optName, type: 'single', choices: opts.map(n => ({ name: n, price: 0 })) }] : [];
+    if (isNew) cfgFull.items.push(it);
+    closeSheet();
+    await saveCfg(isNew ? 'اتضاف' : 'اتعدل');
+  };
+}
+async function moveIn(arr, idx, dir) {
+  const k = idx + dir;
+  if (k < 0 || k >= arr.length) return false;
+  const t = arr[idx]; arr[idx] = arr[k]; arr[k] = t;
+  return true;
 }
 function pickPhoto(id) {
   const item = (cfgFull.items || []).find(i => i.id === id);
@@ -744,6 +825,48 @@ function bind() {
   const iq = $('#iq');
   if (iq) iq.oninput = () => { window.__iq = iq.value; render(); setTimeout(() => { const el = $('#iq'); if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } }, 30); };
   document.querySelectorAll('[data-pic]').forEach(b => b.onclick = () => pickPhoto(b.dataset.pic));
+  const addItem = $('#addItem'); if (addItem) addItem.onclick = () => itemSheet(null, null);
+  document.querySelectorAll('[data-addto]').forEach(b => b.onclick = () => itemSheet(null, b.dataset.addto));
+  document.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => {
+    const it = (cfgFull.items || []).find(x => x.id === b.dataset.edit); if (it) itemSheet(it);
+  });
+  document.querySelectorAll('[data-hide]').forEach(b => b.onclick = async () => {
+    const it = (cfgFull.items || []).find(x => x.id === b.dataset.hide); if (!it) return;
+    it.soldOut = !it.soldOut; await saveCfg(it.soldOut ? 'اتخبى من المنيو' : 'رجع للمنيو');
+  });
+  document.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
+    const id = b.dataset.del;
+    const it = (cfgFull.items || []).find(x => x.id === id); if (!it) return;
+    if (!confirm('نحذف «' + it.name + '» من المنيو نهائي؟')) return;
+    cfgFull.items = cfgFull.items.filter(x => x.id !== id);
+    await saveCfg('اتحذف');
+  });
+  document.querySelectorAll('[data-up]').forEach(b => b.onclick = async () => {
+    const id = b.dataset.up, arr = cfgFull.items || [];
+    const idx = arr.findIndex(x => x.id === id); if (idx < 0) return;
+    if (await moveIn(arr, idx, -1)) await saveCfg('اتظبط الترتيب');
+  });
+  document.querySelectorAll('[data-down]').forEach(b => b.onclick = async () => {
+    const id = b.dataset.down, arr = cfgFull.items || [];
+    const idx = arr.findIndex(x => x.id === id); if (idx < 0) return;
+    if (await moveIn(arr, idx, 1)) await saveCfg('اتظبط الترتيب');
+  });
+  document.querySelectorAll('[data-cup]').forEach(b => b.onclick = async () => {
+    const arr = cfgFull.categories || [];
+    const idx = arr.findIndex(x => x.id === b.dataset.cup); if (idx < 0) return;
+    if (await moveIn(arr, idx, -1)) await saveCfg('اتظبط ترتيب الأقسام');
+  });
+  document.querySelectorAll('[data-cdown]').forEach(b => b.onclick = async () => {
+    const arr = cfgFull.categories || [];
+    const idx = arr.findIndex(x => x.id === b.dataset.cdown); if (idx < 0) return;
+    if (await moveIn(arr, idx, 1)) await saveCfg('اتظبط ترتيب الأقسام');
+  });
+  const addCat = $('#addCat'); if (addCat) addCat.onclick = async () => {
+    const name = prompt('اسم القسم الجديد'); if (!name) return;
+    const id = 'c' + Math.random().toString(36).slice(2, 6);
+    cfgFull.categories = (cfgFull.categories || []).concat([{ id, name: name.trim(), short: name.trim().slice(0, 10) }]);
+    await saveCfg('اتضاف قسم');
+  };
   const undo = $('#undoPic');
   if (undo) undo.onclick = async () => {
     const it = (cfgFull.items || []).find(x => x.id === lastImg.id);
