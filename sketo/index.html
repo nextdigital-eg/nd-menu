@@ -340,8 +340,13 @@ function curPay() {
 function payNoteHtml() {
   const p = curPay();
   if (!p) return '';
-  const bits = [p.detail, p.note].filter(Boolean);
-  return bits.length ? `<div class="pay-note">${bits.join(' · ')}</div>` : '';
+  const num = String(R.payNumber || R.phone || '').trim();
+  const bits = [];
+  if (p.kind === 'wallet' && num) bits.push('حوّل على رقم المطعم ' + num + ' وبعدها اضغط «ابعت الأوردر».');
+  if (p.kind === 'instapay' && num) bits.push('حوّل على رقم المطعم ' + num + ' على إنستاباي، وبعدها اضغط «ابعت الأوردر».');
+  if (p.detail) bits.push(p.detail);
+  if (p.note) bits.push(p.note);
+  return bits.length ? `<div class="pay-note">${bits.join('<br>')}</div>` : '';
 }
 
 /* ---------- brand ---------- */
@@ -862,6 +867,7 @@ function buildOrder() {
     note: (form.note || '').trim(),
     pay: form.pay,
     payName: (curPay() || {}).name || 'كاش عند التسليم',
+    payKind: (curPay() || {}).kind || 'cash',
     payInfo: [(curPay() || {}).detail, (curPay() || {}).note].filter(Boolean).join(' · '),
     items: cart.map(l => ({ n: itemById(l.id).name, q: l.qty, p: l.unit * l.qty, o: l.opts.map(o => o.name), i: l.id })),
     sub: t.sub, fee: t.fee, total: t.total
