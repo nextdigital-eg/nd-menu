@@ -139,10 +139,8 @@ main{padding:14px}
 <!-- قفل -->
 <div id="lock">
   <h1>إدارة المنيو</h1>
-  <p>الصفحة دي بتفتح بمفتاح المطعم بس. من غير المفتاح مفيش أي وصول.</p>
-  <div class="field"><label>معرّف المطعم (slug)</label><input id="lkSlug" placeholder="beit-el-fahm" dir="ltr"></div>
-  <div class="field"><label>المفتاح</label><input id="lkKey" placeholder="••••••••" dir="ltr"></div>
-  <button class="save" id="lkGo" style="width:100%;padding:13px">دخول</button>
+  <p id="lkMsg">…</p>
+  <div id="lkBody"></div>
 </div>
 
 <header>
@@ -300,30 +298,171 @@ function markDirty() {
   pushPreview();
 }
 
-/* ================= الدخول ================= */
-function lock(msg) {
-  $('#lock').style.display = 'flex';
-  $('#lkSlug').value = slug; $('#lkKey').value = key;
-  if (msg) $('#lock').querySelector('p').textContent = msg;
+/* ================= الدخول بكلمة السر ================= */
+let token = '';
+const tokKey = () => LS + 'token:' + slug;
+
+const showLock = () => { $('#lock').style.display = 'flex'; };
+const hideLock = () => { $('#lock').style.display = 'none'; };
+const lockMsg = m => { if (m) $('#lkMsg').textContent = m; };
+
+function api(path, opts) {
+  opts = opts || {};
+  opts.headers = Object.assign({}, opts.headers || {});
+  if (token) opts.headers['Authorization'] = 'Bearer ' + token;
+  return fetch(API + path, opts);
+}
+
+function renderAuth(mode, msg) {
+  showLock();
+  const body = $('#lkBody');
+  $('#lkMsg').textContent = msg || {
+    slug: 'الصفحة دي بتفتح بمفتاح المطعم أول مرة، وبعدها بكلمة السر.',
+    setup: 'اختار كلمة سر للإدارة. من بعد كده المفتاح في اللينك مش هيدخّلك لوحده.',
+    login: 'ادخل بكلمة السر.',
+    change: 'تغيير كلمة السر'
+  }[mode];
+
+  if (mode === 'slug') {
+    body.innerHTML =
+      '<div class="field"><label>معرّف المطعم (slug)</label><input id="lkSlug" placeholder="beit-el-fahm" dir="ltr"></div>' +
+      '<div class="field"><label>مفتاح المطعم</label><input id="lkKey" placeholder="••••••••" dir="ltr"></div>' +
+      '<button class="save" id="lkGo" style="width:100%;padding:13px">دخول</button>';
+    $('#lkSlug').value = slug; $('#lkKey').value = key;
+    $('#lkGo').onclick = () => { slug = $('#lkSlug').value.trim(); key = $('#lkKey').value.trim(); boot(); };
+    return;
+  }
+
+  if (mode === 'setup') {
+    body.innerHTML =
+      '<div class="field"><label>كلمة السر الجديدة</label><input id="lkPw" type="password" dir="ltr" autocomplete="new-password"></div>' +
+      '<div class="field"><label>تأكيد كلمة السر</label><input id="lkPw2" type="password" dir="ltr" autocomplete="new-password"></div>' +
+      '<div style="font-size:12px;opacity:.65;margin:-6px 0 12px">٦ حروف أو أرقام على الأقل.</div>' +
+      '<button class="save" id="lkGo" style="width:100%;padding:13px">تعيين كلمة السر</button>';
+    $('#lkGo').onclick = doSetup;
+    return;
+  }
+
+  if (mode === 'change') {
+    body.innerHTML =
+      '<div class="field"><label>كلمة السر الحالية</label><input id="lkPw" type="password" dir="ltr" autocomplete="current-password"></div>' +
+      '<div class="field"><label>كلمة السر الجديدة</label><input id="lkPw2" type="password" dir="ltr" autocomplete="new-password"></div>' +
+      '<button class="save" id="lkGo" style="width:100%;padding:13px">تغيير</button>' +
+      '<button class="save" id="lkCancel" style="width:100%;padding:12px;margin-top:8px;background:transparent;color:inherit;border:1px solid rgba(255,255,255,.18)">رجوع</button>';
+    $('#lkGo').onclick = doChange;
+    $('#lkCancel').onclick = () => hideLock();
+    return;
+  }
+
+  body.innerHTML =
+    '<div class="field"><label>كلمة السر</label><input id="lkPw" type="password" dir="ltr" autocomplete="current-password"></div>' +
+    '<button class="save" id="lkGo" style="width:100%;padding:13px">دخول</button>';
+  $('#lkGo').onclick = doLogin;
+  $('#lkPw').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+}
+
+function saveToken(t) {
+  token = t || '';
+  if (token) localStorage.setItem(tokKey(), token); else localStorage.removeItem(tokKey());
+  localStorage.setItem(LS + 'slug', slug);
+  localStorage.setItem(LS + 'api', API);
+}
+
+async function doSetup() {
+  const pw = $('#lkPw').value, pw2 = $('#lkPw2').value;
+  if (pw.length < 6) return lockMsg('كلمة السر قصيرة — ٦ حروف على الأقل.');
+  if (pw !== pw2) return lockMsg('الكلمتين مش زي بعض.');
+  const b = $('#lkGo'); b.disabled = true; b.textContent = 'بيحفظ…';
+  try {
+    const r = await fetch(API + '/auth/setup?slug=' + encodeURIComponent(slug) + '&k=' + encodeURIComponent(key),
+      { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: pw }) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.error || ('http ' + r.status));
+    saveToken(d.token);
+    key = ''; localStorage.removeItem(LS + 'key');
+    history.replaceState(null, '', 'admin.html?slug=' + encodeURIComponent(slug));
+    await load();
+  } catch (e) {
+    b.disabled = false; b.textContent = 'تعيين كلمة السر';
+    lockMsg('مش اتعيّنت: ' + e.message);
+  }
+}
+
+async function doLogin() {
+  const pw = $('#lkPw').value;
+  if (!pw) return lockMsg('اكتب كلمة السر.');
+  const b = $('#lkGo'); b.disabled = true; b.textContent = 'بيدخل…';
+  try {
+    const r = await fetch(API + '/auth/login?slug=' + encodeURIComponent(slug),
+      { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: pw }) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.error || ('http ' + r.status));
+    saveToken(d.token);
+    key = ''; localStorage.removeItem(LS + 'key');
+    history.replaceState(null, '', 'admin.html?slug=' + encodeURIComponent(slug));
+    await load();
+  } catch (e) {
+    b.disabled = false; b.textContent = 'دخول';
+    lockMsg(e.message);
+  }
+}
+
+async function doChange() {
+  const cur = $('#lkPw').value, next = $('#lkPw2').value;
+  if (next.length < 6) return lockMsg('كلمة السر الجديدة قصيرة — ٦ حروف على الأقل.');
+  const b = $('#lkGo'); b.disabled = true; b.textContent = 'بيغيّر…';
+  try {
+    const r = await api('/auth/change?slug=' + encodeURIComponent(slug),
+      { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ current: cur, password: next }) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.error || ('http ' + r.status));
+    saveToken(d.token);
+    hideLock();
+    toast('كلمة السر اتغيّرت');
+  } catch (e) {
+    b.disabled = false; b.textContent = 'تغيير';
+    lockMsg(e.message);
+  }
+}
+
+async function doLogout() {
+  try { await api('/auth/logout', { method: 'POST' }); } catch (e) {}
+  saveToken('');
+  location.replace('admin.html?slug=' + encodeURIComponent(slug));
+}
+
+async function boot() {
+  if (!slug) { renderAuth('slug'); return; }
+  token = localStorage.getItem(tokKey()) || '';
+  let st = null;
+  try { st = await (await fetch(API + '/auth/state?slug=' + encodeURIComponent(slug))).json(); } catch (e) {}
+  if (!st || typeof st.configured === 'undefined') { renderAuth('slug', 'مش قادر أوصل للسيرفر. اتأكد من النت وجرّب تاني.'); return; }
+  if (st.configured === false) {
+    if (key) renderAuth('setup');
+    else renderAuth('slug', 'المطعم ده لسه من غير كلمة سر. اكتب مفتاحه عشان تعيّنها.');
+    return;
+  }
+  if (token) { await load(); return; }
+  renderAuth('login');
 }
 
 async function load() {
-  if (!slug || !key) { lock(''); return; }
   $('#hSub').textContent = 'جاري التحميل…';
   try {
-    const r = await fetch(API + '/admin/menu?slug=' + encodeURIComponent(slug) + '&k=' + encodeURIComponent(key));
-    if (r.status === 401) { lock('المفتاح غلط. جرّب تاني.'); return; }
+    const r = await api('/admin/menu?slug=' + encodeURIComponent(slug));
+    if (r.status === 401) {
+      saveToken('');
+      renderAuth('login', 'الجلسة خلصت. ادخل بكلمة السر تاني.');
+      return;
+    }
     if (!r.ok) throw new Error('http ' + r.status);
     const d = await r.json();
-    localStorage.setItem(LS + 'slug', slug);
-    localStorage.setItem(LS + 'key', key);
-    localStorage.setItem(LS + 'api', API);
-    $('#lock').style.display = 'none';
+    hideLock();
     cfg = d.cfg || blankCfg();
     normalize();
     renderAll();
   } catch (e) {
-    lock('مش قادر أوصل للسيرفر. اتأكد من النت وجرّب تاني.');
+    renderAuth('login', 'مش قادر أوصل للسيرفر. اتأكد من النت وجرّب تاني.');
   }
 }
 
@@ -353,7 +492,7 @@ async function save() {
   const b = $('#btnSave'); b.disabled = true; b.textContent = 'بيحفظ…';
   try {
     cfg.slug = slug; cfg.api = API;
-    const r = await fetch(API + '/admin/menu?slug=' + encodeURIComponent(slug) + '&k=' + encodeURIComponent(key), {
+    const r = await api('/admin/menu?slug=' + encodeURIComponent(slug), {
       method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cfg)
     });
     if (!r.ok) throw new Error('http ' + r.status);
@@ -549,8 +688,12 @@ function renderLinks() {
   const base = location.href.replace(/[^/]*$/, '');
   $('#quickLinks').innerHTML = `
     <a href="index.html" target="_blank">المنيو</a>
-    <a href="orders.html?k=${encodeURIComponent(key)}" target="_blank">سجل الأوردرات</a>
-    <a href="index.html?preview=1" target="_blank">معاينة</a>`;
+    <a href="orders.html?slug=${encodeURIComponent(slug)}&t=${encodeURIComponent(token)}" target="_blank">سجل الأوردرات</a>
+    <a href="index.html?preview=1" target="_blank">معاينة</a>
+    <button type="button" id="lkChangeBtn">كلمة السر</button>
+    <button type="button" id="lkOutBtn">خروج</button>`;
+  const cb = document.getElementById('lkChangeBtn'); if (cb) cb.onclick = () => renderAuth('change');
+  const ob = document.getElementById('lkOutBtn'); if (ob) ob.onclick = doLogout;
 }
 
 /* ================= محرر الصنف ================= */
@@ -638,7 +781,7 @@ $('#btnAdd').onclick = () => {
 async function uploadImage(file, id) {
   const dataUrl = await compress(file);
   const blob = await (await fetch(dataUrl)).blob();
-  const r = await fetch(API + '/admin/upload?slug=' + encodeURIComponent(slug) + '&k=' + encodeURIComponent(key) + '&id=' + encodeURIComponent(id), {
+  const r = await api('/admin/upload?slug=' + encodeURIComponent(slug) + '&id=' + encodeURIComponent(id), {
     method: 'POST', headers: { 'Content-Type': 'image/jpeg' }, body: blob
   });
   if (!r.ok) throw new Error('upload ' + r.status);
@@ -719,15 +862,12 @@ function pushPreview(force) {
 $('#pv').onload = () => { setTimeout(() => pushPreview(true), 400); };
 $('#btnPvReload').onclick = () => { $('#pv').src = 'index.html?preview=1&t=' + Date.now(); };
 
-$('#lkGo').onclick = () => {
-  slug = $('#lkSlug').value.trim(); key = $('#lkKey').value.trim();
-  load();
-};
+
 
 /* تحذير قبل الخروج بتعديلات مش محفوظة */
 window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
 
-load();
+boot();
 </script>
 </body>
 </html>
