@@ -818,7 +818,7 @@ let lastOrder = null;
 function buildOrder() {
   const t = cartTotals();
   return {
-    id: String(Math.floor(10000 + Math.random() * 89999)),
+    id: String(Date.now()).slice(-6),
     ts: Date.now(),
     type: form.type,
     area: form.type === 'dinein' && DINE ? DINE.area : '',
@@ -873,7 +873,11 @@ function pushOrder(o) {
   if (!R.api || !R.slug) return;
   const body = JSON.stringify(Object.assign({ slug: R.slug }, o));
   fetch(R.api + '/order', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body })
-    .then(r => { if (!r.ok) throw new Error('http ' + r.status); })
+    .then(r => { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+    .then(j => {
+      // الرقم اللي بيشوفه الزبون = الرقم المسجّل عند المطعم بالظبط
+      if (j && j.id && lastOrder && o && o.id === lastOrder.id && lastOrder.id !== j.id) { lastOrder.id = j.id; renderSheet(); }
+    })
     .catch(() => {
       const q = JSON.parse(localStorage.getItem('menu_queue') || '[]');
       q.push(body);
