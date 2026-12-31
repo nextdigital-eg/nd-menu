@@ -30,15 +30,10 @@ h1 span{color:var(--gold-soft)}
 .filters button{flex:0 0 auto;border:1px solid var(--line-soft);background:transparent;color:var(--muted);
   border-radius:999px;padding:7px 13px;font-family:'Cairo';font-size:12px;font-weight:700;cursor:pointer}
 .filters button.on{background:rgba(217,180,106,.16);border-color:var(--gold);color:var(--gold-soft)}
-.paste-wrap{padding:12px 16px 0}
-.paste-toggle{width:100%;border:1px dashed var(--line);background:rgba(217,180,106,.06);color:var(--gold-soft);
-  border-radius:12px;padding:11px;font-family:'Cairo';font-weight:700;font-size:12.5px;cursor:pointer}
-.paste-panel{display:none;margin-top:10px}
-.paste-panel.open{display:block}
-.paste-panel textarea{width:100%;min-height:104px;background:#0e2419;border:1px solid var(--line-soft);border-radius:12px;
-  color:var(--ink);padding:11px;font-family:inherit;font-size:13px;resize:vertical;box-sizing:border-box}
-.paste-btn{width:100%;margin-top:8px;border:0;border-radius:12px;padding:12px;font-family:'Cairo';font-weight:800;
-  background:linear-gradient(135deg,#f0d9a5,#c99a49);color:#1c1406;cursor:pointer}
+.sync{margin:12px 16px 0;padding:9px 12px;border-radius:10px;font-size:11.5px;
+  border:1px solid var(--line-soft);background:rgba(255,255,255,.03);color:var(--muted)}
+.sync.ok{color:#9fe0b3;border-color:rgba(127,220,154,.28);background:rgba(127,220,154,.07)}
+.sync.off{color:#e7c58f;border-color:rgba(217,180,106,.3);background:rgba(217,180,106,.07)}
 .list{padding:10px 16px 0}
 .order{background:linear-gradient(180deg,var(--card),var(--card2));border:1px solid var(--line-soft);border-radius:16px;
   padding:12px 13px;margin-bottom:12px}
@@ -100,13 +95,7 @@ h1 span{color:var(--gold-soft)}
     <button type="button" data-f="done">تم</button>
   </div>
 
-  <div class="paste-wrap">
-    <button id="pasteToggle" class="paste-toggle" type="button">+ أضف أوردر من رسالة واتساب</button>
-    <div class="paste-panel" id="pastePanel">
-      <textarea id="pasteBox" placeholder="انسخ رسالة الأوردر من واتساب (من «أوردر جديد رقم…» لآخر سطر) والصقها هنا"></textarea>
-      <button id="pasteBtn" type="button" class="paste-btn">سجّل الأوردر</button>
-    </div>
-  </div>
+  <div class="sync" id="syncState">…</div>
   <div class="list" id="list"></div>
 </div>
 <div class="toast" id="toast"></div>
@@ -116,87 +105,91 @@ h1 span{color:var(--gold-soft)}
 <script>
 const R = window.RESTAURANT || { name: 'المطعم', zones: [], items: [] };
 const KEY = 'orders_v1';
+const CFG = 'menu_orders_cfg';
 let orders = [];
 let filter = 'all';
+let key = '';
+let online = false;
+let lastSync = 0;
+let pending = [];
 const restName = R.name;
 
 function load() { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { return []; } }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(orders)); } catch (e) {} }
+function cfg() { try { return JSON.parse(localStorage.getItem(CFG) || '{}'); } catch (e) { return {}; } }
+function saveCfg(o) { try { localStorage.setItem(CFG, JSON.stringify(o)); } catch (e) {} }
 
 const money = n => Number(n).toLocaleString('en-US') + ' ج.م';
 const timeOf = ts => new Date(ts).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
 const typeLabel = { delivery: 'توصيل', pickup: 'استلام من الفرع' };
 const statusLabel = { new: 'جديد', prep: 'بيتحضر', out: 'خرج', done: 'تم' };
 
-const num = s => Number(String(s).replace(/[^\d]/g, '')) || 0;
+/* ---------- مفتاح المطعم من اللينك ---------- */
+(function readKey() {
+  const m = location.search.match(/[?&]k=([^&]+)/);
+  if (m) { key = decodeURIComponent(m[1]); saveCfg({ key }); }
+  else key = cfg().key || '';
+})();
 
-function parseMessage(raw) {
-  const text = String(raw || '').replace(/\u200f|\u200e/g, '');
-  const lines = text.split('\n').map(l => l.replace(/\*/g, '').trim()).filter(Boolean);
-  const get = re => { for (const l of lines) { const m = l.match(re); if (m) return m; } return null; };
-  const idm = get(/أوردر جديد رقم\s*(\d+)/);
-  if (!idm) return null;
-
-  const items = [];
-  for (const l of lines) {
-    const m = l.match(/^(\d+)\s*[×x]\s*(.+?)(?:\s*\((.+)\))?\s*[—–-]\s*([\d,]+)\s*ج\.م/);
-    if (m) items.push({ q: Number(m[1]), n: m[2].trim(), o: m[3] ? m[3].split('،').map(s => s.trim()) : [], p: num(m[4]) });
+/* ---------- سحب الأوردرات من السيرفر ---------- */
+async function pull() {
+  if (!key || !R.api) return;
+  try {
+    const r = await fetch(R.api + '/orders?slug=' + encodeURIComponent(R.slug) + '&k=' + encodeURIComponent(key), { cache: 'no-store' });
+    if (r.status === 401) { online = false; render(); return; }
+    const d = await r.json();
+    if (d && d.ok) {
+      online = true;
+      lastSync = Date.now();
+      const server = d.orders || [];
+      // دمج: السيرفر هو الأصل، مع الحفاظ على الحالات المحلية اللي لسه ما اترفعتش
+      const local = {};
+      orders.forEach(o => { local[o.id] = o; });
+      pending.forEach(p => { if (local[p.id]) local[p.id].status = p.status; });
+      orders = server.map(o => {
+        const l = local[o.id];
+        if (l && l.status !== o.status && pending.some(p => p.id === o.id)) return Object.assign({}, o, { status: l.status });
+        return o;
+      });
+      save();
+      render();
+    }
+  } catch (e) {
+    online = false;
+    render();
   }
-  const totalM = get(/الإجمالي:\s*([\d,]+)/);
-  const subM = get(/المجموع:\s*([\d,]+)/);
-  const feeM = get(/التوصيل(?:\s*\((.+?)\))?:\s*(بدون رسوم|[\d,]+)/);
-  const typeM = get(/نوع الطلب:\s*(.+)/);
-  const addrM = get(/العنوان:\s*(.+)/);
-  const slotM = get(/الوقت:\s*(.+)/);
-  const nameM = get(/الاسم:\s*(.+)/);
-  const phoneM = get(/الموبايل:\s*(.+)/);
-  const noteM = get(/ملاحظات:\s*(.+)/);
-  const payM = get(/الدفع:\s*(.+)/);
-
-  return {
-    r: restName,
-    id: idm[1],
-    ts: Date.now(),
-    type: (typeM && typeM[1].includes('استلام')) ? 'pickup' : 'delivery',
-    zone: (feeM && feeM[1]) ? feeM[1] : '',
-    slot: slotM ? slotM[1] : '',
-    name: nameM ? nameM[1] : '',
-    phone: phoneM ? phoneM[1] : '',
-    address: addrM ? addrM[1] : '',
-    note: noteM ? noteM[1] : '',
-    pay: (payM && payM[1].includes('أونلاين')) ? 'online' : 'cash',
-    items,
-    sub: subM ? num(subM[1]) : 0,
-    fee: (feeM && feeM[2] !== 'بدون رسوم') ? num(feeM[2]) : 0,
-    total: totalM ? num(totalM[1]) : 0,
-    status: 'new'
-  };
 }
 
-function addFromText(raw) {
-  const o = parseMessage(raw);
-  if (!o) { flashMsg('مش لاقي أوردر في النص — اتأكد إنك لصقت الرسالة كاملة.'); return false; }
-  if (orders.some(x => x.id === o.id)) { flashMsg('الأوردر رقم ' + o.id + ' متسجل قبل كده.'); return false; }
-  orders.unshift(o);
+async function setStatus(id, status) {
+  const o = orders.find(x => x.id === id);
+  if (!o) return;
+  o.status = status;
   save(); render();
-  flashMsg('تم تسجيل أوردر رقم ' + o.id);
-  return true;
+  if (!key || !R.api) return;
+  try {
+    const r = await fetch(R.api + '/status', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ slug: R.slug, k: key, id, status })
+    });
+    if (!r.ok) throw new Error('http');
+    pending = pending.filter(p => p.id !== id);
+  } catch (e) {
+    pending = pending.filter(p => p.id !== id).concat([{ id, status }]);
+  }
 }
 
-function flashMsg(msg) {
-  const t = document.getElementById('toast');
-  t.textContent = msg;
-  t.classList.add('on');
-  clearTimeout(flashMsg._t);
-  flashMsg._t = setTimeout(() => t.classList.remove('on'), 2600);
+async function flushPending() {
+  const list = pending.slice();
+  for (const p of list) await setStatus(p.id, p.status);
 }
 
+/* ---------- رسم ---------- */
 function render() {
   const list = document.getElementById('list');
   const shown = orders.filter(o => filter === 'all' || o.status === filter);
   if (!shown.length) {
     list.innerHTML = `<div class="empty"><b>مفيش أوردرات هنا</b>
-      انسخ رسالة الأوردر من واتساب، والصقها فوق في «أضف أوردر من رسالة واتساب»، وهيظهر هنا بكل تفاصيله.</div>`;
+      ${key ? 'كل أوردر العميل بيبعته بيتسجل هنا أوتوماتيك، أول ما يوصل هيظهر في اللحظة.' : 'افتح اللينك اللي فيه مفتاح المطعم (?k=…) عشان السجل يقرأ الأوردرات.'}</div>`;
   } else {
     list.innerHTML = shown.map(o => `
       <div class="order">
@@ -235,17 +228,23 @@ function render() {
   document.getElementById('sSales').textContent = money(todays.reduce((s, o) => s + Number(o.total || 0), 0));
   document.getElementById('sNew').textContent = orders.filter(o => o.status === 'new').length;
   document.getElementById('rname').textContent = '· ' + restName;
+  const st = document.getElementById('syncState');
+  if (st) {
+    if (!key) st.textContent = 'السجل مش متوصل — افتح اللينك اللي فيه مفتاح المطعم';
+    else if (online) st.textContent = 'متصل · آخر تحديث ' + new Date(lastSync).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+    else st.textContent = 'مفيش اتصال بالسيرفر — بيعرض آخر نسخة محفوظة';
+    st.className = 'sync ' + (online ? 'ok' : 'off');
+  }
 }
 
 document.getElementById('list').addEventListener('click', e => {
   const set = e.target.closest('[data-set]');
-  if (set) {
-    const o = orders.find(x => x.id === set.dataset.id);
-    if (o) { o.status = set.dataset.set; save(); render(); }
-    return;
-  }
+  if (set) { setStatus(set.dataset.id, set.dataset.set); return; }
   const del = e.target.closest('[data-del]');
-  if (del) { orders = orders.filter(x => x.id !== del.dataset.del); save(); render(); return; }
+  if (del) {
+    orders = orders.filter(x => x.id !== del.dataset.del);
+    save(); render(); return;
+  }
   const pr = e.target.closest('[data-print]');
   if (pr) printOrder(pr.dataset.print);
 });
@@ -256,16 +255,6 @@ document.getElementById('filters').addEventListener('click', e => {
   filter = b.dataset.f;
   document.querySelectorAll('#filters button').forEach(x => x.classList.toggle('on', x === b));
   render();
-});
-
-document.getElementById('pasteBtn').addEventListener('click', () => {
-  const ta = document.getElementById('pasteBox');
-  if (!ta.value.trim()) { flashMsg('الصق رسالة الأوردر الأول'); return; }
-  if (addFromText(ta.value)) { ta.value = ''; document.getElementById('pastePanel').classList.remove('open'); }
-});
-
-document.getElementById('pasteToggle').addEventListener('click', () => {
-  document.getElementById('pastePanel').classList.toggle('open');
 });
 
 function printOrder(id) {
@@ -289,9 +278,14 @@ function printOrder(id) {
   window.print();
 }
 
-/* boot */
+/* ---------- boot ---------- */
 orders = load();
+pending = [];
 render();
+pull();
+setInterval(pull, 20000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) pull(); });
+window.addEventListener('online', () => { flushPending(); pull(); });
 </script>
 </body>
 </html>
