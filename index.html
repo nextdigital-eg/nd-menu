@@ -296,6 +296,14 @@ const store = {
 
 let cart = store.get('cart', []);
 let form = store.get('form', { type: 'delivery', zone: 'سموحة', address: '', name: '', phone: '', time: 'now', note: '', pay: 'cash' });
+/* وضع «على الطاولة»: كود QR الطاولة بيفتح المنيو ومعاه ?area=&table= */
+const DINE = (() => {
+  const u = new URLSearchParams(location.search);
+  const t = (u.get('table') || '').trim();
+  if (!t) return null;
+  return { table: t.slice(0, 6), area: (u.get('area') || '').trim().slice(0, 40) };
+})();
+if (DINE) { form.type = 'dinein'; form.zone = ''; form.address = ''; store.set('form', form); }
 let sent = false;
 
 /* ---- selections لكل صنف: { g0: choiceIndex, multi: Set } ---- */
@@ -533,6 +541,7 @@ function addToCart(id) {
 
 function persistCart() { store.set('cart', cart); }
 
+function dineOn() { return !!(R.service && R.service.dinein) || !!DINE; }
 function zoneFee() {
   if (form.type !== 'delivery') return 0;
   const z = R.zones.find(x => x.name === form.zone);
@@ -662,6 +671,7 @@ function renderSheet() {
       </div>`).join('')}</div>
 
     <div class="seg" id="seg">
+      ${dineOn() ? `<button type="button" data-type="dinein" class="${form.type === 'dinein' ? 'on' : ''}">على الطاولة</button>` : ''}
       <button type="button" data-type="delivery" class="${form.type === 'delivery' ? 'on' : ''}">توصيل</button>
       <button type="button" data-type="pickup" class="${form.type === 'pickup' ? 'on' : ''}">استلام من الفرع</button>
     </div>
@@ -669,7 +679,7 @@ function renderSheet() {
     <div id="fields"></div>
 
     <div class="field">
-      <label for="f-time">${form.type === 'delivery' ? 'وقت التوصيل' : 'وقت الاستلام'}</label>
+      <label for="f-time">${form.type === 'delivery' ? 'وقت التوصيل' : (form.type === 'dinein' ? 'وقت التحضير' : 'وقت الاستلام')}</label>
       <select id="f-time">
         <option value="now" ${form.time === 'now' ? 'selected' : ''}>حالًا (خلال ~${R.prepTime} دقيقة)</option>
         ${slots().map(s => `<option value="${s}" ${form.time === s ? 'selected' : ''}>${s}</option>`).join('')}
@@ -691,7 +701,7 @@ function renderSheet() {
 
     <div class="totals">
       <div class="trow"><span>المجموع</span><span>${money(t.sub)}</span></div>
-      <div class="trow"><span>${form.type === 'delivery' ? 'التوصيل' + (form.zone ? ' — ' + form.zone : '') : 'استلام من الفرع'}</span>
+      <div class="trow"><span>${form.type === 'delivery' ? 'التوصيل' + (form.zone ? ' — ' + form.zone : '') : (form.type === 'dinein' ? 'على الطاولة' + (DINE ? ' ' + DINE.table : '') : 'استلام من الفرع')}</span>
         <span>${form.type === 'delivery' ? money(t.fee) : 'بدون رسوم'}</span></div>
       <div class="trow total"><span>الإجمالي</span><span class="v">${money(t.total)}</span></div>
       ${form.type === 'delivery' && t.sub < R.minOrder ? `<p class="hint bad">أقل قيمة للتوصيل ${money(R.minOrder)} — زوّد ${money(R.minOrder - t.sub)} أو اختار استلام.</p>` : ''}
@@ -716,7 +726,9 @@ function renderFields() {
     <input id="f-phone" type="tel" inputmode="tel" placeholder="01xxxxxxxxx" value="${form.phone || ''}">
     <div class="err" id="err-phone">اكتب رقم موبايل صحيح.</div></div>`;
 
-  if (form.type === 'delivery') {
+  if (form.type === 'dinein') {
+    html += `<div class="pickup-note">${DINE ? (DINE.area ? DINE.area + ' — ' : '') + 'طاولة ' + DINE.table : 'اختار الطاولة من الكود اللي على الطاولة.'}</div>`;
+  } else if (form.type === 'delivery') {
     html += `<div class="field"><label for="f-zone">منطقة التوصيل</label>
       <select id="f-zone">
         ${R.zones.map(z => `<option value="${z.name}" ${form.zone === z.name ? 'selected' : ''}>${z.name} — ${money(z.fee)}</option>`).join('')}
@@ -804,6 +816,8 @@ function buildOrder() {
     id: String(Math.floor(10000 + Math.random() * 89999)),
     ts: Date.now(),
     type: form.type,
+    area: form.type === 'dinein' && DINE ? DINE.area : '',
+    table: form.type === 'dinein' && DINE ? DINE.table : '',
     zone: form.type === 'delivery' ? form.zone : '',
     slot: form.time === 'now' ? 'حالًا' : form.time,
     name: (form.name || '').trim(),
@@ -836,7 +850,8 @@ function orderText(o) {
   L.push('التوصيل' + (o.zone ? ' (' + o.zone + ')' : '') + ': ' + (o.fee ? money(o.fee) : 'بدون رسوم'));
   L.push('*الإجمالي: ' + money(o.total) + '*');
   L.push('');
-  L.push('نوع الطلب: ' + (o.type === 'delivery' ? 'توصيل' : 'استلام من الفرع'));
+  L.push('نوع الطلب: ' + (o.type === 'delivery' ? 'توصيل' : (o.type === 'dinein' ? 'على الطاولة' : 'استلام من الفرع')));
+  if (o.type === 'dinein') L.push((o.area ? o.area + ' — ' : '') + 'طاولة ' + (o.table || ''));
   if (o.address) L.push('العنوان: ' + o.address);
   L.push('الوقت: ' + o.slot);
   L.push('الاسم: ' + o.name);
