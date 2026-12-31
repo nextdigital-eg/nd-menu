@@ -177,7 +177,7 @@ function ordCard(o, mode) {
     ${mode === 'kitchen' && !it.d ? `<button class="btn mini ghost" data-done="${esc(o.id)}:${i}">خلص</button>` : ''}</div>`).join('');
   const where = o.type === 'dinein' ? ('طاولة ' + esc(o.table || '?') + (o.area ? ' · ' + esc(areaName(o.area)) : ''))
     : o.type === 'delivery' ? ('توصيل · ' + esc(o.zone || '')) : 'استلام';
-  const next = { new: 'prep', prep: 'ready', ready: 'served' }[o.status];
+  const next = { new: 'prep', prep: 'ready', ready: 'served', served: 'done' }[o.status];
   return `<div class="ord">
     <div class="h"><span class="n">#${esc(o.id)}</span><span class="pill">${esc(where)}</span>
       <span class="sp"></span><span class="muted">${fmtTime(o.ts)}</span></div>
