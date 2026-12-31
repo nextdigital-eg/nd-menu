@@ -92,6 +92,8 @@ let slug = qs.get('slug') || localStorage.getItem(LS + 'slug') || '';
 let key  = qs.get('k')    || localStorage.getItem(LS + 'key') || '';
 let API  = localStorage.getItem(LS + 'api') || 'https://nd-menu-api.wageb-eg.workers.dev';
 let token = localStorage.getItem(LS + 'token:' + slug) || '';
+let role = localStorage.getItem(LS + 'role:' + slug) || 'owner';
+const isMgr = () => role === 'owner' || role === 'manager';
 let ops = { areas: [], tables: [], staff: [], stock: [], recipes: {}, shifts: [], settings: {} };
 let orders = [], tab = 'orders', menuItems = [], timer = null;
 
@@ -115,6 +117,7 @@ async function apiPut(path, body) {
   const r = await fetch(API + path, { method: 'PUT', headers: Object.assign({ 'Content-Type': 'application/json' }, auth()),
     body: JSON.stringify(Object.assign({ slug, k: key }, body)) });
   if (r.status === 401) { needLogin(); throw new Error('401'); }
+  if (r.status === 403) { toast('الصلاحية دي للمدير بس'); throw new Error('403'); }
   return r.json();
 }
 async function apiPost(path, body) {
@@ -124,14 +127,29 @@ async function apiPost(path, body) {
   return r.json();
 }
 function needLogin() {
-  $('#app').innerHTML = `<div class="card"><h2>محتاج تسجيل دخول</h2>
-  <p class="muted">افتح لوحة الإدارة وسجّل الدخول الأول، أو دخل كلمة سر المطعم هنا.</p>
-  <div class="row"><input id="pw" type="password" placeholder="كلمة السر" style="max-width:260px">
-  <button class="btn" id="go">دخول</button></div></div>`;
+  $('#app').innerHTML = `<div class="card" style="max-width:420px;margin:40px auto">
+    <h2>دخول الموظفين</h2>
+    <p class="muted" style="margin:0 0 14px">دخل رقمك السري (٣ أرقام أو أكتر).</p>
+    <input id="pin" type="tel" inputmode="numeric" placeholder="• • • •" style="text-align:center;font-size:26px;letter-spacing:8px;padding:14px">
+    <div class="row" style="margin-top:12px"><button class="btn" id="go" style="width:100%">دخول</button></div>
+    <p class="muted" style="margin:14px 0 0">مدير؟ <a href="#" id="pwMode" style="color:var(--gold)">دخول بكلمة سر المطعم</a></p>
+    <div id="pwBox" class="hide" style="margin-top:10px"><input id="pw" type="password" placeholder="كلمة السر"><button class="btn ghost" id="pwGo" style="margin-top:8px;width:100%">دخول</button></div>
+  </div>`;
   $('#go').onclick = async () => {
+    const r = await fetch(API + '/staff/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ slug, pin: $('#pin').value }) });
+    const j = await r.json();
+    if (j.token) {
+      token = j.token; role = (j.staff && j.staff.role) || 'waiter';
+      localStorage.setItem(LS + 'token:' + slug, token);
+      localStorage.setItem(LS + 'role:' + slug, role);
+      toast('أهلًا ' + (j.staff && j.staff.name || '')); boot();
+    } else toast(j.error || 'الرقم غلط');
+  };
+  $('#pwMode').onclick = e => { e.preventDefault(); $('#pwBox').classList.remove('hide'); };
+  $('#pwGo').onclick = async () => {
     const r = await fetch(API + '/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ slug, pw: $('#pw').value }) });
     const j = await r.json();
-    if (j.token) { token = j.token; localStorage.setItem(LS + 'token:' + slug, token); boot(); }
+    if (j.token) { token = j.token; role = 'owner'; localStorage.setItem(LS + 'token:' + slug, token); localStorage.setItem(LS + 'role:' + slug, 'owner'); boot(); }
     else toast(j.error || 'مش دخل');
   };
 }
@@ -350,7 +368,7 @@ function bind() {
 async function boot() {
   if (!slug) { $('#app').innerHTML = '<div class="card"><h2>محتاج رابط المطعم</h2><p class="muted">افتح الصفحة بـ ?slug=sketo</p></div>'; return; }
   try { await loadOps(); await loadOrders(); await loadMenu(); } catch (e) { if (String(e.message) === '401') return; }
-  render();
+  applyRole(); render();
   clearInterval(timer);
   timer = setInterval(async () => {
     if (tab !== 'orders' && tab !== 'kitchen') return;
@@ -360,6 +378,12 @@ async function boot() {
     if (after > before) toast('أوردر جديد');
     render();
   }, 10000);
+}
+function applyRole() {
+  document.querySelectorAll('.tab').forEach(t => {
+    const mgrOnly = ['stock', 'staff', 'reports'].includes(t.dataset.t);
+    t.classList.toggle('hide', mgrOnly && !isMgr());
+  });
 }
 document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
   document.querySelectorAll('.tab').forEach(x => x.classList.remove('on'));
