@@ -109,7 +109,8 @@ const $ = s => document.querySelector(s);
 const qs = new URLSearchParams(location.search);
 const LS = 'nd_admin_';
 let slug = qs.get('slug') || localStorage.getItem(LS + 'slug') || '';
-let key  = qs.get('k')    || localStorage.getItem(LS + 'key') || '';
+let key  = qs.get('k')    || localStorage.getItem(LS + 'key:' + slug) || localStorage.getItem(LS + 'key') || '';
+if (key && slug) { localStorage.setItem(LS + 'key:' + slug, key); localStorage.setItem(LS + 'slug', slug); }
 let API  = localStorage.getItem(LS + 'api') || 'https://nd-menu-api.wageb-eg.workers.dev';
 let token = localStorage.getItem(LS + 'token:' + slug) || '';
 let role = localStorage.getItem(LS + 'role:' + slug) || 'owner';
@@ -979,7 +980,7 @@ async function gate() {
   let st = { configured: false, session: false };
   try { const r = await fetch(API + '/auth/state?slug=' + encodeURIComponent(slug)); st = await r.json(); } catch (e) {}
   if (!st.configured) return setupScreen();
-  if (!token && !st.session) return needLogin();
+  if (!token && !st.session && !key) return needLogin();
   boot();
 }
 
