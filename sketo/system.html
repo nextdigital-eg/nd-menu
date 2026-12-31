@@ -286,7 +286,7 @@ function view() {
 function ordCard(o, mode) {
   const items = (o.items || []).map((it, i) => `<div class="it ${it.d ? 'done' : ''}"><span>${esc(it.q)}× ${esc(it.n)}${it.o && it.o.length ? ' · ' + esc(it.o.join('، ')) : ''}</span>
     ${mode === 'kitchen' && !it.d ? `<button class="btn mini ghost" data-done="${esc(o.id)}:${i}">خلص</button>` : ''}</div>`).join('');
-  const where = o.type === 'dinein' ? ('طاولة ' + esc(o.table || '?') + (o.area ? ' · ' + esc(areaName(o.area)) : ''))
+  const where = o.type === 'dinein' ? ((/^\s*طاولة/.test(String(o.table || '')) ? esc(o.table) : 'طاولة ' + esc(o.table || '?')) + (o.area ? ' · ' + esc(areaName(o.area)) : ''))
     : o.type === 'delivery' ? ('توصيل · ' + esc(o.zone || '')) : 'استلام';
   const noteRow = o.custNote ? `<div class="note-badge">ملاحظة العميل: ${esc(o.custNote)}</div>` : '';
   const visitRow = (o.visits && o.visits > 1) ? `<span class="pill blue">زيارة رقم ${arNum(o.visits)}</span>` : '';
@@ -374,15 +374,17 @@ function printTableCards() {
   w.document.close();
 }
 function vTables() {
+  const tnorm = s => String(s == null ? '' : s).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/^\s*طاولة\s*/, '').replace(/\s+/g, ' ').trim();
   const busy = {};
-  orders.filter(o => o.type === 'dinein' && !['done', 'cancel', 'served'].includes(o.status)).forEach(o => { busy[o.table] = o; });
+  orders.filter(o => o.type === 'dinein' && !['done', 'cancel', 'served'].includes(o.status)).forEach(o => { const k = tnorm(o.table); if (k) busy[k] = o; });
   const byArea = {};
   (ops.tables || []).forEach(t => { (byArea[t.area] = byArea[t.area] || []).push(t); });
   const areasHtml = (ops.areas || []).map(a => `<div class="card"><h3>${esc(a.name)} <span class="muted">(${(byArea[a.id] || []).length} طاولة)</span></h3>
-    <div class="grid">${(byArea[a.id] || []).map(t => `<div class="tbl ${busy[t.name] ? 'busy' : ''}" data-tbl="${esc(t.id)}">
+    <div class="grid">${(byArea[a.id] || []).map(t => { const bk = tnorm(t.name); return `<div class="tbl ${busy[bk] ? 'busy' : ''}" data-tbl="${esc(t.id)}">
       <b>${esc(t.name)}</b><small>${esc(t.seats || 4)} كرسي</small>
-      ${busy[t.name] ? `<div class="pill warn" style="margin-top:6px">مشغولة · ${money(busy[t.name].total)}</div>` : `<div class="pill ok" style="margin-top:6px">فاضية</div>`}
-    </div>`).join('') || '<p class="muted">مفيش طاولات في المنطقة دي.</p>'}</div></div>`).join('');
+      ${busy[bk] ? `<div class="pill warn" style="margin-top:6px">مشغولة · ${money(busy[bk].total)}</div>` : `<div class="pill ok" style="margin-top:6px">فاضية</div>`}`)
+    .join('') || '<p class="muted">مفيش طاولات في المنطقة دي.</p>'}
+    </div>`; }).join('') || '<p class="muted">مفيش طاولات في المنطقة دي.</p>'}</div></div>`).join('');
   return `<div class="card"><div class="row"><h2 style="margin:0">الطاولات والمناطق</h2><span class="sp"></span>
     <button class="btn mini" id="printTables">طباعة كروت الطاولات</button><button class="btn mini" id="addArea">+ منطقة</button><button class="btn mini" id="addTable">+ طاولة</button></div>
     <p class="muted" style="margin:10px 0 0">الطاولة اللي عليها أوردر بتظهر «مشغولة» أوتوماتيك.</p></div>
