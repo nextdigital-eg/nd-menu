@@ -529,7 +529,9 @@ function setupScreen() {
     <button class="btn" id="mk" style="width:100%;margin-top:12px">إنشاء كلمة السر</button>
     <p class="muted" style="margin:12px 0 0;font-size:12px">٦ حروف أو أرقام على الأقل. بتتخزن مشفّرة، ومش بتتبعت لأي حد.</p>
     ${key ? '' : '<p class="muted" style="margin:8px 0 0;font-size:12px;color:#e0a">افتح الصفحة بلينك المطعم الكامل (اللي فيه المفتاح) عشان تقدر تعملها.</p>'}
+    <p class="muted" style="margin:12px 0 0;font-size:12px">موظف؟ <a href="#" id="toPin" style="color:var(--gold)">دخول برقمك السري</a></p>
   </div>`;
+  const tp = $('#toPin'); if (tp) tp.onclick = e => { e.preventDefault(); needLogin(); };
   $('#mk').onclick = async () => {
     const a = $('#p1').value, b = $('#p2').value;
     if (a !== b) return toast('كلمتين السر مش زي بعض');
