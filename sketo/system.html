@@ -272,7 +272,7 @@ function ordCard(o, mode) {
     : o.type === 'delivery' ? ('توصيل · ' + esc(o.zone || '')) : 'استلام';
   const noteRow = o.custNote ? `<div class="note-badge">ملاحظة العميل: ${esc(o.custNote)}</div>` : '';
   const visitRow = (o.visits && o.visits > 1) ? `<span class="pill blue">زيارة رقم ${arNum(o.visits)}</span>` : '';
-  const prevRow = (mode === 'orders' && o.prevId) ? `<div class="muted" style="margin-top:6px">آخر أوردر قبل كده: ${esc(fmtTime(o.prevTs || 0))} · <button class="btn mini ghost" data-repeat="${esc(o.id)}">كرر نفس الأوردر</button></div>` : '';
+  const prevRow = (mode !== 'kitchen' && o.prevId) ? `<div class="muted" style="margin-top:6px">آخر أوردر قبل كده: ${esc(fmtTime(o.prevTs || 0))} · <button class="btn mini ghost" data-repeat="${esc(o.id)}">كرر نفس الأوردر</button></div>` : '';
   const next = { new: 'prep', prep: 'ready', ready: 'served', served: 'done' }[o.status];
   return `<div class="ord ${unseen.has(o.id) ? 'isnew' : ''}" data-id="${esc(o.id)}">
     <div class="h"><span class="n">#${esc(o.id)}</span><span class="pill">${esc(where)}</span>
