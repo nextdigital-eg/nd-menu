@@ -35,6 +35,8 @@ button{font-family:inherit}
   border-bottom:1px solid var(--line-soft)}
 .brand{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
 .logo{width:42px;height:42px;border-radius:50%;object-fit:cover;border:1px solid var(--line);background:#0f2418;flex:0 0 auto}
+.logo-mark{width:44px;height:44px;object-fit:contain;border:0;background:transparent;border-radius:0}
+.brand-mark{display:block;width:min(56%,210px);height:auto;margin:0 auto 14px}
 .logo-letter{width:42px;height:42px;border-radius:50%;border:1px solid var(--gold);display:grid;place-items:center;
   font-family:'Cairo';font-weight:800;font-size:18px;color:var(--gold-soft);background:radial-gradient(circle at 30% 20%,#1a3325,#0b1a13);flex:0 0 auto}
 .brand-txt{min-width:0}
@@ -372,8 +374,9 @@ function renderBrand() {
   b.textContent = R.name;
   sub.textContent = 'منيو وطلب أونلاين';
   const logo = $('#brandLogo');
-  logo.innerHTML = R.logo
-    ? `<img class="logo" src="${R.logo}" alt="لوجو ${R.name}">`
+  const mark = R.logoMark || R.logo;
+  logo.innerHTML = mark
+    ? `<img class="${R.logoMark ? 'logo logo-mark' : 'logo'}" src="${mark}" alt="لوجو ${R.name}">`
     : `<div class="logo-letter">${R.name.trim().charAt(0)}</div>`;
   $('#footName').textContent = R.name;
   $('#footInfo').textContent = R.address + ' · ' + R.hours;
@@ -386,6 +389,7 @@ function renderHero() {
     ${R.cover ? `<img class="hero-img" src="${R.cover}" alt="أكل ${R.name}" fetchpriority="high">` : ''}
     <div class="hero-shade"></div>
     <div class="hero-body">
+      ${R.logo ? `<img class="brand-mark" src="${R.logo}" alt="${R.name}" fetchpriority="high">` : ''}
       <span class="eyebrow"><span class="dot"></span>${R.tagline || 'منيو'}</span>
       <h1>${R.name}</h1>
       <p class="hero-line">${[R.hours, R.address].filter(Boolean).join(' · ') || R.about || ''}</p>
