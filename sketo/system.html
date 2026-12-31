@@ -205,12 +205,19 @@ function beep() {
 }
 
 const unseen = new Set();
+const ringStart = new Map();   // وقت أول تنبيه لكل أوردر (بحد أقصى دقيقتين)
 function trackNew(list) {
   const fresh = list.filter(o => o.status === 'new' && !unseen.has(o.id) && !seenIds.has(o.id));
-  if (fresh.length) { fresh.forEach(o => { if (tab !== 'orders') unseen.add(o.id); }); beep(); }
+  if (fresh.length) {
+    fresh.forEach(o => {
+      seenIds.add(o.id);                       // مايتعدّش «جديد» تاني
+      if (tab !== 'orders') { unseen.add(o.id); ringStart.set(o.id, Date.now()); }
+    });
+    beep();
+  }
   [...unseen].forEach(id => {
     const o = list.find(x => x.id === id);
-    if (!o || o.status !== 'new') unseen.delete(id);
+    if (!o || o.status !== 'new') { unseen.delete(id); ringStart.delete(id); }
   });
   if (!unseen.size) stopRing(); else startRing();
   paintTitle();
@@ -218,16 +225,18 @@ function trackNew(list) {
 let seenIds = new Set();
 function startRing() {
   if (SND.timer) return;
-  SND.startedAt = Date.now();
   SND.timer = setInterval(() => {
     if (!unseen.size) return stopRing();
-    if (Date.now() - SND.startedAt > SND.capMs) return stopRing();   // بحد أقصى دقيقتين
+    const now = Date.now();
+    // كل أوردر له دقيقتين من أول ما ظهر — بعدها بيسكت لوحده
+    [...unseen].forEach(id => { if (now - (ringStart.get(id) || now) > SND.capMs) { unseen.delete(id); ringStart.delete(id); } });
+    if (!unseen.size) { paintTitle(); return stopRing(); }
     beep();
   }, SND.everyMs);
 }
 function stopRing() { if (SND.timer) { clearInterval(SND.timer); SND.timer = null; } }
 // أول ما حد يفتح تاب الأوردرات: اقفل التنبيه فورًا
-function ackRing() { if (unseen.size) { unseen.clear(); stopRing(); paintTitle(); } }
+function ackRing() { if (unseen.size) { [...unseen].forEach(id => seenIds.add(id)); unseen.clear(); ringStart.clear(); stopRing(); paintTitle(); } }
 function arNum(n) { return String(n).replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[d]); }
 function paintTitle() {
   const base = document.title.replace(/^\([^)]*\)\s*/, '');
