@@ -6,6 +6,9 @@
 <meta name="robots" content="noindex">
 <title>منظومة سكيتو — إدارة</title>
 <style>
+@font-face{font-family:'PF Serif';src:url('fonts/playfair-400.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'PF Serif';src:url('fonts/playfair-600.woff2') format('woff2');font-weight:600;font-style:normal;font-display:swap}
+
 :root{--bg:#08090b;--card:#111317;--card2:#171a20;--line:#242832;--gold:#d9b46a;--gold-soft:#f0d9a4;
 --txt:#eef1f6;--muted:#9aa3b2;--ok:#7fdc9a;--warn:#f0c878;--bad:#f08a8a;--prep:#8fb8ff}
 *{box-sizing:border-box}
@@ -2666,7 +2669,7 @@ function brandInfo() {
     name: c.name || 'المطعم',
     logo: c.logo || '',
     wa: wa, waShow: c.phone || wa,
-    card: c.cardImage || c.logo || 'crest.png',
+    card: c.cardImage || c.logo || 'crest-lockup.png',
     footer: c.cardFooter || ''
   };
 }
@@ -2696,55 +2699,60 @@ function cardLabel(name) {
 }
 async function brandCardCanvas(t) {
   const b = brandInfo();
-  const W = 720, H = 1040;
+  const W = 1050, H = 1500;
   const c = document.createElement('canvas'); c.width = W; c.height = H;
   const g = c.getContext('2d');
-  try { await document.fonts.ready; } catch (e) {}
-  const bg = g.createLinearGradient(0, 0, 0, H);
-  bg.addColorStop(0, '#0c1712'); bg.addColorStop(.5, '#11211a'); bg.addColorStop(1, '#0a1410');
-  g.fillStyle = bg; g.fillRect(0, 0, W, H);
-  g.strokeStyle = '#c9a227'; g.lineWidth = 5; g.strokeRect(20, 20, W - 40, H - 40);
-  g.strokeStyle = 'rgba(201,162,39,.5)'; g.lineWidth = 2; g.strokeRect(34, 34, W - 68, H - 68);
+  try {
+    await document.fonts.load('600 200px "PF Serif"');
+    await document.fonts.load('400 30px "PF Serif"');
+    await document.fonts.ready;
+  } catch (e) {}
+  g.fillStyle = '#0d0d0d'; g.fillRect(0, 0, W, H);
+  g.strokeStyle = '#c6a66a'; g.lineWidth = 2; g.strokeRect(30, 30, W - 60, H - 60);
+  g.strokeStyle = '#64543a'; g.lineWidth = 1; g.strokeRect(42, 42, W - 84, H - 84);
   const mark = b.card ? await loadImg(b.card) : null;
   if (mark) {
-    const maxW = 300, maxH = 280, top = 54;
-    const sc = Math.min(maxW / mark.width, maxH / mark.height);
-    const mw = mark.width * sc, mh = mark.height * sc;
-    g.drawImage(mark, (W - mw) / 2, top + (maxH - mh) / 2, mw, mh);
+    const lockW = 567, sc = lockW / mark.width, lockH = mark.height * sc;
+    g.drawImage(mark, (W - lockW) / 2, 55, lockW, lockH);
   } else {
-    g.textAlign = 'center'; g.direction = 'rtl';
-    g.fillStyle = '#f0d9a4'; g.font = '900 62px Cairo, system-ui, sans-serif';
-    g.fillText(b.name, W / 2, 200);
+    g.textAlign = 'center'; g.fillStyle = '#c6a66a';
+    g.font = '600 64px "PF Serif", Georgia, serif';
+    g.fillText(b.name, W / 2, 210);
   }
   const label = cardLabel(t.name) || '—';
-  g.textAlign = 'center'; g.direction = 'auto';
-  g.fillStyle = '#ffffff';
-  const bandTop = 344, bandBottom = 508, bandH = bandBottom - bandTop;
-  let fs = /^[0-9]{1,4}$/.test(label) ? 164 : 96;
-  const setF = () => { g.font = '900 ' + fs + 'px Cairo, system-ui, sans-serif'; };
-  setF();
-  let m = g.measureText(label);
-  while (fs > 34 && (m.width > W - 140 || (m.actualBoundingBoxAscent + m.actualBoundingBoxDescent) > bandH)) {
-    fs -= 3; setF(); m = g.measureText(label);
-  }
-  const asc = m.actualBoundingBoxAscent || fs * 0.8, desc = m.actualBoundingBoxDescent || fs * 0.2;
-  const baseline = bandTop + (bandH - (asc + desc)) / 2 + asc;
-  g.fillText(label, W / 2, baseline);
-  const slab = 360, sx = (W - slab) / 2, sy = 520;
-  g.fillStyle = '#3a2a18'; rr(g, sx, sy, slab, slab, 26); g.fill();
-  g.strokeStyle = 'rgba(201,162,39,.75)'; g.lineWidth = 2; rr(g, sx, sy, slab, slab, 26); g.stroke();
-  const inner = slab - 44, ix = sx + 22, iy = sy + 22;
-  g.fillStyle = '#ffffff'; rr(g, ix, iy, inner, inner, 14); g.fill();
-  const qc = qrCanvas(tableUrl(t), inner - 20);
-  g.drawImage(qc, ix + 10, iy + 10, inner - 20, inner - 20);
-  const cap = 'SCAN FOR THE MENU';
-  g.fillStyle = '#c9d3c9'; g.font = '700 27px Cairo, system-ui, sans-serif';
-  const gap = 5, widths = [...cap].map(ch => g.measureText(ch).width);
-  let cx = (W - (widths.reduce((a, x) => a + x, 0) + gap * (cap.length - 1))) / 2;
-  [...cap].forEach((ch, i) => { g.fillText(ch, cx + widths[i] / 2, 928); cx += widths[i] + gap; });
+  const spaced = (txt, cx, y, fs, track, weight) => {
+    g.font = weight + ' ' + fs + 'px "PF Serif", Georgia, serif';
+    const ws = [...txt].map(ch => g.measureText(ch).width);
+    let total = ws.reduce((a, x) => a + x, 0) + track * (txt.length - 1);
+    let x = cx - total / 2;
+    [...txt].forEach((ch, i) => { g.fillText(ch, x + ws[i] / 2, y); x += ws[i] + track; });
+    return total;
+  };
+  g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+  g.fillStyle = '#c6a66a';
+  const bandTop = 598, bandBottom = 743, bandH = bandBottom - bandTop;
+  let fs = 200, track = 20;
+  const fits = (f, tr) => {
+    g.font = '600 ' + f + 'px "PF Serif", Georgia, serif';
+    const m = g.measureText(label);
+    const w = m.width + tr * Math.max(0, label.length - 1);
+    const h = (m.actualBoundingBoxAscent || f * .7) + (m.actualBoundingBoxDescent || f * .2);
+    return w <= 900 && h <= bandH;
+  };
+  while (fs > 40 && !fits(fs, track)) { fs -= 4; track = Math.max(4, Math.round(fs * 0.1)); }
+  g.font = '600 ' + fs + 'px "PF Serif", Georgia, serif';
+  const mm = g.measureText(label);
+  const asc = mm.actualBoundingBoxAscent || fs * .7, desc = mm.actualBoundingBoxDescent || fs * .2;
+  spaced(label, W / 2, bandTop + (bandH - (asc + desc)) / 2 + asc, fs, track, '600');
+  g.fillStyle = '#f9f6ef'; g.fillRect(316, 804, 419, 419);
+  g.strokeStyle = '#c6a66a'; g.lineWidth = 3; g.strokeRect(317.5, 805.5, 416, 416);
+  const qc = qrCanvas(tableUrl(t), 371);
+  g.drawImage(qc, 340, 828, 371, 371);
+  g.fillStyle = '#d4c4a2';
+  spaced('SCAN FOR THE MENU', W / 2, 1285, 30, 8, '400');
   if (b.footer) {
-    g.fillStyle = '#c9a227'; g.font = '700 23px Cairo, system-ui, sans-serif';
-    g.fillText(b.footer, W / 2, 972);
+    g.fillStyle = '#8c7c5e';
+    spaced(b.footer, W / 2, 1432, 20, 5, '400');
   }
   return c;
 }
@@ -2843,9 +2851,9 @@ async function printTableCards() {
   w.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>كروت طاولات — ' + esc(brand) + '</title>' +
     '<style>@page{size:A4;margin:8mm}*{box-sizing:border-box}body{font-family:"Cairo",system-ui,sans-serif;margin:0;padding:4mm;background:#fff}' +
     '.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:5mm}' +
-    '.card{border-radius:5mm;page-break-inside:avoid;height:86mm;display:flex;align-items:center;justify-content:center;background:#0e1a15;overflow:hidden}' +
+    '.card{border-radius:0;page-break-inside:avoid;height:86mm;display:flex;align-items:center;justify-content:center;background:#0e1a15;overflow:hidden}' +
     '.brand{font-size:3.4mm;font-weight:700;color:#e9d9ae}.tname{font-size:11mm;font-weight:800;color:#fff;line-height:1}' +
-    'img.full{width:100%;height:100%;object-fit:contain;border-radius:5mm}' +
+    'img.full{width:100%;height:100%;object-fit:contain;border-radius:0}' +
     '.hint{font-size:2.9mm;color:#c9d3c9}.area{font-size:2.6mm;color:#8fa39a}' +
     '@media print{.card{border-color:#bbb}}</style></head><body><div class="grid">' + cards + '</div>' +
     '<script>var NOPRINT=' + (NOPRINT?'true':'false') + ';window.onload=function(){if(!NOPRINT)setTimeout(function(){window.print()},900)}<\/script></body></html>');
