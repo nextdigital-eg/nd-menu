@@ -2754,21 +2754,22 @@ async function showTableQr(t) {
   document.body.appendChild(ov);
 }
 
-function printTableCards() {
+async function printTableCards() {
   const tables = ops.tables || [];
   if (!tables.length) return toast('ضيف طاولات الأول');
   const brand = (document.title.replace('منظومة ', '').replace(' — إدارة', '')) || 'المطعم';
   const areaName2 = id => ((ops.areas || []).find(a => a.id === id) || {}).name || '';
-  const cards = tables.map(t => {
-    return `<div class="card"><img class="full" src="${qrDataUrl(tableUrl(t), 520)}" alt="${esc(t.name)}"></div>`;
-  }).join('');
+  const cards = (await Promise.all(tables.map(async t => {
+    const data = (await brandCardCanvas(t)).toDataURL('image/png');
+    return `<div class="card"><img class="full" src="${data}" alt="${esc(t.name)}"></div>`;
+  }))).join('');
   const NOPRINT = /[?&]noprint=1/.test(location.search);
   const w = window.open('', '_blank');
   if (!w) return toast('المتصفح منع فتح صفحة الطباعة');
   w.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>كروت طاولات — ' + esc(brand) + '</title>' +
     '<style>@page{size:A4;margin:8mm}*{box-sizing:border-box}body{font-family:"Cairo",system-ui,sans-serif;margin:0;padding:4mm;background:#fff}' +
     '.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:5mm}' +
-    '.card{border:1.5px dashed #999;border-radius:6mm;padding:4mm;text-align:center;page-break-inside:avoid;height:60mm;display:flex;flex-direction:column;align-items:center;justify-content:space-between;background:#0e1a15;color:#f0d9a4}' +
+    '.card{border-radius:5mm;page-break-inside:avoid;height:86mm;display:flex;align-items:center;justify-content:center;background:#0e1a15;overflow:hidden}' +
     '.brand{font-size:3.4mm;font-weight:700;color:#e9d9ae}.tname{font-size:11mm;font-weight:800;color:#fff;line-height:1}' +
     'img.full{width:100%;height:100%;object-fit:contain;border-radius:5mm}' +
     '.hint{font-size:2.9mm;color:#c9d3c9}.area{font-size:2.6mm;color:#8fa39a}' +
