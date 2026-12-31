@@ -347,65 +347,127 @@ function vStaff() {
       <button class="btn mini ghost" data-staff="${esc(s.id)}">تعديل</button></div>`).join('') || '<p class="muted">مفيش موظفين.</p>'}</div></div>`;
 }
 
-let custs = [], custQ = '';
+let custs = [], custQ = '', custSeg = 'all';
 const lastTypeName = { dinein: 'صالة', delivery: 'دليفري', pickup: 'استلام' };
 function fmtDate(ts) { try { return new Date(ts).toLocaleString('ar-EG', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); } catch (e) { return '—'; } }
-function typeText(c) {
-  const t = c.types || {}, p = [];
-  if (t.dinein) p.push(t.dinein + ' صالة');
-  if (t.delivery) p.push(t.delivery + ' دليفري');
-  if (t.pickup) p.push(t.pickup + ' استلام');
-  return p.join(' · ') || '—';
+function daysSince(ts) { if (!ts) return 9999; return Math.floor((Date.now() - ts) / 864e5); }
+function dayText(ts) {
+  const d = daysSince(ts);
+  if (d <= 0) return 'النهاردة';
+  if (d === 1) return 'امبارح';
+  if (d < 30) return 'بقاله ' + arNum(d) + ' يوم';
+  const m = Math.floor(d / 30);
+  return 'بقاله ' + arNum(m) + ' شهر';
 }
-function waLink(c) {
+function bMonth(c) { const b = String(c.birth || ''); const m = b.split('-')[1]; return m ? Number(m) : 0; }
+function bdaySoon(c) {
+  const b = String(c.birth || ''); if (!b) return null;
+  const mm = Number(b.split('-')[1]), dd = Number(b.split('-')[2]);
+  if (!mm || !dd) return null;
+  const now = new Date(), y = now.getFullYear();
+  let d = new Date(y, mm - 1, dd);
+  if (d.getTime() < new Date(y, now.getMonth(), now.getDate()).getTime()) d = new Date(y + 1, mm - 1, dd);
+  return Math.ceil((d - new Date(y, now.getMonth(), now.getDate()).getTime()) / 864e5);
+}
+const SEGS = [
+  { id: 'all', name: 'الكل' },
+  { id: 'dormant', name: 'بقاله شهر مش جاي' },
+  { id: 'bday', name: 'عيد ميلاده الشهر ده' },
+  { id: 'new', name: 'عميل جديد' },
+  { id: 'top', name: 'أكتر عميل بيجي' }
+];
+function segMatch(c, id) {
+  if (id === 'dormant') return daysSince(c.last) >= 30;
+  if (id === 'bday') return bMonth(c) === new Date().getMonth() + 1;
+  if (id === 'new') return daysSince(c.first) <= 30;
+  return true;
+}
+function segRows() {
+  let rows = custs.filter(c => segMatch(c, custSeg));
+  if (custSeg === 'top') rows = rows.slice().sort((a, b) => (b.count - a.count) || (b.total - a.total)).slice(0, 5);
+  return rows;
+}
+function brandName() { return document.title.replace('منظومة ', '').replace(' — إدارة', ''); }
+const MSGS = {
+  bday: c => 'كل سنة وانت طيب يا ' + (c.name || '') + '، من كل فريق ' + brandName() + '. عيد ميلاد سعيد وعقبال سنين كتير.',
+  miss: c => 'إزيك يا ' + (c.name || '') + '؟ وحشتنا بجد. بقالك فترة مجتليش، لو حابب تعرف الجديد في المنيو أنا معاك. — ' + brandName(),
+  back: c => 'أهلًا يا ' + (c.name || '') + '، ' + brandName() + ' عاملين حاجة للعملاء القدام. تحب أبعتلك التفاصيل؟'
+};
+const MSG_NAMES = { bday: 'تهنئة عيد ميلاد', miss: 'وحشتنا نطمن عليك', back: 'عرض رجوع' };
+function waOpen(c, kind) {
   let ph = String(c.phone || '').replace(/[^0-9]/g, '');
   if (ph.charAt(0) === '0') ph = '2' + ph;
-  const brand = document.title.replace('منظومة ', '').replace(' — إدارة', '');
-  const msg = 'أهلًا ' + (c.name || '') + '، معاك ' + brand + '. عندنا جديد في المنيو ومنتظرينك.';
-  return 'https://wa.me/' + ph + '?text=' + encodeURIComponent(msg);
+  return 'https://wa.me/' + ph + '?text=' + encodeURIComponent((MSGS[kind] || MSGS.miss)(c));
 }
-function custList() {
-  const q = custQ.trim().toLowerCase();
-  const rows = custs.filter(c => !q || String(c.name || '').toLowerCase().indexOf(q) >= 0 || String(c.phone || '').indexOf(q) >= 0);
-  if (!rows.length) return '<p class="muted">' + (q ? 'مفيش عميل بالبحث ده.' : 'مفيش عملاء لسه — أول أوردر بيتحفظ لوحده.') + '</p>';
-  return rows.map(c => `<div class="li" style="flex-wrap:wrap;align-items:flex-start">
+function custCard(c) {
+  const b = c.birth ? ('عيد ميلاده ' + esc(String(c.birth).split('-').reverse().slice(0, 2).join('/'))) : 'مفيش تاريخ ميلاد';
+  const soon = c.birth ? bdaySoon(c) : null;
+  const bTxt = c.birth ? (soon === 0 ? 'عيد ميلاده النهاردة' : (soon != null && soon <= 30 ? 'عيد ميلاده بعد ' + arNum(soon) + ' يوم' : b)) : b;
+  return `<div class="li" style="flex-wrap:wrap;align-items:flex-start">
     <div style="flex:1 1 100%;display:flex;gap:8px;align-items:center">
       <b>${esc(c.name || 'بدون اسم')}</b><span class="sp"></span>
-      <span class="pill ok">${c.count} أوردر</span>
+      <span class="pill ok">${arNum(c.count)} أوردر</span>
       <b style="color:var(--gold-soft)">${money(c.total)}</b>
     </div>
-    <div class="muted" style="flex:1 1 100%;line-height:1.8">
-      ${esc(c.phone)} · آخر أوردر ${esc(fmtDate(c.last))} (${esc(lastTypeName[c.lastType] || '—')})<br>${esc(typeText(c))}
+    <div class="muted" style="flex:1 1 100%;line-height:1.9">
+      ${esc(c.phone)} · آخر مرة: ${esc(fmtDate(c.last))} <span class="pill">${esc(dayText(c.last))}</span><br>
+      ${esc(bTxt)}${c.birth ? '' : ' · <span style="color:var(--muted)">تقدر تضيفه من «تعديل»</span>'}<br>${esc(typeText(c))}
     </div>
-    <div class="row" style="flex:1 1 100%;margin-top:4px">
-      <a class="btn mini" href="${esc(waLink(c))}" target="_blank" rel="noopener" style="text-decoration:none">واتساب</a>
+    <div class="row" style="flex:1 1 100%;margin-top:6px">
+      <button class="btn mini" data-wa="${esc(c.phone)}">واتساب</button>
+      <button class="btn mini ghost" data-editc="${esc(c.phone)}">تعديل</button>
       <span class="sp"></span>
       <button class="btn mini bad" data-delc="${esc(c.phone)}">مسح</button>
     </div>
-  </div>`).join('');
+  </div>`;
 }
+function typeText(c) {
+  const t = c.types || {}, p = [];
+  if (t.dinein) p.push(arNum(t.dinein) + ' صالة');
+  if (t.delivery) p.push(arNum(t.delivery) + ' دليفري');
+  if (t.pickup) p.push(arNum(t.pickup) + ' استلام');
+  return p.join(' · ') || '—';
+}
+function custList() {
+  const q = custQ.trim().toLowerCase();
+  const rows = segRows().filter(c => !q || String(c.name || '').toLowerCase().indexOf(q) >= 0 || String(c.phone || '').indexOf(q) >= 0);
+  if (!rows.length) return '<p class="muted">' + (q ? 'مفيش عميل بالبحث ده.' : (custSeg === 'all' ? 'مفيش عملاء لسه — أول أوردر بيتحفظ لوحده.' : 'مفيش عملاء في القايمة دي.')) + '</p>';
+  return rows.map(custCard).join('');
+}
+function segCount(id) { return custs.filter(c => segMatch(c, id)).length; }
 async function vCustomers() {
   let j = { customers: [] };
   try { j = await apiGet('/customers'); } catch (e) { if (String(e.message) === '401') return ''; }
   custs = j.customers || [];
   const rep = custs.filter(c => c.count > 1).length;
   const sum = custs.reduce((a, c) => a + (Number(c.total) || 0), 0);
+  const chips = SEGS.map(sg => `<button class="tab ${custSeg === sg.id ? 'on' : ''}" data-seg="${sg.id}">${esc(sg.name)} (${arNum(segCount(sg.id))})</button>`).join('');
   return `<div class="card"><h2>العملاء</h2>
     <div class="kpi" style="margin-bottom:12px">
-      <div><small>عدد العملاء</small><span class="big">${custs.length}</span></div>
-      <div><small>عملاء متكررين</small><span class="big">${rep}</span></div>
+      <div><small>عدد العملاء</small><span class="big">${arNum(custs.length)}</span></div>
+      <div><small>عملاء متكررين</small><span class="big">${arNum(rep)}</span></div>
       <div><small>إجمالي مشترياتهم</small><span class="big">${money(sum)}</span></div>
     </div>
+    <div class="tabs" style="margin-bottom:10px">${chips}</div>
     <div class="row" style="margin-bottom:10px">
       <input id="cq" placeholder="دوّر بالاسم أو الرقم" style="flex:1 1 150px" value="${esc(custQ)}">
-      <button class="btn ghost" id="cexp">تصدير الأرقام</button>
-      <button class="btn ghost mini" id="creb">تحديث السجل</button>
+      <button class="btn ghost mini" id="cexp">تصدير</button>
+      <button class="btn ghost mini" id="creb">تحديث</button>
     </div>
     <div class="list" id="custList">${custList()}</div>
-    <p class="muted" style="margin:12px 0 0">بيتجمّع لوحده من الأوردرات — نفس الرقم مرة واحدة. دي بيانات المطعم ومابتطلعش بره النظام؛ التصدير بينزل ملف على جهازك.</p>
+    <p class="muted" style="margin:12px 0 0">بيتجمّع لوحده من الأوردرات — نفس الرقم مرة واحدة. واتساب بيفتح رسالة جاهزة باسم العميل، وإنت اللي بتبعت. دي بيانات المطعم ومابتطلعش بره النظام.</p>
   </div>`;
 }
 function bindCust() {
+  document.querySelectorAll('[data-seg]').forEach(b => b.onclick = () => { custSeg = b.dataset.seg; render(); });
+  document.querySelectorAll('[data-wa]').forEach(b => b.onclick = () => {
+    const c = custs.find(x => x.phone === b.dataset.wa); if (!c) return;
+    const dflt = (bMonth(c) === new Date().getMonth() + 1) ? 'bday' : (daysSince(c.last) >= 30 ? 'miss' : 'back');
+    sheetWa(c, dflt);
+  });
+  document.querySelectorAll('[data-editc]').forEach(b => b.onclick = () => {
+    const c = custs.find(x => x.phone === b.dataset.editc); if (!c) return; sheetEdit(c);
+  });
   document.querySelectorAll('[data-delc]').forEach(b => b.onclick = async () => {
     if (!confirm('تمسح العميل ده من سجل العملاء؟')) return;
     try {
@@ -414,10 +476,59 @@ function bindCust() {
     } catch (e) { toast('مش اتمسح'); }
   });
 }
+function closeSheet() { const s = document.querySelector('.sheet'); if (s) s.remove(); }
+function sheetWa(c, kind) {
+  const mk = k => `<button class="btn ghost mini" data-kind="${k}" style="${k === kind ? 'border-color:var(--gold);color:var(--gold-soft)' : ''}">${esc(MSG_NAMES[k])}</button>`;
+  const box = document.createElement('div');
+  box.className = 'sheet';
+  box.innerHTML = `<div>
+    <h2 style="margin-bottom:4px">رسالة لـ ${esc(c.name || c.phone)}</h2>
+    <p class="muted" style="margin:0 0 10px">${esc(c.phone)} · ${esc(dayText(c.last))}</p>
+    <div class="row" style="margin-bottom:10px">${Object.keys(MSGS).map(mk).join('')}</div>
+    <div id="prev" style="background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px;line-height:1.9;font-size:13.5px">${esc(MSGS[kind](c))}</div>
+    <div class="row" style="margin-top:12px">
+      <a class="btn" id="waGo" href="${esc(waOpen(c, kind))}" target="_blank" rel="noopener" style="text-decoration:none;text-align:center;flex:1">افتح واتساب وابعت</a>
+      <button class="btn ghost" id="waClose">إلغاء</button>
+    </div>
+    <p class="muted" style="margin:10px 0 0">مفيش إرسال تلقائي — إنت اللي بتدوس إرسال في واتساب.</p>
+  </div>`;
+  document.body.appendChild(box);
+  box.onclick = e => { if (e.target === box) closeSheet(); };
+  box.querySelector('#waClose').onclick = closeSheet;
+  box.querySelectorAll('[data-kind]').forEach(b => b.onclick = () => { closeSheet(); sheetWa(c, b.dataset.kind); });
+}
+function sheetEdit(c) {
+  const box = document.createElement('div');
+  box.className = 'sheet';
+  box.innerHTML = `<div>
+    <h2 style="margin-bottom:4px">تعديل العميل</h2>
+    <p class="muted" style="margin:0 0 12px">${esc(c.phone)}</p>
+    <label class="muted" style="font-size:12px">الاسم</label>
+    <input id="eName" value="${esc(c.name || '')}" style="margin:4px 0 10px">
+    <label class="muted" style="font-size:12px">تاريخ الميلاد (اختياري)</label>
+    <input id="eBirth" type="date" value="${esc(c.birth || '')}" style="margin:4px 0 10px">
+    <label class="muted" style="font-size:12px">ملاحظة (اختياري)</label>
+    <input id="eNote" value="${esc(c.note || '')}" placeholder="مثلًا: بيحب القهوة السادة" style="margin:4px 0 12px">
+    <div class="row">
+      <button class="btn" id="eSave" style="flex:1">حفظ</button>
+      <button class="btn ghost" id="eCancel">إلغاء</button>
+    </div>
+  </div>`;
+  document.body.appendChild(box);
+  box.onclick = e => { if (e.target === box) closeSheet(); };
+  box.querySelector('#eCancel').onclick = closeSheet;
+  box.querySelector('#eSave').onclick = async () => {
+    const body = { phone: c.phone, name: box.querySelector('#eName').value.trim(), birth: box.querySelector('#eBirth').value, note: box.querySelector('#eNote').value.trim() };
+    try {
+      const r = await fetch(API + '/customer', { method: 'PUT', headers: Object.assign({ 'Content-Type': 'application/json' }, auth()), body: JSON.stringify(Object.assign({ slug, k: key }, body)) });
+      const j = await r.json();
+      if (j.ok) { closeSheet(); toast('اتحفظ'); render(); } else toast(j.error || 'مش اتحفظ');
+    } catch (e) { toast('مش اتحفظ'); }
+  };
+}
 function exportCust() {
-  const head = ['الاسم', 'الرقم', 'عدد الأوردرات', 'اجمالي المدفوع', 'اخر أوردر', 'اخر نوع', 'صالة', 'دليفري', 'استلام'];
-  const rows = custs.map(c => [c.name || '', c.phone || '', c.count || 0, c.total || 0, fmtDate(c.last),
-    lastTypeName[c.lastType] || '', (c.types || {}).dinein || 0, (c.types || {}).delivery || 0, (c.types || {}).pickup || 0]);
+  const head = ['الاسم', 'الرقم', 'عدد الأوردرات', 'اجمالي المدفوع', 'اخر أوردر', 'تاريخ الميلاد', 'ملاحظة'];
+  const rows = custs.map(c => [c.name || '', c.phone || '', c.count || 0, c.total || 0, fmtDate(c.last), c.birth || '', c.note || '']);
   const csv = '\uFEFF' + [head].concat(rows).map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\r\n');
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
