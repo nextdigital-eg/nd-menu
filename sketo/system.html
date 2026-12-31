@@ -179,7 +179,7 @@ function needLogin() {
 }
 
 /* ============ تنبيه الأوردر الجديد ============ */
-const SND = { on: localStorage.getItem(LS + 'sound') !== 'off', ctx: null, timer: null, beeps: 0 };
+const SND = { on: localStorage.getItem(LS + 'sound') !== 'off', ctx: null, timer: null, beeps: 0, startedAt: 0, capMs: 120000, everyMs: 15000 };
 function unlockAudio() {
   if (!SND.ctx) { try { SND.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { SND.ctx = null; } }
   if (SND.ctx && SND.ctx.state === 'suspended') SND.ctx.resume();
@@ -189,6 +189,7 @@ function unlockAudio() {
 function beep() {
   SND.beeps++;
   if (!SND.on) return;
+  if (document.hidden) return;   // التاب مش مفتوح = مفيش صوت
   unlockAudio();
   const c = SND.ctx; if (!c) return;
   const t0 = c.currentTime;
@@ -206,7 +207,7 @@ function beep() {
 const unseen = new Set();
 function trackNew(list) {
   const fresh = list.filter(o => o.status === 'new' && !unseen.has(o.id) && !seenIds.has(o.id));
-  if (fresh.length) { fresh.forEach(o => unseen.add(o.id)); beep(); }
+  if (fresh.length) { fresh.forEach(o => { if (tab !== 'orders') unseen.add(o.id); }); beep(); }
   [...unseen].forEach(id => {
     const o = list.find(x => x.id === id);
     if (!o || o.status !== 'new') unseen.delete(id);
@@ -217,9 +218,16 @@ function trackNew(list) {
 let seenIds = new Set();
 function startRing() {
   if (SND.timer) return;
-  SND.timer = setInterval(() => { if (unseen.size) beep(); else stopRing(); }, 30000);
+  SND.startedAt = Date.now();
+  SND.timer = setInterval(() => {
+    if (!unseen.size) return stopRing();
+    if (Date.now() - SND.startedAt > SND.capMs) return stopRing();   // بحد أقصى دقيقتين
+    beep();
+  }, SND.everyMs);
 }
 function stopRing() { if (SND.timer) { clearInterval(SND.timer); SND.timer = null; } }
+// أول ما حد يفتح تاب الأوردرات: اقفل التنبيه فورًا
+function ackRing() { if (unseen.size) { unseen.clear(); stopRing(); paintTitle(); } }
 function arNum(n) { return String(n).replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[d]); }
 function paintTitle() {
   const base = document.title.replace(/^\([^)]*\)\s*/, '');
@@ -998,7 +1006,9 @@ function applyRole() {
 }
 document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
   document.querySelectorAll('.tab').forEach(x => x.classList.remove('on'));
-  t.classList.add('on'); tab = t.dataset.t; render();
+  t.classList.add('on'); tab = t.dataset.t;
+  if (tab === 'orders') ackRing();
+  render();
 });
 $('#reload').onclick = async () => { try { await loadOps(); await loadOrders(); } catch (e) {} render(); toast('اتحدّث'); };
 
