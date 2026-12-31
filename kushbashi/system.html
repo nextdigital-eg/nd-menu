@@ -8,6 +8,9 @@
 <style>
 @font-face{font-family:'PF Serif';src:url('fonts/playfair-400.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:'PF Serif';src:url('fonts/playfair-600.woff2') format('woff2');font-weight:600;font-style:normal;font-display:swap}
+@font-face{font-family:'CZ Serif';src:url('fonts/cinzel-400.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'CZ Serif';src:url('fonts/cinzel-600.woff2') format('woff2');font-weight:600;font-style:normal;font-display:swap}
+@font-face{font-family:'Messiri';src:url('fonts/elmessiri-600.woff2') format('woff2');font-weight:600;font-style:normal;font-display:swap}
 
 :root{--bg:#08090b;--card:#111317;--card2:#171a20;--line:#242832;--gold:#d9b46a;--gold-soft:#f0d9a4;
 --txt:#eef1f6;--muted:#9aa3b2;--ok:#7fdc9a;--warn:#f0c878;--bad:#f08a8a;--prep:#8fb8ff}
@@ -2669,8 +2672,10 @@ function brandInfo() {
     name: c.name || 'المطعم',
     logo: c.logo || '',
     wa: wa, waShow: c.phone || wa,
-    card: c.cardImage || c.logo || 'crest-lockup.png',
-    footer: c.cardFooter || ''
+    card: c.cardImage || c.logo || 'crest-shield.png',
+    ar: c.cardAr || (c.name || '').trim(),
+    en: c.cardEn || '',
+    sub: c.cardSub || c.cardFooter || ''
   };
 }
 function loadImg(src) {
@@ -2703,58 +2708,68 @@ async function brandCardCanvas(t) {
   const c = document.createElement('canvas'); c.width = W; c.height = H;
   const g = c.getContext('2d');
   try {
-    await document.fonts.load('600 200px "PF Serif"');
-    await document.fonts.load('400 30px "PF Serif"');
+    await document.fonts.load('600 108px Messiri');
+    await document.fonts.load('400 132px "CZ Serif"');
+    await document.fonts.load('600 132px "CZ Serif"');
     await document.fonts.ready;
   } catch (e) {}
   g.fillStyle = '#0d0d0d'; g.fillRect(0, 0, W, H);
   g.strokeStyle = '#c6a66a'; g.lineWidth = 2; g.strokeRect(30, 30, W - 60, H - 60);
   g.strokeStyle = '#64543a'; g.lineWidth = 1; g.strokeRect(42, 42, W - 84, H - 84);
-  const mark = b.card ? await loadImg(b.card) : null;
-  if (mark) {
-    const lockW = 567, sc = lockW / mark.width, lockH = mark.height * sc;
-    g.drawImage(mark, (W - lockW) / 2, 55, lockW, lockH);
-  } else {
-    g.textAlign = 'center'; g.fillStyle = '#c6a66a';
-    g.font = '600 64px "PF Serif", Georgia, serif';
-    g.fillText(b.name, W / 2, 210);
-  }
-  const label = cardLabel(t.name) || '—';
-  const spaced = (txt, cx, y, fs, track, weight) => {
-    g.font = weight + ' ' + fs + 'px "PF Serif", Georgia, serif';
+  const spaced = (txt, cx, y, fs, track, weight, family) => {
+    g.font = weight + ' ' + fs + 'px ' + family;
     const ws = [...txt].map(ch => g.measureText(ch).width);
-    let total = ws.reduce((a, x) => a + x, 0) + track * (txt.length - 1);
+    const total = ws.reduce((a, x) => a + x, 0) + track * Math.max(0, txt.length - 1);
     let x = cx - total / 2;
     [...txt].forEach((ch, i) => { g.fillText(ch, x + ws[i] / 2, y); x += ws[i] + track; });
     return total;
   };
   g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+  const mark = b.card ? await loadImg(b.card) : null;
+  if (mark) {
+    const w0 = 430, sc = w0 / mark.width, h0 = mark.height * sc;
+    g.drawImage(mark, (W - w0) / 2, 59, w0, h0);
+  }
+  if (b.ar) {
+    g.fillStyle = '#c6a66a';
+    let afs = 108;
+    g.font = '600 ' + afs + 'px Messiri, "Noto Naskh Arabic", serif';
+    let am = g.measureText(b.ar);
+    let ah = (am.actualBoundingBoxAscent || afs * .7) + (am.actualBoundingBoxDescent || afs * .2);
+    if (ah > 0) { afs = Math.round(afs * 96 / ah); g.font = '600 ' + afs + 'px Messiri, "Noto Naskh Arabic", serif'; am = g.measureText(b.ar); }
+    if (am.width > W - 220) { afs = Math.round(afs * (W - 220) / am.width); g.font = '600 ' + afs + 'px Messiri, "Noto Naskh Arabic", serif'; am = g.measureText(b.ar); }
+    const aAsc = am.actualBoundingBoxAscent || afs * .7, aDesc = am.actualBoundingBoxDescent || afs * .2;
+    g.fillText(b.ar, W / 2, 558 + (96 - (aAsc + aDesc)) / 2 + aAsc);
+  }
+  const label = cardLabel(t.name) || '—';
   g.fillStyle = '#c6a66a';
-  const bandTop = 598, bandBottom = 743, bandH = bandBottom - bandTop;
-  const digitsOnly = /^[0-9]+$/.test(label);
-  let fs = digitsOnly ? 208 : 190, track = Math.round(fs * 0.1);
+  const bandTop = 703, bandBottom = 798, bandH = bandBottom - bandTop;
+  let fs = 132, track = 24;
   const fits = (f, tr) => {
-    g.font = '600 ' + f + 'px "PF Serif", Georgia, serif';
+    g.font = '400 ' + f + 'px "CZ Serif", Georgia, serif';
     const m = g.measureText(label);
     const w = m.width + tr * Math.max(0, label.length - 1);
-    const asc0 = m.actualBoundingBoxAscent || f * .7;
-    const h = digitsOnly ? asc0 : asc0 + (m.actualBoundingBoxDescent || f * .2);
-    return w <= 900 && h <= bandH + 4;
+    const h = (m.actualBoundingBoxAscent || f * .7) + (m.actualBoundingBoxDescent || f * .2);
+    return w <= 860 && h <= bandH + 4;
   };
-  while (fs > 40 && !fits(fs, track)) { fs -= 2; track = Math.max(4, Math.round(fs * 0.1)); }
-  g.font = '600 ' + fs + 'px "PF Serif", Georgia, serif';
+  while (fs > 34 && !fits(fs, track)) { fs -= 2; track = Math.max(4, Math.round(fs * 0.18)); }
+  g.font = '400 ' + fs + 'px "CZ Serif", Georgia, serif';
   const mm = g.measureText(label);
   const asc = mm.actualBoundingBoxAscent || fs * .7, desc = mm.actualBoundingBoxDescent || fs * .2;
-  spaced(label, W / 2, bandTop + (bandH - (asc + desc)) / 2 + asc, fs, track, '600');
-  g.fillStyle = '#f9f6ef'; g.fillRect(316, 804, 419, 419);
-  g.strokeStyle = '#c6a66a'; g.lineWidth = 3; g.strokeRect(317.5, 805.5, 416, 416);
-  const qc = qrCanvas(tableUrl(t), 371);
-  g.drawImage(qc, 340, 828, 371, 371);
+  spaced(label, W / 2, bandTop + (bandH - (asc + desc)) / 2 + asc, fs, track, '400', '"CZ Serif", Georgia, serif');
+  g.fillStyle = '#f9f6ef'; g.fillRect(355, 828, 341, 341);
+  g.strokeStyle = '#c6a66a'; g.lineWidth = 3; g.strokeRect(356.5, 829.5, 338, 338);
+  const qc = qrCanvas(tableUrl(t), 300);
+  g.drawImage(qc, 375, 848, 300, 300);
   g.fillStyle = '#d4c4a2';
-  spaced('SCAN FOR THE MENU', W / 2, 1285, 30, 8, '400');
-  if (b.footer) {
+  spaced('SCAN FOR THE MENU', W / 2, 1219, 26, 6, '400', '"CZ Serif", Georgia, serif');
+  if (b.en) {
+    g.fillStyle = '#c6a66a';
+    spaced(b.en, W / 2, 1323, 66, 22, '400', '"CZ Serif", Georgia, serif');
+  }
+  if (b.sub) {
     g.fillStyle = '#8c7c5e';
-    spaced(b.footer, W / 2, 1432, 18.5, 4.5, '400');
+    spaced(b.sub, W / 2, 1445, 16, 6, '400', '"CZ Serif", Georgia, serif');
   }
   return c;
 }
