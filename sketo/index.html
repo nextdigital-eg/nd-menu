@@ -677,7 +677,7 @@ function renderSheet() {
         <p class="c-kicker">تم إرسال الأوردر</p>
         <div class="c-no">${lastOrder.id}</div>
         <p class="c-sub">ده رقم أوردرك — والأوردر اتسجل في سجل المطعم كـ«جديد».</p>
-        <div class="c-total">الإجمالي ${money(lastOrder.total)} · ${lastOrder.type === 'delivery' ? 'توصيل ' + lastOrder.zone : 'استلام من الفرع'} · ${lastOrder.slot}</div>
+        <div class="c-total">الإجمالي ${money(lastOrder.total)} · ${lastOrder.type === 'delivery' ? 'توصيل ' + lastOrder.zone : (lastOrder.type === 'dinein' ? 'طاولة ' + tName(lastOrder.table) : 'استلام من الفرع')} · ${lastOrder.slot}</div>
         <div class="c-actions">
           <button class="btn-primary" type="button" id="openLog">افتح سجل الأوردرات</button>
           <button class="btn-ghost" type="button" id="resend">افتح واتساب تاني</button>
@@ -770,7 +770,7 @@ function renderFields() {
     <div class="err" id="err-phone">اكتب رقم موبايل صحيح.</div></div>`;
 
   if (form.type === 'dinein') {
-    html += `<div class="pickup-note">${DINE ? (DINE.area ? DINE.area + ' — ' : '') + 'طاولة ' + tName(DINE.table) : 'اختار الطاولة من الكود اللي على الطاولة.'}</div>`;
+    html += `<div class="pickup-note">${DINE ? 'طاولة ' + tName(DINE.table) : 'اختار الطاولة من الكود اللي على الطاولة.'}</div>`;
   } else if (form.type === 'delivery') {
     html += `<div class="field"><label for="f-zone">منطقة التوصيل</label>
       <select id="f-zone">
