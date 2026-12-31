@@ -42,6 +42,9 @@ input:focus,select:focus{outline:1px solid var(--gold)}
 .pill.ok{color:var(--ok);border-color:rgba(127,220,154,.35);background:rgba(127,220,154,.1)}
 .pill.warn{color:var(--warn);border-color:rgba(240,200,120,.35);background:rgba(240,200,120,.1)}
 .pill.bad{color:var(--bad);border-color:rgba(240,138,138,.35);background:rgba(240,138,138,.1)}
+.pill.gold{color:#f4dfae;border-color:#d9b46a;background:rgba(217,180,106,.16)}
+.pill.blue{color:var(--prep);border-color:rgba(143,184,255,.35);background:rgba(143,184,255,.1)}
+.note-badge{background:rgba(240,200,120,.12);border:1px solid rgba(240,200,120,.35);color:var(--warn);border-radius:8px;padding:4px 8px;font-size:12px;margin:4px 0}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .tbl{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px;cursor:pointer;position:relative}
 .tbl.busy{border-color:rgba(240,200,120,.5);background:rgba(240,200,120,.07)}
@@ -111,7 +114,7 @@ let token = localStorage.getItem(LS + 'token:' + slug) || '';
 let role = localStorage.getItem(LS + 'role:' + slug) || 'owner';
 const isMgr = () => role === 'owner' || role === 'manager';
 let ops = { areas: [], tables: [], staff: [], stock: [], recipes: {}, shifts: [], settings: {} };
-let orders = [], tab = 'orders', menuItems = [], timer = null;
+let orders = [], tab = 'orders', menuItems = [], timer = null, cfgFull = {};
 
 const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('on'), 2000); };
 const money = n => (Number(n) || 0).toLocaleString('en-US') + ' ج.م';
@@ -237,6 +240,7 @@ async function loadOrders() {
 async function loadMenu() {
   try {
     const j = await apiGet('/admin/menu');
+    cfgFull = j.cfg || {};
     if (j.cfg) {
       menuItems = (j.cfg.items || []).map(x => ({ id: x.id, name: x.name }));
       const nm = j.cfg.name || j.cfg.brand || '';
@@ -264,12 +268,17 @@ function ordCard(o, mode) {
     ${mode === 'kitchen' && !it.d ? `<button class="btn mini ghost" data-done="${esc(o.id)}:${i}">خلص</button>` : ''}</div>`).join('');
   const where = o.type === 'dinein' ? ('طاولة ' + esc(o.table || '?') + (o.area ? ' · ' + esc(areaName(o.area)) : ''))
     : o.type === 'delivery' ? ('توصيل · ' + esc(o.zone || '')) : 'استلام';
+  const noteRow = o.custNote ? `<div class="note-badge">ملاحظة العميل: ${esc(o.custNote)}</div>` : '';
+  const visitRow = (o.visits && o.visits > 1) ? `<span class="pill blue">زيارة رقم ${arNum(o.visits)}</span>` : '';
+  const prevRow = (mode === 'orders' && o.prevId) ? `<div class="muted" style="margin-top:6px">آخر أوردر قبل كده: ${esc(fmtTime(o.prevTs || 0))} · <button class="btn mini ghost" data-repeat="${esc(o.id)}">كرر نفس الأوردر</button></div>` : '';
   const next = { new: 'prep', prep: 'ready', ready: 'served', served: 'done' }[o.status];
   return `<div class="ord ${unseen.has(o.id) ? 'isnew' : ''}" data-id="${esc(o.id)}">
     <div class="h"><span class="n">#${esc(o.id)}</span><span class="pill">${esc(where)}</span>
       <span class="sp"></span><span class="muted">${fmtTime(o.ts)}</span></div>
+    ${noteRow}
     ${items}
-    <div class="tot"><span>${esc(o.name || '')} ${esc(o.phone || '')}</span><b>${money(o.total)}</b></div>
+    <div class="tot"><span>${esc(o.name || '')} ${esc(o.phone || '')} ${visitRow}</span><b>${money(o.total)}</b></div>
+    ${prevRow}
     <div class="row" style="margin-top:8px">
       ${next ? `<button class="btn mini" data-next="${esc(o.id)}:${next}">→ ${ST[next]}</button>` : ''}
       ${o.status !== 'cancel' && o.status !== 'done' ? `<button class="btn mini bad" data-next="${esc(o.id)}:cancel">إلغاء</button>` : ''}
@@ -379,13 +388,17 @@ const SEGS = [
   { id: 'dormant', name: 'بقاله شهر مش جاي' },
   { id: 'bday', name: 'عيد ميلاده الشهر ده' },
   { id: 'new', name: 'عميل جديد' },
-  { id: 'top', name: 'أكتر عميل بيجي' }
+  { id: 'top', name: 'أكتر عميل بيجي' },
+  { id: 'week', name: 'عيد ميلاده الأسبوع الجاي' },
+  { id: 'risk', name: 'في خطر' }
 ];
 function segMatch(c, id) {
   if (id === 'dormant') return daysSince(c.last) >= 30;
   if (id === 'bday') return bMonth(c) === new Date().getMonth() + 1;
   if (id === 'new') return daysSince(c.first) <= 30;
   if (id === 'top') return c.count > 1;
+  if (id === 'week') { const d = bdaySoon(c); return d != null && d >= 0 && d <= 7; }
+  if (id === 'risk') return tier(c).id === 'risk';
   return true;
 }
 function segRows() {
@@ -399,11 +412,32 @@ const MSGS = {
   miss: c => 'إزيك يا ' + (c.name || '') + '؟ وحشتنا بجد. بقالك فترة مجتليش، لو حابب تعرف الجديد في المنيو أنا معاك. — ' + brandName(),
   back: c => 'أهلًا يا ' + (c.name || '') + '، ' + brandName() + ' عاملين حاجة للعملاء القدام. تحب أبعتلك التفاصيل؟'
 };
-const MSG_NAMES = { bday: 'تهنئة عيد ميلاد', miss: 'وحشتنا نطمن عليك', back: 'عرض رجوع' };
+function backCode(c) { const d = String(c.phone || '').replace(/[^0-9]/g, '').slice(-4); return 'BACK' + d; }
+MSGS.thanks = c => 'شكرًا يا ' + (c.name || '') + ' على طلبك من ' + brandName() + '. ' +
+  (cfgFull.reviewUrl ? 'لو عجبك، قيّمنا على جوجل من هنا: ' + cfgFull.reviewUrl : 'نورتنا النهاردة ومنتظرينك تاني.');
+MSGS.winback = c => 'وحشتنا يا ' + (c.name || '') + '! خد كود ' + backCode(c) + ' يخصم 15% على طلبك الجاي، صالح ٧ أيام. — ' + brandName();
+const MSG_NAMES = { bday: 'تهنئة عيد ميلاد', miss: 'وحشتنا نطمن عليك', back: 'عرض رجوع', winback: 'كود رجوع ١٥%', thanks: 'شكر + تقييم' };
 function waOpen(c, kind) {
   let ph = String(c.phone || '').replace(/[^0-9]/g, '');
   if (ph.charAt(0) === '0') ph = '2' + ph;
   return 'https://wa.me/' + ph + '?text=' + encodeURIComponent((MSGS[kind] || MSGS.miss)(c));
+}
+function avgTicket(c) { return c.count ? Math.round((Number(c.total) || 0) / c.count) : 0; }
+function avgGap(c) { if (c.count < 2) return null; const d = (c.last - c.first) / 864e5 / (c.count - 1); return d > 0 ? Math.round(d) : null; }
+function topItem(c) { const t = c.top || {}; let best = null, bq = 0; for (const k in t) { if (t[k] > bq) { bq = t[k]; best = k; } } return best ? { name: best, qty: bq } : null; }
+function vipCut() {
+  const arr = custs.map(x => Number(x.total) || 0).sort((a, b) => b - a);
+  if (!arr.length) return Infinity;
+  const i = Math.max(0, Math.ceil(arr.length * 0.1) - 1);
+  return arr[i];
+}
+function tier(c) {
+  const gap = avgGap(c), since = daysSince(c.last);
+  const isVip = c.count >= 6 || ((Number(c.total) || 0) >= vipCut() && (Number(c.total) || 0) > 0);
+  if (isVip && gap && since > gap * 2) return { id: 'risk', name: 'في خطر', cls: 'bad' };
+  if (isVip) return { id: 'vip', name: 'VIP', cls: 'gold' };
+  if (c.count >= 3) return { id: 'regular', name: 'منتظم', cls: 'ok' };
+  return { id: 'new', name: 'جديد', cls: 'blue' };
 }
 function custCard(c) {
   const b = c.birth ? ('عيد ميلاده ' + (String(c.birth).split('-').reverse().slice(0, 2).join('/'))) : 'مفيش تاريخ ميلاد';
@@ -411,13 +445,15 @@ function custCard(c) {
   const bTxt = c.birth ? (soon === 0 ? 'عيد ميلاده النهاردة' : (soon != null && soon <= 30 ? 'عيد ميلاده بعد ' + (soon) + ' يوم' : b)) : b;
   return `<div class="li" style="flex-wrap:wrap;align-items:flex-start">
     <div style="flex:1 1 100%;display:flex;gap:8px;align-items:center">
-      <b>${esc(c.name || 'بدون اسم')}</b><span class="sp"></span>
+      <b>${esc(c.name || 'بدون اسم')}</b>
+      <span class="pill ${tier(c).cls}">${tier(c).name}</span><span class="sp"></span>
       <span class="pill ok">${(c.count)} أوردر</span>
       <b style="color:var(--gold-soft)">${money(c.total)}</b>
     </div>
     <div class="muted" style="flex:1 1 100%;line-height:1.9">
       ${esc(c.phone)} · آخر مرة: ${esc(fmtDate(c.last))} <span class="pill">${esc(dayText(c.last))}</span><br>
-      ${esc(bTxt)}${c.birth ? '' : ' · <span style="color:var(--muted)">ضيفه من «تعديل»</span>'}<br>${esc(typeText(c))}
+      ${esc(bTxt)}${c.birth ? '' : ' · <span style="color:var(--muted)">ضيفه من «تعديل»</span>'}<br>
+      متوسط الفاتورة ${money(avgTicket(c))}${avgGap(c) ? ' · بيجي كل ' + avgGap(c) + ' يوم' : ''}${topItem(c) ? ' · أكتر صنف: ' + esc(topItem(c).name) : ''}<br>${esc(typeText(c))}
     </div>
     <div class="row" style="flex:1 1 100%;margin-top:6px">
       <button class="btn mini" data-wa="${esc(c.phone)}">واتساب</button>
@@ -583,6 +619,21 @@ function bind() {
   document.querySelectorAll('[data-next]').forEach(b => b.onclick = async () => {
     const [id, st] = b.dataset.next.split(':');
     await apiPost('/status', { id, status: st }); toast('اتحدّث'); await loadOrders(); render();
+  });
+  document.querySelectorAll('[data-repeat]').forEach(b => b.onclick = async () => {
+    const o = orders.find(x => String(x.id) === String(b.dataset.repeat));
+    if (!o) return;
+    if (!confirm('نعمل أوردر جديد لنفس العميل بنفس الأصناف؟')) return;
+    const items = (o.items || []).map(it => ({ n: it.n, q: it.q, p: it.p, o: it.o || [], i: it.i || '' }));
+    const sub = items.reduce((a, it) => a + (Number(it.p) || 0), 0);
+    const body = { id: 'R' + String(Date.now()).slice(-8), ts: Date.now(), type: o.type, area: o.area, table: o.table,
+      zone: o.zone, slot: o.slot, name: o.name, phone: o.phone, address: o.address, note: o.note, pay: o.pay,
+      items, sub, fee: o.fee || 0, total: sub + (Number(o.fee) || 0) };
+    try {
+      const r = await fetch(API + '/order', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ slug }, body)) });
+      const j = await r.json();
+      if (j.ok) { toast('اتعمل أوردر #' + j.id); await loadOrders(); render(); } else toast(j.error || 'مش اتعمل');
+    } catch (e) { toast('مش اتعمل'); }
   });
   document.querySelectorAll('[data-done]').forEach(b => b.onclick = async () => {
     const [id, i] = b.dataset.done.split(':');
