@@ -37,10 +37,11 @@ button{font-family:inherit}
 .logo{width:42px;height:42px;border-radius:50%;object-fit:cover;border:1px solid var(--line);background:#0f2418;flex:0 0 auto}
 .logo-mark{width:44px;height:44px;object-fit:contain;border:0;background:transparent;border-radius:0}
 .brand-mark{display:block;width:min(56%,210px);height:auto;margin:0 auto 14px}
-/* اللوجو فوق صورة الهيرو، على الشمال */
-.hero-logo{padding:16px 18px 2px;display:flex;justify-content:flex-end}
-.hero-logo:empty{display:none}
-.hero-logo .brand-mark{width:min(52%,196px);margin:0}
+/* اللوجو جوه صورة الهيرو، فوق على الشمال، بتدرّج أسود خفيف وراه */
+.hero-logo{position:absolute;top:0;left:0;z-index:3;width:min(60%,248px);padding:14px 16px 40px;
+  background:linear-gradient(135deg,rgba(0,0,0,.62) 0%,rgba(0,0,0,.38) 52%,rgba(0,0,0,0) 100%);
+  pointer-events:none}
+.hero-logo .brand-mark{width:100%;margin:0}
 .logo-letter{width:42px;height:42px;border-radius:50%;border:1px solid var(--gold);display:grid;place-items:center;
   font-family:'Cairo';font-weight:800;font-size:18px;color:var(--gold-soft);background:radial-gradient(circle at 30% 20%,#1a3325,#0b1a13);flex:0 0 auto}
 .brand-txt{min-width:0}
@@ -257,7 +258,6 @@ body.sheet-open .toast.on{transform:translate(-50%,0)}
   <nav class="tabbar" aria-label="أقسام المنيو"><div class="tabbar-inner" id="tabbar"></div></nav>
 
   <main>
-    <div class="hero-logo" id="heroLogo"></div>
     <section class="hero" id="hero"></section>
     <div class="rail-head"><h2>الأكثر طلبًا</h2><span>اختيارات الزباين</span></div>
     <div class="rail" id="rail"></div>
@@ -389,12 +389,11 @@ function renderBrand() {
 
 /* ---------- hero ---------- */
 function renderHero() {
-  const hl = $('#heroLogo');
-  if (hl) hl.innerHTML = R.logo ? `<img class="brand-mark" src="${R.logo}" alt="${R.name}" fetchpriority="high">` : '';
   $('#hero').classList.toggle('no-cover', !R.cover);
   $('#hero').innerHTML = `
     ${R.cover ? `<img class="hero-img" src="${R.cover}" alt="أكل ${R.name}" fetchpriority="high">` : ''}
     <div class="hero-shade"></div>
+    ${R.logo ? `<div class="hero-logo"><img class="brand-mark" src="${R.logo}" alt="${R.name}" fetchpriority="high"></div>` : ''}
     <div class="hero-body">
       <span class="eyebrow"><span class="dot"></span>${R.tagline || 'منيو'}</span>
       <h1>${R.name}</h1>
