@@ -92,6 +92,7 @@ padding:10px 18px;border-radius:999px;font-weight:800;opacity:0;transition:.25s;
     <button class="tab" data-t="delivery">الدليفري</button>
     <button class="tab" data-t="stock">المخزون</button>
     <button class="tab" data-t="staff">الموظفين</button>
+    <button class="tab" data-t="items">الأصناف</button>
     <button class="tab" data-t="customers">العملاء</button>
     <button class="tab" data-t="reports">التقارير</button>
   </div>
@@ -242,7 +243,7 @@ async function loadMenu() {
     const j = await apiGet('/admin/menu');
     cfgFull = j.cfg || {};
     if (j.cfg) {
-      menuItems = (j.cfg.items || []).map(x => ({ id: x.id, name: x.name }));
+      menuItems = (j.cfg.items || []).map(x => ({ id: x.id, name: x.name, price: x.price, img: x.img || '', cat: x.cat }));
       const nm = j.cfg.name || j.cfg.brand || '';
       if (nm && $('#brand')) $('#brand').childNodes[0].nodeValue = 'منظومة ' + nm;
       if (nm) document.title = 'منظومة ' + nm + ' — إدارة';
@@ -260,6 +261,7 @@ function view() {
   if (tab === 'staff') return vStaff();
   if (tab === 'reports') return vReports();
   if (tab === 'customers') return vCustomers();
+  if (tab === 'items') return vItems();
   return '';
 }
 
@@ -582,7 +584,89 @@ function exportCust() {
   toast('نزل الملف');
 }
 
-async function vReports() {
+let lastImg = null;
+function vItems() {
+  const cats = (cfgFull.categories || []);
+  const q = (window.__iq || '').trim().toLowerCase();
+  const rows = (cfgFull.items || []).filter(i => !q || String(i.name).toLowerCase().indexOf(q) >= 0);
+  const byCat = {};
+  rows.forEach(i => { byCat[i.cat] = byCat[i.cat] || []; byCat[i.cat].push(i); });
+  const blocks = cats.filter(c => byCat[c.id]).map(c => `<div class="card">
+    <h3>${esc(c.name)} <span class="muted">(${arNum(byCat[c.id].length)})</span></h3>
+    <div class="list">${byCat[c.id].map(i => `<div class="li" style="gap:10px">
+      <img src="${esc(i.img || '')}" alt="" style="width:54px;height:54px;border-radius:10px;object-fit:cover;background:#0d0f13;flex:0 0 54px" onerror="this.style.visibility='hidden'">
+      <div style="flex:1;min-width:0"><b style="display:block;font-size:13.5px">${esc(i.name)}</b><span class="muted">${money(i.price)}</span></div>
+      <button class="btn mini ghost" data-pic="${esc(i.id)}">تغيير الصورة</button>
+    </div>`).join('')}</div></div>`).join('');
+  return `<div class="card"><h2>الأصناف وصورها</h2>
+    <p class="muted" style="margin:0 0 10px">دوس «تغيير الصورة» على أي صنف — تختار صورة من تليفونك أو تصورها بالكاميرا. الصورة بتتقص مربعة لوحدها وبتظهر في المنيو على طول.</p>
+    <input id="iq" placeholder="دوّر على صنف" value="${esc(window.__iq || '')}">
+    ${lastImg ? `<div class="row" style="margin-top:10px;background:rgba(217,180,106,.08);border:1px solid rgba(217,180,106,.3);border-radius:12px;padding:8px 10px">
+      <span class="muted" style="flex:1">غيّرت صورة «${esc(lastImg.name)}»</span>
+      <button class="btn mini ghost" id="undoPic">تراجع</button></div>` : ''}
+  </div>${blocks}`;
+}
+function pickPhoto(id) {
+  const item = (cfgFull.items || []).find(i => i.id === id);
+  if (!item) return;
+  const inp = document.createElement('input');
+  inp.type = 'file'; inp.accept = 'image/*';
+  inp.onchange = () => { const f = inp.files && inp.files[0]; if (f) handlePhoto(item, f); };
+  inp.click();
+}
+async function handlePhoto(item, file) {
+  if (!/^image\//.test(file.type || '')) return toast('الملف ده مش صورة');
+  if (file.size > 8 * 1024 * 1024) return toast('الصورة أكبر من ٨ ميجا — اختار صورة أصغر');
+  const url = URL.createObjectURL(file);
+  const img = new Image();
+  try {
+    await new Promise((res, rej) => { img.onload = res; img.onerror = () => rej(new Error('bad')); img.src = url; });
+  } catch (e) { URL.revokeObjectURL(url); return toast('الصورة مش مقروءة — جرّب صورة تانية'); }
+  const side = Math.min(img.width, img.height);
+  const cv = document.createElement('canvas'); cv.width = 800; cv.height = 800;
+  cv.getContext('2d').drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 800, 800);
+  URL.revokeObjectURL(url);
+  const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.85));
+  if (!blob) return toast('مش عارف أجهّز الصورة');
+  photoSheet(item, blob, cv.toDataURL('image/jpeg', 0.6));
+}
+function photoSheet(item, blob, preview) {
+  const box = document.createElement('div');
+  box.className = 'sheet';
+  box.innerHTML = `<div>
+    <h2 style="margin-bottom:6px">صورة ${esc(item.name)}</h2>
+    <p class="muted" style="margin:0 0 10px">اتقصت مربعة (٨٠٠×٨٠٠) وحجمها ${Math.round(blob.size / 1024)} كيلو.</p>
+    <img src="${preview}" alt="" style="width:100%;border-radius:14px;display:block">
+    <div class="row" style="margin-top:12px">
+      <button class="btn" id="pSave" style="flex:1">حفظ الصورة</button>
+      <button class="btn ghost" id="pCancel">إلغاء</button>
+    </div></div>`;
+  document.body.appendChild(box);
+  box.onclick = e => { if (e.target === box) closeSheet(); };
+  box.querySelector('#pCancel').onclick = closeSheet;
+  box.querySelector('#pSave').onclick = async () => {
+    const btn = box.querySelector('#pSave');
+    btn.disabled = true; btn.textContent = 'بيتحفظ…';
+    try {
+      const r = await fetch(API + '/admin/upload?' + qsa() + '&id=' + encodeURIComponent(item.id),
+        { method: 'POST', headers: Object.assign({ 'Content-Type': 'image/jpeg' }, auth()), body: blob });
+      const j = await r.json();
+      if (!j.ok || !j.url) throw new Error(j.error || 'فشل الرفع');
+      const it = (cfgFull.items || []).find(x => x.id === item.id);
+      const old = it ? it.img : '';
+      if (it) it.img = j.url;
+      const put = await apiPut('/admin/menu', cfgFull);
+      if (!put || !put.ok) throw new Error('اترفعت بس مش اتحفظت في المنيو');
+      lastImg = { id: item.id, name: item.name, old };
+      closeSheet(); toast('الصورة اتغيرت'); await loadMenu(); render();
+    } catch (e) {
+      btn.disabled = false; btn.textContent = 'حفظ الصورة';
+      toast(e.message || 'مش اتحفظت');
+    }
+  };
+}
+
+async function vReports() {async function vReports() {
   const now = new Date();
   const start = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
   const j = await apiGet('/stats?from=' + start + '&to=' + Date.now());
@@ -656,6 +740,17 @@ function bind() {
     const seats = Number(prompt('عدد الكراسي', '4') || 4);
     ops.tables = (ops.tables || []).concat([{ id: uid('t'), name, area, seats }]);
     await apiPut('/ops', { ops: { tables: ops.tables } }); toast('اتضافت'); render();
+  };
+  const iq = $('#iq');
+  if (iq) iq.oninput = () => { window.__iq = iq.value; render(); setTimeout(() => { const el = $('#iq'); if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } }, 30); };
+  document.querySelectorAll('[data-pic]').forEach(b => b.onclick = () => pickPhoto(b.dataset.pic));
+  const undo = $('#undoPic');
+  if (undo) undo.onclick = async () => {
+    const it = (cfgFull.items || []).find(x => x.id === lastImg.id);
+    if (!it) return;
+    it.img = lastImg.old || '';
+    const put = await apiPut('/admin/menu', cfgFull);
+    if (put && put.ok) { toast('رجعنا الصورة القديمة'); lastImg = null; await loadMenu(); render(); }
   };
   const cq = $('#cq');
   if (cq) cq.oninput = () => { custQ = cq.value; $('#custList').innerHTML = custList(); bindCust(); };
@@ -742,7 +837,7 @@ function applyRole() {
     ? 'طاولات · مطبخ · مخزون · عملاء · تقارير'
     : 'تيك أواي · دليفري · مطبخ · مخزون · عملاء · تقارير';
   document.querySelectorAll('.tab').forEach(t => {
-    const mgrOnly = ['stock', 'staff', 'reports', 'customers'].includes(t.dataset.t);
+    const mgrOnly = ['stock', 'staff', 'reports', 'customers', 'items'].includes(t.dataset.t);
     const noTables = t.dataset.t === 'tables' && !hasTables;   // مطعم تيك أواي/دليفري بس
     const delivOnly = t.dataset.t === 'delivery' && !!hasTables; // الدليفري للمطاعم اللي ملهاش طاولات
     t.classList.toggle('hide', (mgrOnly && !isMgr()) || noTables || delivOnly);
