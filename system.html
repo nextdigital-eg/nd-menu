@@ -68,7 +68,7 @@ padding:10px 18px;border-radius:999px;font-weight:800;opacity:0;transition:.25s;
 </head>
 <body>
 <div class="top"><div class="top-in">
-  <div class="brand">منظومة سكيتو<span>طاولات · مطبخ · مخزون · موظفين · تقارير</span></div>
+  <div class="brand" id="brand">منظومة<span>طاولات · مطبخ · مخزون · موظفين · تقارير</span></div>
   <div class="tabs">
     <button class="tab on" data-t="orders">الأوردرات</button>
     <button class="tab" data-t="kitchen">المطبخ</button>
@@ -158,7 +158,15 @@ function needLogin() {
 async function loadOps() { const j = await apiGet('/ops'); ops = Object.assign(ops, j.ops || {}); }
 async function loadOrders() { const j = await apiGet('/orders'); orders = j.orders || []; }
 async function loadMenu() {
-  try { const j = await apiGet('/admin/menu'); if (j.cfg) menuItems = (j.cfg.items || []).map(x => ({ id: x.id, name: x.name })); } catch (e) {}
+  try {
+    const j = await apiGet('/admin/menu');
+    if (j.cfg) {
+      menuItems = (j.cfg.items || []).map(x => ({ id: x.id, name: x.name }));
+      const nm = j.cfg.name || j.cfg.brand || '';
+      if (nm && $('#brand')) $('#brand').childNodes[0].nodeValue = 'منظومة ' + nm;
+      if (nm) document.title = 'منظومة ' + nm + ' — إدارة';
+    }
+  } catch (e) {}
 }
 
 /* ============ الشاشات ============ */
