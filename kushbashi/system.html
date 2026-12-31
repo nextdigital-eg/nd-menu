@@ -2727,23 +2727,23 @@ async function brandCardCanvas(t) {
   g.textAlign = 'center'; g.textBaseline = 'alphabetic';
   const mark = b.card ? await loadImg(b.card) : null;
   if (mark) {
-    g.drawImage(mark, (W - 340) / 2, 48, 340, 338);
+    g.drawImage(mark, (W - 260) / 2, 44, 260, 254);
   }
   if (b.ar) {
     g.fillStyle = '#c6a66a';
-    let afs = 84;
+    let afs = 72;
     g.font = '600 ' + afs + 'px Messiri, "Noto Naskh Arabic", serif';
     let am = g.measureText(b.ar);
     let ah = (am.actualBoundingBoxAscent || afs * .7) + (am.actualBoundingBoxDescent || afs * .2);
-    if (ah > 0) { afs = Math.round(afs * 74 / ah); g.font = '600 ' + afs + 'px Messiri, "Noto Naskh Arabic", serif'; am = g.measureText(b.ar); }
+    if (ah > 0) { afs = Math.round(afs * 65 / ah); g.font = '600 ' + afs + 'px Messiri, "Noto Naskh Arabic", serif'; am = g.measureText(b.ar); }
     if (am.width > W - 220) { afs = Math.round(afs * (W - 220) / am.width); g.font = '600 ' + afs + 'px Messiri, "Noto Naskh Arabic", serif'; am = g.measureText(b.ar); }
     const aAsc = am.actualBoundingBoxAscent || afs * .7, aDesc = am.actualBoundingBoxDescent || afs * .2;
-    g.fillText(b.ar, W / 2, 441 + (74 - (aAsc + aDesc)) / 2 + aAsc);
+    g.fillText(b.ar, W / 2, 346 + (65 - (aAsc + aDesc)) / 2 + aAsc);
   }
   const label = cardLabel(t.name) || '—';
   g.fillStyle = '#c6a66a';
-  const bandTop = 553, bandBottom = 628, bandH = bandBottom - bandTop;
-  let fs = 104, track = 20;
+  const bandTop = 440, bandBottom = 502, bandH = bandBottom - bandTop;
+  let fs = 86, track = 18;
   const fits = (f, tr) => {
     g.font = '400 ' + f + 'px "CZ Serif", Georgia, serif';
     const m = g.measureText(label);
@@ -2756,15 +2756,15 @@ async function brandCardCanvas(t) {
   const mm = g.measureText(label);
   const asc = mm.actualBoundingBoxAscent || fs * .7, desc = mm.actualBoundingBoxDescent || fs * .2;
   spaced(label, W / 2, bandTop + (bandH - (asc + desc)) / 2 + asc, fs, track, '400', '"CZ Serif", Georgia, serif');
-  g.fillStyle = '#f9f6ef'; g.fillRect(267, 652, 516, 516);
-  g.strokeStyle = '#c6a66a'; g.lineWidth = 3; g.strokeRect(268.5, 653.5, 513, 513);
-  const qc = qrCanvas(tableUrl(t), 480);
-  g.drawImage(qc, 285, 670, 480, 480);
+  g.fillStyle = '#f9f6ef'; g.fillRect(184, 522, 682, 682);
+  g.strokeStyle = '#c6a66a'; g.lineWidth = 3; g.strokeRect(185.5, 523.5, 679, 679);
+  const qc = qrCanvas(tableUrl(t), 650);
+  g.drawImage(qc, 200, 538, 650, 650);
   g.fillStyle = '#d4c4a2';
-  spaced('SCAN FOR THE MENU', W / 2, 1209, 24, 6, '400', '"CZ Serif", Georgia, serif');
+  spaced('SCAN FOR THE MENU', W / 2, 1241, 22, 6, '400', '"CZ Serif", Georgia, serif');
   if (b.en) {
     g.fillStyle = '#c6a66a';
-    spaced(b.en, W / 2, 1283, 50, 20, '400', '"CZ Serif", Georgia, serif');
+    spaced(b.en, W / 2, 1307, 44, 20, '400', '"CZ Serif", Georgia, serif');
   }
   if (b.sub) {
     g.fillStyle = '#8c7c5e';
