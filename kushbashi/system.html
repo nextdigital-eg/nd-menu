@@ -2662,7 +2662,13 @@ function qrDataUrl(text, px) { return qrCanvas(text, px).toDataURL('image/png');
 function brandInfo() {
   const c = cfgFull || {};
   const wa = String(c.whatsapp || c.phone || '').replace(/\D/g, '');
-  return { name: c.name || 'المطعم', logo: c.logo || '', wa: wa, waShow: c.phone || wa };
+  return {
+    name: c.name || 'المطعم',
+    logo: c.logo || '',
+    wa: wa, waShow: c.phone || wa,
+    card: c.cardImage || c.logo || 'crest.png',
+    footer: c.cardFooter || ''
+  };
 }
 function loadImg(src) {
   return new Promise(res => {
@@ -2673,44 +2679,105 @@ function loadImg(src) {
     im.src = src;
   });
 }
+function rr(g, x, y, w, h, r) {
+  r = Math.min(r, w / 2, h / 2);
+  g.beginPath();
+  g.moveTo(x + r, y);
+  g.arcTo(x + w, y, x + w, y + h, r);
+  g.arcTo(x + w, y + h, x, y + h, r);
+  g.arcTo(x, y + h, x, y, r);
+  g.arcTo(x, y, x + w, y, r);
+  g.closePath();
+}
+function cardLabel(name) {
+  const s = String(name == null ? '' : name).trim();
+  if (/^[0-9٠-٩\s]+$/.test(s)) return s.replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
+  return s;
+}
 async function brandCardCanvas(t) {
   const b = brandInfo();
   const W = 720, H = 1040;
   const c = document.createElement('canvas'); c.width = W; c.height = H;
   const g = c.getContext('2d');
   try { await document.fonts.ready; } catch (e) {}
-  g.fillStyle = '#0e1a15'; g.fillRect(0, 0, W, H);
-  g.strokeStyle = '#c9a227'; g.lineWidth = 6; g.strokeRect(14, 14, W - 28, H - 28);
-  const logo = b.logo ? await loadImg(b.logo) : null;
-  let y = 70;
-  if (logo) {
-    const sz = 150, r = 26;
-    g.save(); g.beginPath();
-    g.moveTo(W / 2 - sz / 2 + r, y); g.arcTo(W / 2 + sz / 2, y, W / 2 + sz / 2, y + sz, r);
-    g.arcTo(W / 2 + sz / 2, y + sz, W / 2 - sz / 2, y + sz, r); g.arcTo(W / 2 - sz / 2, y + sz, W / 2 - sz / 2, y, r);
-    g.arcTo(W / 2 - sz / 2, y, W / 2 + sz / 2, y, r); g.closePath(); g.clip();
-    g.drawImage(logo, W / 2 - sz / 2, y, sz, sz); g.restore();
-    y += sz + 26;
+  const bg = g.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, '#0c1712'); bg.addColorStop(.5, '#11211a'); bg.addColorStop(1, '#0a1410');
+  g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  g.strokeStyle = '#c9a227'; g.lineWidth = 5; g.strokeRect(20, 20, W - 40, H - 40);
+  g.strokeStyle = 'rgba(201,162,39,.5)'; g.lineWidth = 2; g.strokeRect(34, 34, W - 68, H - 68);
+  const mark = b.card ? await loadImg(b.card) : null;
+  if (mark) {
+    const maxW = 300, maxH = 280, top = 54;
+    const sc = Math.min(maxW / mark.width, maxH / mark.height);
+    const mw = mark.width * sc, mh = mark.height * sc;
+    g.drawImage(mark, (W - mw) / 2, top + (maxH - mh) / 2, mw, mh);
+  } else {
+    g.textAlign = 'center'; g.direction = 'rtl';
+    g.fillStyle = '#f0d9a4'; g.font = '900 62px Cairo, system-ui, sans-serif';
+    g.fillText(b.name, W / 2, 200);
   }
-  g.textAlign = 'center'; g.direction = 'rtl';
-  g.fillStyle = '#f0d9a4';
-  g.font = '800 ' + (logo ? 40 : 62) + 'px Cairo, system-ui, sans-serif';
-  g.fillText(b.name, W / 2, y + (logo ? 34 : 50));
-  y += logo ? 74 : 110;
-  g.fillStyle = '#ffffff'; g.font = '900 92px Cairo, system-ui, sans-serif';
-  g.fillText(t.name, W / 2, y + 60);
-  y += 92;
-  const qrPx = 430, qx = (W - qrPx) / 2, qy = y + 26, pad = 18;
-  g.fillStyle = '#ffffff'; g.fillRect(qx - pad, qy - pad, qrPx + pad * 2, qrPx + pad * 2);
-  const qc = qrCanvas(tableUrl(t), qrPx + 40);
-  g.drawImage(qc, qx, qy, qrPx, qrPx);
-  y = qy + qrPx + pad + 58;
-  g.fillStyle = '#c9d3c9'; g.font = '700 32px Cairo, system-ui, sans-serif';
-  g.fillText('امسح الكود واطلب من موبايلك', W / 2, y);
-  y += 52;
-  g.fillStyle = '#e9c96a'; g.font = '700 30px Cairo, system-ui, sans-serif';
-  g.fillText('واتساب ' + (b.waShow || b.wa || ''), W / 2, y);
+  const label = cardLabel(t.name) || '—';
+  g.textAlign = 'center'; g.direction = 'ltr';
+  g.fillStyle = '#ffffff';
+  let fs = /^[0-9]{1,3}$/.test(label) ? 168 : 104;
+  g.font = '900 ' + fs + 'px Cairo, system-ui, sans-serif';
+  while (fs > 46 && g.measureText(label).width > W - 140) { fs -= 4; g.font = '900 ' + fs + 'px Cairo, system-ui, sans-serif'; }
+  g.fillText(label, W / 2, 500);
+  const slab = 360, sx = (W - slab) / 2, sy = 520;
+  g.fillStyle = '#3a2a18'; rr(g, sx, sy, slab, slab, 26); g.fill();
+  g.strokeStyle = 'rgba(201,162,39,.75)'; g.lineWidth = 2; rr(g, sx, sy, slab, slab, 26); g.stroke();
+  const inner = slab - 44, ix = sx + 22, iy = sy + 22;
+  g.fillStyle = '#ffffff'; rr(g, ix, iy, inner, inner, 14); g.fill();
+  const qc = qrCanvas(tableUrl(t), inner - 20);
+  g.drawImage(qc, ix + 10, iy + 10, inner - 20, inner - 20);
+  const cap = 'SCAN FOR THE MENU';
+  g.fillStyle = '#c9d3c9'; g.font = '700 27px Cairo, system-ui, sans-serif';
+  const gap = 5, widths = [...cap].map(ch => g.measureText(ch).width);
+  let cx = (W - (widths.reduce((a, x) => a + x, 0) + gap * (cap.length - 1))) / 2;
+  [...cap].forEach((ch, i) => { g.fillText(ch, cx + widths[i] / 2, 928); cx += widths[i] + gap; });
+  if (b.footer) {
+    g.fillStyle = '#c9a227'; g.font = '700 23px Cairo, system-ui, sans-serif';
+    g.fillText(b.footer, W / 2, 972);
+  }
   return c;
+}
+async function pickCardImage() {
+  const inp = document.createElement('input');
+  inp.type = 'file'; inp.accept = 'image/*';
+  inp.onchange = function () { const f = inp.files && inp.files[0]; if (f) saveCardImage(f); };
+  inp.click();
+}
+async function saveCardImage(file) {
+  if (!/^image\//.test(file.type || '')) return toast('الملف ده مش صورة');
+  if (file.size > 8 * 1024 * 1024) return toast('الصورة أكبر من ٨ ميجا — اختار صورة أصغر');
+  const url = URL.createObjectURL(file);
+  const img = new Image();
+  try { await new Promise(function (res, rej) { img.onload = res; img.onerror = function () { rej(new Error('bad')); }; img.src = url; }); }
+  catch (e) { URL.revokeObjectURL(url); return toast('الصورة مش مقروءة — جرّب صورة تانية'); }
+  const max = 900, sc = Math.min(max / img.width, max / img.height, 1);
+  const w = Math.max(1, Math.round(img.width * sc)), h = Math.max(1, Math.round(img.height * sc));
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  cv.getContext('2d').drawImage(img, 0, 0, w, h);
+  URL.revokeObjectURL(url);
+  const isPng = /png|webp/i.test(file.type || '');
+  const blob = await new Promise(function (r) { cv.toBlob(r, isPng ? 'image/png' : 'image/jpeg', 0.9); });
+  if (!blob) return toast('مش عارف أجهّز الصورة');
+  toast('بيرفع الصورة…');
+  try {
+    const r = await fetch(API + '/admin/upload?' + qsa() + '&id=card',
+      { method: 'POST', headers: Object.assign({ 'Content-Type': isPng ? 'image/png' : 'image/jpeg' }, auth()), body: blob });
+    const j = await r.json();
+    if (!j.ok || !j.url) throw new Error(j.error || 'فشل الرفع');
+    cfgFull.cardImage = j.url;
+    const put = await apiPut('/admin/menu', cfgFull);
+    if (!put || !put.ok) throw new Error('اترفعت بس مش اتحفظت');
+    toast('صورة الكارت اتغيرت'); render();
+  } catch (e) { toast(e.message || 'مش اتحفظت'); }
+}
+async function resetCardImage() {
+  cfgFull.cardImage = '';
+  try { const put = await apiPut('/admin/menu', cfgFull); if (!put || !put.ok) throw new Error('مش اتحفظ'); toast('رجّع الكريست'); render(); }
+  catch (e) { toast('مش اتحفظ'); }
 }
 async function showTableQr(t) {
   const old = document.getElementById('qrOverlay'); if (old) old.remove();
@@ -2790,8 +2857,8 @@ function vTables() {
       <button type="button" class="btn mini" data-qr="${esc(t.id)}" style="margin-top:8px">الكود</button>
     </div>`; }).join('') || '<p class="muted">مفيش طاولات في المنطقة دي.</p>'}</div></div>`).join('');
   return `<div class="card"><div class="row"><h2 style="margin:0">الطاولات والمناطق</h2><span class="sp"></span>
-    <button class="btn mini" id="printTables">طباعة كروت الطاولات</button><button class="btn mini" id="addArea">+ منطقة</button><button class="btn mini" id="addTable">+ طاولة</button></div>
-    <p class="muted" style="margin:10px 0 0">الطاولة اللي عليها أوردر بتظهر «مشغولة» أوتوماتيك.</p></div>
+    <button class="btn mini" id="printTables">طباعة كروت الطاولات</button><button class="btn mini" id="cardImg">صورة الكارت</button>${cfgFull.cardImage ? '<button class="btn mini" id="cardImgReset">رجّع الكريست</button>' : ''}<button class="btn mini" id="addArea">+ منطقة</button><button class="btn mini" id="addTable">+ طاولة</button></div>
+    <p class="muted" style="margin:10px 0 0">الطاولة اللي عليها أوردر بتظهر «مشغولة» أوتوماتيك. و«صورة الكارت» بتتحط فوق في كل الكروت — ارفع لوجو المكان، وسيبه فاضي عشان يظهر الكريست.</p></div>
   ${areasHtml || '<div class="card"><p class="muted">ابدأ بإضافة منطقة (مثل «الصالة الرئيسية»)، وبعدها الطاولات.</p></div>'}`;
 }
 
@@ -3303,6 +3370,10 @@ function bind() {
     ops.areas = (ops.areas || []).concat([{ id: uid('a'), name }]);
     await apiPut('/ops', { ops: { areas: ops.areas } }); toast('اتضافت'); render();
   };
+  const cardImgBtn = $('#cardImg');
+  if (cardImgBtn) cardImgBtn.onclick = function () { pickCardImage(); };
+  const cardImgReset = $('#cardImgReset');
+  if (cardImgReset) cardImgReset.onclick = function () { resetCardImage(); };
   const addTable = $('#addTable');
   if (addTable) addTable.onclick = async () => {
     if (!(ops.areas || []).length) return toast('ضيف منطقة الأول');
