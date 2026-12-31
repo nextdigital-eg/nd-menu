@@ -401,6 +401,10 @@ async function boot() {
 }
 function applyRole() {
   const hasTables = (ops.areas || []).length || (ops.tables || []).length;
+  const sub = document.querySelector('#brand span');
+  if (sub) sub.textContent = hasTables
+    ? 'طاولات · مطبخ · مخزون · موظفين · تقارير'
+    : 'تيك أواي · دليفري · مطبخ · مخزون · موظفين · تقارير';
   document.querySelectorAll('.tab').forEach(t => {
     const mgrOnly = ['stock', 'staff', 'reports'].includes(t.dataset.t);
     const noTables = t.dataset.t === 'tables' && !hasTables;   // مطعم تيك أواي/دليفري بس
