@@ -349,7 +349,7 @@ const RESTAURANT = {
       "name": "موهيتو",
       "price": 50,
       "desc": "ليمون ونعناع منعش.",
-      "img": "photos/iced-coffee-1.jpg",
+      "img": "photos/mojito-1.jpg",
       "options": []
     },
     {
@@ -358,7 +358,7 @@ const RESTAURANT = {
       "name": "موهيتو بلو سكاي",
       "price": 50,
       "desc": "موهيتو بنكهة البلو.",
-      "img": "photos/iced-coffee-2.jpg",
+      "img": "photos/mojito-2.jpg",
       "options": []
     },
     {
@@ -1222,7 +1222,7 @@ const RESTAURANT = {
       "name": "أم علي مكسرات",
       "price": 50,
       "desc": "أم علي بالمكسرات.",
-      "img": "photos/cheesecake-2.jpg",
+      "img": "",
       "options": []
     },
     {
@@ -1231,7 +1231,7 @@ const RESTAURANT = {
       "name": "أم علي فواكه",
       "price": 55,
       "desc": "أم علي بالفواكه.",
-      "img": "photos/cheesecake-3.jpg",
+      "img": "",
       "options": []
     },
     {
@@ -1240,7 +1240,7 @@ const RESTAURANT = {
       "name": "أم علي نوتيلا",
       "price": 50,
       "desc": "أم علي بالنوتيلا.",
-      "img": "photos/croissant-1.jpg",
+      "img": "",
       "options": []
     },
     {
@@ -1249,7 +1249,7 @@ const RESTAURANT = {
       "name": "أم علي ميكس شوكليت",
       "price": 55,
       "desc": "بمكس الشوكولاتة.",
-      "img": "photos/croissant-2.jpg",
+      "img": "",
       "options": []
     },
     {
@@ -1258,7 +1258,7 @@ const RESTAURANT = {
       "name": "أم علي VIP",
       "price": 65,
       "desc": "نوتيلا + وايت + توينكز + هوهوز + أوريو.",
-      "img": "photos/croissant-3.jpg",
+      "img": "",
       "options": []
     },
     {
@@ -1414,6 +1414,7 @@ const RESTAURANT = {
       "img": "",
       "options": []
     }
-  ]
+  ],
+  "updatedAt": 1798731820378
 };
 window.RESTAURANT = RESTAURANT;
