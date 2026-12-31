@@ -663,13 +663,19 @@ function renderTables() {
     row.innerHTML = `<input value="${escapeHtml(a.name || '')}" placeholder="اسم المنطقة (مثال: قسم النساء فقط)">` +
       `<input type="number" value="${a.tables || 0}" min="0" step="1" placeholder="عدد الطاولات">` +
       `<button class="del">✕</button>`;
-    row.children[0].oninput = e => { a.name = e.target.value; markDirty(); };
-    row.children[1].oninput = e => { a.tables = Math.max(0, Number(e.target.value) || 0); markDirty(); };
+    row.children[0].oninput = e => { a.name = e.target.value; refreshTblHint(); markDirty(); };
+    row.children[1].oninput = e => { a.tables = Math.max(0, Number(e.target.value) || 0); refreshTblHint(); markDirty(); };
     row.children[2].onclick = () => { cfg.areas.splice(i, 1); renderTables(); markDirty(); };
     box.appendChild(row);
   });
   total = cfg.areas.reduce((n, a) => n + (a.tables || 0), 0);
-  $('#tblHint').textContent = total ? (total + ' طاولة في ' + cfg.areas.length + ' منطقة. كروت QR لكل طاولة جاية في التحديث اللي بعده.') : 'ضيف منطقة وعدد طاولات.';
+  refreshTblHint();
+}
+
+function refreshTblHint() {
+  const n = (cfg.areas || []).reduce((x, a) => x + (a.tables || 0), 0);
+  total = n;
+  $('#tblHint').textContent = n ? (n + ' طاولة في ' + cfg.areas.length + ' منطقة. كروت QR لكل طاولة جاية في التحديث اللي بعده.') : 'ضيف منطقة وعدد طاولات.';
 }
 
 let total = 0;
