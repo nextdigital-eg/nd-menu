@@ -347,8 +347,8 @@ function renderHero() {
       <h1>${R.name}</h1>
       <p>${R.about}</p>
       <div class="hero-meta">
-        <span class="meta-chip"><span class="dot"></span>${R.hours}</span>
-        <span class="meta-chip"><span class="dot"></span>${R.address}</span>
+        ${R.hours ? `<span class="meta-chip"><span class="dot"></span>${R.hours}</span>` : ''}
+        ${R.address ? `<span class="meta-chip"><span class="dot"></span>${R.address}</span>` : ''}
       </div>
       <div class="hero-cta">
         <button class="btn-primary" type="button" id="heroOrder">اطلب من المنيو</button>
