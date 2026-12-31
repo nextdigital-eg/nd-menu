@@ -417,22 +417,35 @@ function renderRail() {
   });
 }
 
-/* ---------- تحديث حالة التوفر ---------- */
-async function syncStock() {
+/* ---------- تحديث المنيو (كل ٦٠ ثانية + عند الرجوع للتاب) ---------- */
+let syncing = false;
+async function syncMenu() {
+  if (syncing) return;
+  syncing = true;
   try {
     const r = await fetch(R.api + '/menu?slug=' + encodeURIComponent(R.slug) + '&t=' + Date.now(), { cache: 'no-store' });
     const j = await r.json();
     const cfg = j.cfg || j;
     if (!cfg || !Array.isArray(cfg.items)) return;
-    const off = {};
-    cfg.items.forEach(x => { off[x.id] = !!x.soldOut; });
-    let changed = false;
-    R.items.forEach(it => { const v = !!off[it.id]; if (!!it.soldOut !== v) { it.soldOut = v; changed = true; } });
-    if (changed) renderMenu();
-  } catch (e) {}
+    const items = cfg.items.map(it => Object.assign({}, it, { options: it.options || [] }));
+    const cats = Array.isArray(cfg.categories) && cfg.categories.length ? cfg.categories : R.categories;
+    const before = JSON.stringify({ i: R.items.map(x => [x.id, x.price, !!x.soldOut, x.name]), c: R.categories.map(x => x.id) });
+    R.items = items;
+    R.categories = cats;
+    const after = JSON.stringify({ i: R.items.map(x => [x.id, x.price, !!x.soldOut, x.name]), c: R.categories.map(x => x.id) });
+    if (before === after) return;
+    const ids = {};
+    R.items.forEach(it => { ids[it.id] = it; });
+    const kept = cart.filter(l => ids[l.id] && !ids[l.id].soldOut);
+    if (kept.length !== cart.length) { cart = kept; persistCart(); }
+    renderTabs();
+    renderMenu();
+    if (typeof updateFab === 'function') updateFab();
+  } catch (e) {} finally { syncing = false; }
 }
-setInterval(syncStock, 15000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) syncStock(); });
+setInterval(syncMenu, 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) syncMenu(); });
+window.addEventListener('focus', () => syncMenu());
 
 /* ---------- menu ---------- */
 function renderMenu() {
