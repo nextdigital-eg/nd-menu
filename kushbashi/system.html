@@ -979,8 +979,9 @@ async function gate() {
   } catch (e) {}
   let st = { configured: false, session: false };
   try { const r = await fetch(API + '/auth/state?slug=' + encodeURIComponent(slug)); st = await r.json(); } catch (e) {}
+  if (key) { role = role || 'owner'; return boot(); }   // لينك المطعم الكامل (فيه k) = دخول مالك
   if (!st.configured) return setupScreen();
-  if (!token && !st.session && !key) return needLogin();
+  if (!token && !st.session) return needLogin();
   boot();
 }
 
