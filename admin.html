@@ -206,14 +206,11 @@ main{padding:14px}
         <div class="field"><label>أقل قيمة للتوصيل (ج.م)</label><input type="number" id="fMin" min="0" step="5"></div>
         <div class="field"><label>وقت التوصيل التقديري (دقيقة)</label><input type="number" id="fPrep" min="5" step="5"></div>
       </div>
-      <div class="sep"></div>
-      <div class="field"><label>الدفع</label>
-        <select id="fPay">
-          <option value="cash">كاش عند التسليم فقط</option>
-          <option value="both">كاش + دفع أونلاين (لينك)</option>
-        </select>
-      </div>
-      <div class="field" id="payUrlWrap" style="display:none"><label>لينك الدفع الأونلاين</label><input id="fPayUrl" dir="ltr" placeholder="https://…"></div>
+    </div>
+    <div class="card">
+      <h3>طرق الدفع</h3>
+      <div class="hint">اللي مش مفعّل مش هيظهر للعميل خالص. سيب أي خانة فاضية لو المطعم مش مستخدمها.</div>
+      <div id="pays"></div>
     </div>
     <div class="card">
       <h3>روابط سريعة</h3>
@@ -365,7 +362,7 @@ $('#btnSave').onclick = save;
 function renderAll() {
   $('#hName').textContent = cfg.name || 'إدارة المنيو';
   $('#hSub').textContent = (cfg.items.length) + ' صنف · ' + slug;
-  renderCats(); renderChips(); renderItems(); renderShop(); renderDel(); renderLinks();
+  renderCats(); renderChips(); renderItems(); renderShop(); renderDel(); renderPays(); renderLinks();
   pushPreview();
 }
 
@@ -479,10 +476,6 @@ bind('#fHours', v => cfg.hours = v);
 function renderDel() {
   $('#fMin').value = cfg.minOrder || 0;
   $('#fPrep').value = cfg.prepTime || 30;
-  const online = !!(cfg.payment && cfg.payment.onlineUrl);
-  $('#fPay').value = online ? 'both' : 'cash';
-  $('#payUrlWrap').style.display = online ? 'block' : 'none';
-  $('#fPayUrl').value = (cfg.payment && cfg.payment.onlineUrl) || '';
   const z = $('#zones'); z.innerHTML = '';
   cfg.zones.forEach((zn, i) => {
     const row = document.createElement('div');
@@ -497,13 +490,38 @@ function renderDel() {
 $('#btnZone').onclick = () => { cfg.zones.push({ name: '', fee: 15 }); renderDel(); markDirty(); };
 $('#fMin').oninput = e => { cfg.minOrder = Number(e.target.value) || 0; markDirty(); };
 $('#fPrep').oninput = e => { cfg.prepTime = Number(e.target.value) || 30; markDirty(); };
-$('#fPay').onchange = e => {
-  const both = e.target.value === 'both';
-  cfg.payment.onlineUrl = both ? (cfg.payment.onlineUrl || '') : '';
-  $('#payUrlWrap').style.display = both ? 'block' : 'none';
-  markDirty();
-};
-$('#fPayUrl').oninput = e => { cfg.payment.onlineUrl = e.target.value.trim(); markDirty(); };
+
+
+const PAY_DEF = [
+  { id: 'cash', name: 'كاش عند التسليم', kind: 'cash' },
+  { id: 'vodafone', name: 'فودافون كاش', kind: 'wallet' },
+  { id: 'instapay', name: 'إنستاباي', kind: 'instapay' },
+  { id: 'card', name: 'فيزا عند الاستلام', kind: 'card' },
+  { id: 'link', name: 'لينك دفع أونلاين', kind: 'link' }
+];
+function renderPays() {
+  const el = $('#pays'); if (!el) return;
+  el.innerHTML = '';
+  cfg.payments = cfg.payments && cfg.payments.length ? cfg.payments : PAY_DEF.map(p => ({ ...p, detail: '', note: '', enabled: p.id === 'cash' }));
+  cfg.payments.forEach(p => {
+    const box = document.createElement('div');
+    box.style.cssText = 'border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:9px;background:var(--card2)';
+    box.innerHTML = `
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+        <button class="mini ${p.enabled ? 'on' : ''}" data-t style="min-width:56px">${p.enabled ? 'مفعّل' : 'مقفول'}</button>
+        <input data-name value="${escapeHtml(p.name)}" style="flex:1">
+      </div>
+      <div class="field" style="margin:0 0 7px"><label>${p.kind === 'link' ? 'اللينك' : 'الرقم / اسم صاحب المحفظة أو الحساب'}</label>
+        <input data-detail dir="ltr" value="${escapeHtml(p.detail || '')}" placeholder="${p.kind === 'link' ? 'https://…' : '01xxxxxxxxx'}"></div>
+      <div class="field" style="margin:0"><label>تعليمات للعميل (تظهر في رسالة الأوردر)</label>
+        <input data-note value="${escapeHtml(p.note || '')}" placeholder="مثال: حوّل على الرقم وابعت صورة التحويل"></div>`;
+    box.querySelector('[data-t]').onclick = () => { p.enabled = !p.enabled; renderPays(); markDirty(); };
+    box.querySelector('[data-name]').oninput = e => { p.name = e.target.value; markDirty(); };
+    box.querySelector('[data-detail]').oninput = e => { p.detail = e.target.value; markDirty(); };
+    box.querySelector('[data-note]').oninput = e => { p.note = e.target.value; markDirty(); };
+    el.appendChild(box);
+  });
+}
 
 function renderLinks() {
   const base = location.href.replace(/[^/]*$/, '');
