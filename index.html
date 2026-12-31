@@ -160,6 +160,10 @@ button{font-family:inherit}
 .qty span{min-width:16px;text-align:center;font-size:13px;font-weight:700}
 .line-del{border:1px solid var(--line-soft);background:transparent;color:#c0a596;font-size:11px;
   padding:4px 10px;border-radius:999px;cursor:pointer}
+.paychips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:6px}
+.pchip{font-size:13px;font-family:'Cairo';font-weight:700;padding:9px 13px;border-radius:11px;border:1px solid var(--line-soft);background:rgba(255,255,255,.02);color:var(--muted)}
+.pchip.on{background:linear-gradient(180deg,rgba(217,180,106,.28),rgba(217,180,106,.16));border-color:rgba(217,180,106,.55);color:#fff6e2}
+.pay-note{font-size:12px;color:var(--gold-soft);opacity:.85;margin-top:2px}
 .payline{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--line-soft);
   border-radius:12px;padding:11px 12px;margin:2px 0 10px;font-size:12.5px;color:var(--muted)}
 .payline b{color:var(--gold-soft);font-family:'Cairo';font-size:12.5px}
@@ -306,6 +310,23 @@ R.items.forEach(it => {
 });
 
 const itemById = id => R.items.find(i => i.id === id);
+
+/* ---------- طرق الدفع ---------- */
+const DEFAULT_PAY = [{ id: 'cash', name: 'كاش عند التسليم', kind: 'cash', detail: '', note: '', enabled: true }];
+function payMethods() {
+  const list = (R.payments || []).filter(p => p && p.enabled && p.name);
+  return list.length ? list : DEFAULT_PAY;
+}
+function curPay() {
+  const list = payMethods();
+  return list.find(p => p.id === form.pay) || list[0];
+}
+function payNoteHtml() {
+  const p = curPay();
+  if (!p) return '';
+  const bits = [p.detail, p.note].filter(Boolean);
+  return bits.length ? `<div class="pay-note">${bits.join(' · ')}</div>` : '';
+}
 
 /* ---------- brand ---------- */
 function applyTheme() {
@@ -655,11 +676,12 @@ function renderSheet() {
       </select>
     </div>
 
-    <div class="payline">
-      <span>الدفع</span>
-      ${form.pay === 'online' && R.payment.onlineUrl
-        ? `<b>دفع أونلاين</b><button type="button" id="paySwitch">خلّيها كاش</button>`
-        : `<b>كاش عند التسليم</b>${R.payment.onlineUrl ? `<button type="button" id="paySwitch">ادفع أونلاين</button>` : ''}`}
+    <div class="field">
+      <label>طريقة الدفع</label>
+      <div class="paychips">
+        ${payMethods().map(p => `<button type="button" class="pchip ${form.pay === p.id ? 'on' : ''}" data-pay="${p.id}">${p.name}</button>`).join('')}
+      </div>
+      ${payNoteHtml()}
     </div>
 
     <div class="field">
@@ -751,12 +773,11 @@ function bindSheet() {
   });
   const send = $('#sendBtn');
   if (send) send.addEventListener('click', () => { if (validate()) sendOrder(); });
-  const paySwitch = $('#paySwitch');
-  if (paySwitch) paySwitch.addEventListener('click', () => {
-    form.pay = form.pay === 'online' ? 'cash' : 'online';
+  document.querySelectorAll('[data-pay]').forEach(b => b.addEventListener('click', () => {
+    form.pay = b.dataset.pay;
     store.set('form', form);
     renderSheet();
-  });
+  }));
 }
 
 function validate() {
@@ -789,7 +810,9 @@ function buildOrder() {
     phone: (form.phone || '').trim(),
     address: form.type === 'delivery' ? (form.address || '').trim() : '',
     note: (form.note || '').trim(),
-    pay: form.pay === 'online' ? 'online' : 'cash',
+    pay: form.pay,
+    payName: (curPay() || {}).name || 'كاش عند التسليم',
+    payInfo: [(curPay() || {}).detail, (curPay() || {}).note].filter(Boolean).join(' · '),
     items: cart.map(l => ({ n: itemById(l.id).name, q: l.qty, p: l.unit * l.qty, o: l.opts.map(o => o.name) })),
     sub: t.sub, fee: t.fee, total: t.total
   };
@@ -819,7 +842,7 @@ function orderText(o) {
   L.push('الاسم: ' + o.name);
   L.push('الموبايل: ' + o.phone);
   if (o.note) L.push('ملاحظات: ' + o.note);
-  L.push('الدفع: ' + (o.pay === 'online' ? 'أونلاين' : 'كاش عند التسليم'));
+  L.push('الدفع: ' + (o.payName || (o.pay === 'online' ? 'أونلاين' : 'كاش عند التسليم')) + (o.payInfo ? ' — ' + o.payInfo : ''));
   L.push('');
   L.push('سجل الأوردر عند المطعم: ' + orderLogUrl());
   return L.join('\n');
@@ -900,6 +923,7 @@ function applyCfg(cfg) {
   initSel();
   cart = cart.filter(l => itemById(l.id));
   store.set('cart', cart);
+  if (!payMethods().some(p => p.id === form.pay)) { form.pay = payMethods()[0].id; store.set('form', form); }
   if (!(R.zones || []).some(z => z.name === form.zone)) {
     form.zone = (R.zones && R.zones[0] && R.zones[0].name) || '';
     store.set('form', form);
