@@ -2727,8 +2727,7 @@ async function brandCardCanvas(t) {
   g.textAlign = 'center'; g.textBaseline = 'alphabetic';
   const mark = b.card ? await loadImg(b.card) : null;
   if (mark) {
-    const w0 = 430, sc = w0 / mark.width, h0 = mark.height * sc;
-    g.drawImage(mark, (W - w0) / 2, 59, w0, h0);
+    g.drawImage(mark, (W - 430) / 2, 59, 430, 429);
   }
   if (b.ar) {
     g.fillStyle = '#c6a66a';
@@ -2736,10 +2735,10 @@ async function brandCardCanvas(t) {
     g.font = '600 ' + afs + 'px Messiri, "Noto Naskh Arabic", serif';
     let am = g.measureText(b.ar);
     let ah = (am.actualBoundingBoxAscent || afs * .7) + (am.actualBoundingBoxDescent || afs * .2);
-    if (ah > 0) { afs = Math.round(afs * 96 / ah); g.font = '600 ' + afs + 'px Messiri, "Noto Naskh Arabic", serif'; am = g.measureText(b.ar); }
+    if (ah > 0) { afs = Math.round(afs * 89 / ah); g.font = '600 ' + afs + 'px Messiri, "Noto Naskh Arabic", serif'; am = g.measureText(b.ar); }
     if (am.width > W - 220) { afs = Math.round(afs * (W - 220) / am.width); g.font = '600 ' + afs + 'px Messiri, "Noto Naskh Arabic", serif'; am = g.measureText(b.ar); }
     const aAsc = am.actualBoundingBoxAscent || afs * .7, aDesc = am.actualBoundingBoxDescent || afs * .2;
-    g.fillText(b.ar, W / 2, 558 + (96 - (aAsc + aDesc)) / 2 + aAsc);
+    g.fillText(b.ar, W / 2, 558 + (89 - (aAsc + aDesc)) / 2 + aAsc);
   }
   const label = cardLabel(t.name) || '—';
   g.fillStyle = '#c6a66a';
@@ -2769,7 +2768,7 @@ async function brandCardCanvas(t) {
   }
   if (b.sub) {
     g.fillStyle = '#8c7c5e';
-    spaced(b.sub, W / 2, 1445, 16, 6, '400', '"CZ Serif", Georgia, serif');
+    spaced(b.sub, W / 2, 1445, 16, 4.5, '400', '"CZ Serif", Georgia, serif');
   }
   return c;
 }
