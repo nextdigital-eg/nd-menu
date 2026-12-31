@@ -99,6 +99,7 @@ padding:10px 18px;border-radius:999px;font-weight:800;opacity:0;transition:.25s;
     <button class="tab" data-t="stock">المخزون</button>
     <button class="tab" data-t="staff">الموظفين</button>
     <button class="tab" data-t="items">الأصناف</button>
+    <button class="tab" data-t="brand">بيانات المحل</button>
     <button class="tab" data-t="customers">العملاء</button>
     <button class="tab" data-t="reports">التقارير</button>
   </div>
@@ -2587,6 +2588,7 @@ function view() {
   if (tab === 'reports') return vReports();
   if (tab === 'customers') return vCustomers();
   if (tab === 'items') return vItems();
+  if (tab === 'brand') return vBrand();
   return '';
 }
 
@@ -2652,7 +2654,7 @@ function areaName(id) { const a = (ops.areas || []).find(x => x.id === id); retu
 function menuBase() { return location.href.replace(/[^\/]*$/, ''); }
 const nmNorm = s => String(s == null ? '' : s).replace(/[٠-٩]/g, d => '0123456789'['٠١٢٣٤٥٦٧٨٩'.indexOf(d)]).replace(/^\s*طاولة\s*/, '').replace(/\s+/g, ' ').trim().toLowerCase();
 function dupIn(list, name, exceptId) { const k = nmNorm(name); return (list || []).some(x => x.id !== exceptId && nmNorm(x.name) === k); }
-function tableUrl(t) { return menuBase() + '?slug=' + encodeURIComponent(slug) + '&table=' + encodeURIComponent(t.name) + '&area=' + encodeURIComponent(t.area || ''); }
+function tableUrl(t) { return menuBase() + '?slug=' + encodeURIComponent(slug) + '&table=' + encodeURIComponent(t.name) + '&area=' + encodeURIComponent(areaName(t.area) || t.area || ''); }
 function qrCanvas(text, px) {
   const q = qrcode(0, 'M'); q.addData(text); q.make();
   const n = q.getModuleCount();
@@ -3269,6 +3271,19 @@ async function saveCfg(msg) {
   else toast((r && r.error) || 'مش اتحفظ');
   return r;
 }
+function vBrand() {
+  const c = cfgFull || {};
+  const f = (id, label, val, ph, type) => '<label class="muted" style="font-size:12px">' + label + '</label>' +
+    '<input id="' + id + '" type="' + (type || 'text') + '" value="' + esc(val || '') + '" placeholder="' + (ph || '') + '" style="margin:4px 0 10px">';
+  return '<div class="card"><h2>بيانات المحل</h2>' +
+    '<p class="muted" style="margin:0 0 12px">البيانات دي بتظهر في صفحة المنيو وفي كارت الطاولة. أي تعديل بيتحفظ على السيرفر وبيظهر على المنيو على طول.</p>' +
+    f('bName', 'اسم المحل', c.name, 'سكيتو كافيه') +
+    f('bTag', 'السطر اللي تحت الاسم', c.tagline, 'كافيه وشيشة · دريم جولد، سيدي جابر') +
+    f('bAddr', 'العنوان', c.address, 'الشارع، الحي، المدينة') +
+    f('bHours', 'المواعيد', c.hours, 'فاتح ٢٤ ساعة، طول الأسبوع') +
+    f('bWa', 'رقم الواتساب (بكود الدولة من غير +)', c.whatsapp, '201022212411', 'tel') +
+    '<div class="row"><button class="btn" id="bSave" style="flex:1">حفظ البيانات</button></div></div>';
+}
 function itemSheet(item, catId) {
   const isNew = !item;
   const it = item || { id: newId('it'), cat: catId || ((cfgFull.categories || [])[0] || {}).id, name: '', price: 0, desc: '', img: '', options: [] };
@@ -3416,6 +3431,20 @@ async function render() {
 }
 
 function bind() {
+  const bSave = $('#bSave');
+  if (bSave) bSave.onclick = async () => {
+    const gv = id => (($(id) && $(id).value || '').trim());
+    const name = gv('#bName');
+    if (!name) return toast('اكتب اسم المحل');
+    const wa = gv('#bWa').replace(/[^0-9]/g, '');
+    if (wa && wa.length < 8) return toast('رقم الواتساب لازم يكون بالكود الدولي');
+    cfgFull.name = name;
+    cfgFull.tagline = gv('#bTag');
+    cfgFull.address = gv('#bAddr');
+    cfgFull.hours = gv('#bHours');
+    cfgFull.whatsapp = wa;
+    await saveCfg('بيانات المحل اتحفظت');
+  };
   const paySaveBtn = $('#paySave');
   if (paySaveBtn) paySaveBtn.onclick = async () => {
     cfgFull.payNumber = ($('#payNum').value || '').trim();
@@ -3579,6 +3608,7 @@ function bind() {
 
 /* ============ التشغيل ============ */
 async function boot() {
+  const tb0 = document.querySelector('.tabs'); if (tb0) tb0.style.display = '';
   if (!slug) { $('#app').innerHTML = '<div class="card"><h2>محتاج رابط المطعم</h2><p class="muted">افتح الصفحة بـ ?slug=sketo</p></div>'; return; }
   try { await loadOps(); await loadOrders(); await loadMenu(); } catch (e) { if (String(e.message) === '401') return; }
   applyRole(); render();
@@ -3599,7 +3629,7 @@ function applyRole() {
     ? 'طاولات · مطبخ · مخزون · عملاء · تقارير'
     : 'تيك أواي · دليفري · مطبخ · مخزون · عملاء · تقارير';
   document.querySelectorAll('.tab').forEach(t => {
-    const mgrOnly = ['stock', 'staff', 'reports', 'customers', 'items'].includes(t.dataset.t);
+    const mgrOnly = ['stock', 'staff', 'reports', 'customers', 'items', 'brand'].includes(t.dataset.t);
     const noTables = t.dataset.t === 'tables' && !hasTables;   // مطعم تيك أواي/دليفري بس
     const hasDelivery = (cfgFull.zones || []).some(z => z && z.name); // التوصيل متاح فعلًا في المنيو؟
     const noDelivery = t.dataset.t === 'delivery' && !hasDelivery;
