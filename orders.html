@@ -146,6 +146,7 @@ async function pull() {
       const local = {};
       orders.forEach(o => { local[o.id] = o; });
       pending.forEach(p => { if (local[p.id]) local[p.id].status = p.status; });
+      alertNew(server);
       orders = server.map(o => {
         const l = local[o.id];
         if (l && l.status !== o.status && pending.some(p => p.id === o.id)) return Object.assign({}, o, { status: l.status });
@@ -200,6 +201,48 @@ function applyTheme() {
 
 applyTheme();
 
+
+/* ---------- صوت + عداد في العنوان ---------- */
+let audioCtx = null, seenIds = new Set(), firstLoad = true;
+function unlockAudio() {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+  } catch (e) {}
+}
+document.addEventListener('click', unlockAudio, { once: true });
+document.addEventListener('touchstart', unlockAudio, { once: true });
+
+function beep(times = 2) {
+  if (!audioCtx) return;
+  for (let i = 0; i < times; i++) {
+    const t = audioCtx.currentTime + i * 0.28;
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(880, t);
+    o.frequency.setValueAtTime(1180, t + 0.12);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.35, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(t); o.stop(t + 0.24);
+  }
+  if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
+}
+
+function alertNew(list) {
+  const fresh = list.filter(o => !seenIds.has(o.id));
+  list.forEach(o => seenIds.add(o.id));
+  if (firstLoad) { firstLoad = false; return; }
+  if (fresh.length) beep(fresh.length > 1 ? 3 : 2);
+}
+
+function updateTitle() {
+  const n = orders.filter(o => o.status === 'new').length;
+  document.title = n ? '(' + n + ') أوردر جديد — سجل الأوردرات' : 'سجل الأوردرات';
+}
+
 /* ---------- رسم ---------- */
 function render() {
   const list = document.getElementById('list');
@@ -245,6 +288,7 @@ function render() {
   document.getElementById('sSales').textContent = money(todays.reduce((s, o) => s + Number(o.total || 0), 0));
   document.getElementById('sNew').textContent = orders.filter(o => o.status === 'new').length;
   document.getElementById('rname').textContent = '· ' + restName;
+  updateTitle();
   const st = document.getElementById('syncState');
   if (st) {
     if (!key) st.textContent = 'السجل مش متوصل — افتح اللينك اللي فيه مفتاح المطعم';
