@@ -309,8 +309,10 @@ const DINE = (() => {
   const u = new URLSearchParams(location.search);
   const t = (u.get('table') || '').trim();
   if (!t) return null;
-  return { table: t.slice(0, 6), area: (u.get('area') || '').trim().slice(0, 40) };
+  return { table: t.slice(0, 24), area: (u.get('area') || '').trim().slice(0, 40) };
 })();
+// اسم الطاولة من غير كلمة «طاولة» في الأول (عشان مايتكررش)
+const tName = s => String(s || '').replace(/^\s*طاولة\s*/, '').trim();
 if (DINE) { form.type = 'dinein'; form.zone = ''; form.address = ''; store.set('form', form); }
 let sent = false;
 
@@ -742,7 +744,7 @@ function renderSheet() {
 
     <div class="totals">
       <div class="trow"><span>المجموع</span><span>${money(t.sub)}</span></div>
-      <div class="trow"><span>${form.type === 'delivery' ? 'التوصيل' + (form.zone ? ' — ' + form.zone : '') : (form.type === 'dinein' ? 'على الطاولة' + (DINE ? ' ' + DINE.table : '') : 'استلام من الفرع')}</span>
+      <div class="trow"><span>${form.type === 'delivery' ? 'التوصيل' + (form.zone ? ' — ' + form.zone : '') : (form.type === 'dinein' ? 'على الطاولة' + (DINE ? ' ' + tName(DINE.table) : '') : 'استلام من الفرع')}</span>
         <span>${form.type === 'delivery' ? money(t.fee) : 'بدون رسوم'}</span></div>
       <div class="trow total"><span>الإجمالي</span><span class="v">${money(t.total)}</span></div>
       ${form.type === 'delivery' && t.sub < R.minOrder ? `<p class="hint bad">أقل قيمة للتوصيل ${money(R.minOrder)} — زوّد ${money(R.minOrder - t.sub)} أو اختار استلام.</p>` : ''}
@@ -768,7 +770,7 @@ function renderFields() {
     <div class="err" id="err-phone">اكتب رقم موبايل صحيح.</div></div>`;
 
   if (form.type === 'dinein') {
-    html += `<div class="pickup-note">${DINE ? (DINE.area ? DINE.area + ' — ' : '') + 'طاولة ' + DINE.table : 'اختار الطاولة من الكود اللي على الطاولة.'}</div>`;
+    html += `<div class="pickup-note">${DINE ? (DINE.area ? DINE.area + ' — ' : '') + 'طاولة ' + tName(DINE.table) : 'اختار الطاولة من الكود اللي على الطاولة.'}</div>`;
   } else if (form.type === 'delivery') {
     html += `<div class="field"><label for="f-zone">منطقة التوصيل</label>
       <select id="f-zone">
