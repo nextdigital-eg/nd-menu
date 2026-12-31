@@ -347,7 +347,7 @@ function printTableCards() {
     'img{width:32mm;height:32mm;background:#fff;padding:1mm;border-radius:2mm}' +
     '.hint{font-size:2.9mm;color:#c9d3c9}.area{font-size:2.6mm;color:#8fa39a}' +
     '@media print{.card{border-color:#bbb}}</style></head><body><div class="grid">' + cards + '</div>' +
-    '<script>window.onload=function(){setTimeout(function(){window.print()},900)}<\/script></body></html>');
+    '<script>window.onload=function(){if(location.hash!=="#noprint")setTimeout(function(){window.print()},900)}<\/script></body></html>');
   w.document.close();
 }
 function vTables() {
