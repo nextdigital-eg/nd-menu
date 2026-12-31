@@ -2798,8 +2798,8 @@ async function brandCardBackCanvas(t) {
   };
   g.textAlign = 'center'; g.textBaseline = 'alphabetic';
   const crest = await loadImg(b.crest || 'crest-plain.png');
-  const sw = 640, sy = 120, sx = (W - sw) / 2;
-  let sh = sw * 735 / 575;
+  const sw = 770, sy = 58, sx = (W - sw) / 2;
+  let sh = sw * 739 / 595;
   if (crest && crest.width) {
     sh = sw * crest.height / crest.width;
     const r = 24;
@@ -2813,27 +2813,27 @@ async function brandCardBackCanvas(t) {
     g.restore();
   }
   const label = cardLabel(t.name) || '—';
-  let fs = 190;
+  let fs = 500;
   const setF = () => { g.font = '400 ' + fs + 'px "CZ Serif", Georgia, serif'; };
   setF();
   let m = g.measureText(label);
-  while (fs > 60 && m.width > sw * 0.5) { fs -= 6; setF(); m = g.measureText(label); }
+  while (fs > 120 && m.width > sw * 0.52) { fs -= 10; setF(); m = g.measureText(label); }
   const asc = m.actualBoundingBoxAscent || fs * .7, desc = m.actualBoundingBoxDescent || fs * .2;
-  const ncx = sx + (512 - 225) * (sw / 575);
-  const ncy = sy + (455 - 80) * (sh / 735);
+  const ncx = sx + (512 - 215) * (sw / 595);
+  const ncy = sy + (450 - 70) * (sh / 739);
   g.fillStyle = '#c6a66a';
   g.fillText(label, ncx, ncy + (asc - desc) / 2);
-  if (b.backEn) { g.fillStyle = '#c6a66a'; spaced(b.backEn, W / 2, sy + sh + 54, 34, 8, '400', '"CZ Serif", Georgia, serif'); }
+  if (b.backEn) { g.fillStyle = '#c6a66a'; spaced(b.backEn, W / 2, sy + sh + 72, 32, 8, '400', '"CZ Serif", Georgia, serif'); }
   if (b.ar) {
     g.fillStyle = '#c6a66a';
-    let afs = 92;
+    let afs = 76;
     g.font = '600 ' + afs + 'px Messiri, "Noto Naskh Arabic", serif';
     let am = g.measureText(b.ar);
     if (am.width > W - 260) { afs = Math.round(afs * (W - 260) / am.width); g.font = '600 ' + afs + 'px Messiri, "Noto Naskh Arabic", serif'; am = g.measureText(b.ar); }
-    g.fillText(b.ar, W / 2, 1105);
+    g.fillText(b.ar, W / 2, 1190);
   }
-  g.strokeStyle = 'rgba(198,166,106,.45)'; g.lineWidth = 1; g.beginPath(); g.moveTo(325, H - 165 + .5); g.lineTo(726, H - 165 + .5); g.stroke();
-  if (b.sub) { g.fillStyle = '#8c7c5e'; spaced(b.sub, W / 2, H - 133, 17, 5, '400', '"CZ Serif", Georgia, serif'); }
+  g.strokeStyle = 'rgba(198,166,106,.45)'; g.lineWidth = 1; g.beginPath(); g.moveTo(325, H - 205 + .5); g.lineTo(726, H - 205 + .5); g.stroke();
+  if (b.sub) { g.fillStyle = '#8c7c5e'; spaced(b.sub, W / 2, H - 148, 16, 5, '400', '"CZ Serif", Georgia, serif'); }
   return c;
 }
 async function pickCardImage() {
