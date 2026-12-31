@@ -2644,6 +2644,9 @@ function vDelivery() {
 function areaName(id) { const a = (ops.areas || []).find(x => x.id === id); return a ? a.name : ''; }
 
 function menuBase() { return location.href.replace(/[^\/]*$/, ''); }
+// منع تكرار أسماء الطاولات والمناطق (مقارنة مرنة: مسافات + أرقام عربي/إنجليزي + كلمة «طاولة»)
+const nmNorm = s => String(s == null ? '' : s).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/^\s*طاولة\s*/, '').replace(/\s+/g, ' ').trim().toLowerCase();
+function dupIn(list, name, exceptId) { const k = nmNorm(name); return (list || []).some(x => x.id !== exceptId && nmNorm(x.name) === k); }
 function tableUrl(t) {
   return menuBase() + '?slug=' + encodeURIComponent(slug) + '&table=' + encodeURIComponent(t.name) + '&area=' + encodeURIComponent(t.area || '');
 }
@@ -3235,6 +3238,7 @@ function bind() {
   const addArea = $('#addArea');
   if (addArea) addArea.onclick = async () => {
     const name = prompt('اسم المنطقة'); if (!name) return;
+    if (dupIn(ops.areas, name)) return toast('في منطقة اسمها «' + name.trim() + '» بالفعل — اختار اسم تاني');
     ops.areas = (ops.areas || []).concat([{ id: uid('a'), name }]);
     await apiPut('/ops', { ops: { areas: ops.areas } }); toast('اتضافت'); render();
   };
@@ -3242,6 +3246,7 @@ function bind() {
   if (addTable) addTable.onclick = async () => {
     if (!(ops.areas || []).length) return toast('ضيف منطقة الأول');
     const name = prompt('رقم/اسم الطاولة'); if (!name) return;
+    if (dupIn(ops.tables, name)) return toast('في طاولة اسمها «' + name.trim() + '» بالفعل — الاسم لازم يكون مختلف');
     const area = prompt('كود المنطقة: ' + ops.areas.map(a => a.id + '=' + a.name).join(' | '), ops.areas[0].id) || ops.areas[0].id;
     const seats = Number(prompt('عدد الكراسي', '4') || 4);
     ops.tables = (ops.tables || []).concat([{ id: uid('t'), name, area, seats }]);
