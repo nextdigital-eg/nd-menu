@@ -259,6 +259,15 @@ body.sheet-open .toast.on{transform:translate(-50%,0)}
 .stp:active{transform:scale(.96)}
 .stp-n{font-weight:800;font-size:16px;color:var(--gold);min-width:26px;text-align:center}
 .send-btn.off{background:#2a3a32;color:#8fa39a;box-shadow:none;cursor:not-allowed}
+
+.lockwrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+.lockcard{max-width:420px;width:100%;text-align:center;background:rgba(255,255,255,.03);border:1px solid rgba(201,162,74,.28);
+  border-radius:22px;padding:30px 22px;box-shadow:0 20px 50px rgba(0,0,0,.45)}
+.lockcard h1{font-size:22px;margin:14px 0 6px}
+.lockmsg{color:var(--gold);font-weight:800;font-size:17px;margin:0 0 10px}
+.locksub{color:#9fb0a8;font-size:14px;line-height:1.9;margin:0}
+.lockbtn{display:inline-block;margin-top:18px;background:var(--gold);color:#141a17;text-decoration:none;
+  font-weight:800;border-radius:14px;padding:12px 22px}
 </style>
 </head>
 <body>
@@ -472,7 +481,7 @@ let LIC = { state: 'active', until: null, daysLeft: null, phone: '' };
 const licExpired = () => !!(LIC && LIC.state === 'expired');
 async function loadLicense() {
   try {
-    if (!R.api || !R.slug) return;
+    if (!R.api || !R.slug || document.body.classList.contains('locked')) return;
     const r = await fetch(R.api + '/license?slug=' + encodeURIComponent(R.slug) + '&t=' + Date.now(), { cache: 'no-store' });
     const j = await r.json();
     const prev = LIC.state;
@@ -484,12 +493,27 @@ async function loadLicense() {
   } catch (e) { /* النت قطع — منقفلش المنيو */ }
 }
 
+function renderLocked(info) {
+  const name = (info && info.name) || R.name || '';
+  const phone = (info && info.phone) || R.phone || R.whatsapp || '';
+  document.body.classList.add('locked');
+  document.body.innerHTML = `<div class="lockwrap"><div class="lockcard">
+    ${(R.logoMark || R.logo) ? `<img src="${R.logoMark || R.logo}" alt="" style="width:76px;height:76px;object-fit:contain;opacity:.9">` : ''}
+    <h1>${name}</h1>
+    <p class="lockmsg">الخدمة متوقفة مؤقتًا</p>
+    <p class="locksub">المنيو مش متاح دلوقتي. لو محتاج تطلب أو تعرف المواعيد، كلّم المحل${phone ? ' على ' + phone : ''}.</p>
+    ${phone ? `<a class="lockbtn" href="tel:${phone}">اتصل بالمحل</a>` : ''}
+  </div></div>`;
+}
+
 async function syncMenu() {
+  if (document.body.classList.contains('locked')) return;
   if (syncing) return;
   syncing = true;
   try {
     const r = await fetch(R.api + '/menu?slug=' + encodeURIComponent(R.slug) + '&t=' + Date.now(), { cache: 'no-store' });
     const j = await r.json();
+    if (j && j.locked) { renderLocked(j); return; }
     const cfg = j.cfg || j;
     if (!cfg || !Array.isArray(cfg.items)) return;
     const items = cfg.items.map(it => Object.assign({}, it, { options: it.options || [] }));
