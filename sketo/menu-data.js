@@ -1,13 +1,13 @@
 /* سكيتو كافيه — نسخة احتياطية محلية */
 const RESTAURANT = {
+  "slug": "sketo",
   "name": "سكيتو كافيه",
   "tagline": "كافيه وشيشة — دريم جولد، سيدي جابر",
   "about": "كافيه في كمبوند دريم جولد على شارع النصر — قهوة على الأصول، مشروبات باردة، حلويات وشيشة. فاتح ٢٤ ساعة.",
-  "logo": "",
-  "cover": "photos/cafe-interior-1.jpg",
+  "logo": "https://nextdigital-eg.github.io/nd-menu/sketo/crest-lockup.webp",
+  "cover": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/latte-01.jpg",
   "address": "كمبوند دريم جولد، شارع النصر (عادل أبو زهرة)، عزبة النزهة، سيدي جابر، الإسكندرية",
   "hours": "فاتح ٢٤ ساعة، طول الأسبوع",
-  "slug": "sketo",
   "api": "https://nd-menu-api.wageb-eg.workers.dev",
   "whatsapp": "201022212411",
   "phone": "01022212411",
@@ -42,19 +42,14 @@ const RESTAURANT = {
   },
   "categories": [
     {
+      "id": "hot",
+      "name": "مشروبات ساخنة",
+      "short": "ساخن"
+    },
+    {
       "id": "coffee",
       "name": "قهوة",
       "short": "قهوة"
-    },
-    {
-      "id": "espresso",
-      "name": "إسبريسو",
-      "short": "إسبريسو"
-    },
-    {
-      "id": "cortado",
-      "name": "كورتادو",
-      "short": "كورتادو"
     },
     {
       "id": "iced",
@@ -62,39 +57,19 @@ const RESTAURANT = {
       "short": "آيس"
     },
     {
-      "id": "chocolate",
-      "name": "شوكولاتة",
-      "short": "شوكولاتة"
-    },
-    {
-      "id": "hot",
-      "name": "مشروبات ساخنة",
-      "short": "ساخن"
-    },
-    {
-      "id": "cockatiel",
-      "name": "كوكاتيل",
-      "short": "كوكاتيل"
-    },
-    {
-      "id": "frappe",
-      "name": "فرابيتشينو",
-      "short": "فراب"
+      "id": "cocktail",
+      "name": "كوكتيل وفراب",
+      "short": "كوكتيل"
     },
     {
       "id": "fresh",
-      "name": "فريش",
-      "short": "فريش"
+      "name": "عصائر طبيعية",
+      "short": "عصائر"
     },
     {
-      "id": "noodles-milk",
-      "name": "نودلز لبن",
-      "short": "نودلز"
-    },
-    {
-      "id": "fresh-milk",
-      "name": "لبن فريش",
-      "short": "لبن"
+      "id": "milkshake",
+      "name": "ميلك شيك",
+      "short": "ميلك"
     },
     {
       "id": "smoothies",
@@ -112,6 +87,26 @@ const RESTAURANT = {
       "short": "شيشة"
     },
     {
+      "id": "meat",
+      "name": "ركن اللحوم",
+      "short": "لحوم"
+    },
+    {
+      "id": "shaabi",
+      "name": "ركن الشعب",
+      "short": "شعب"
+    },
+    {
+      "id": "roqan",
+      "name": "ركن الروقان",
+      "short": "روقان"
+    },
+    {
+      "id": "plates",
+      "name": "أطباق",
+      "short": "أطباق"
+    },
+    {
       "id": "extras",
       "name": "إضافات",
       "short": "إضافات"
@@ -124,16 +119,16 @@ const RESTAURANT = {
       "name": "قهوة تركي",
       "price": 28,
       "desc": "تركي أصلي على الأصول.",
-      "img": "photos/coffee-cup-1.jpg",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/tcup-01.jpg.webp",
       "options": []
     },
     {
       "id": "coffee-2",
       "cat": "coffee",
-      "name": "تركي محوّج",
-      "price": 28,
+      "name": "تركي محوج",
+      "price": 30,
       "desc": "بنكهة الهيل والقرنفل.",
-      "img": "photos/coffee-cup-2.jpg",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/tcup-02.jpg.webp",
       "options": []
     },
     {
@@ -142,7 +137,7 @@ const RESTAURANT = {
       "name": "قهوة دوبل",
       "price": 35,
       "desc": "جرعة مضاعفة من النكهة.",
-      "img": "photos/coffee-cup-3.jpg",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/tcup-01.jpg.webp",
       "options": []
     },
     {
@@ -151,7 +146,7 @@ const RESTAURANT = {
       "name": "قهوة فرنساوي",
       "price": 30,
       "desc": "ناعمة ومتوازنة.",
-      "img": "photos/espresso-1.jpg",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/espresso-01.jpg.webp",
       "options": []
     },
     {
@@ -160,7 +155,7 @@ const RESTAURANT = {
       "name": "قهوة بندق",
       "price": 40,
       "desc": "بنكهة البندق المحمص.",
-      "img": "photos/mocha-1.jpg",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/espresso-02.jpg.webp",
       "options": []
     },
     {
@@ -169,403 +164,187 @@ const RESTAURANT = {
       "name": "قهوة نوتيلا",
       "price": 40,
       "desc": "غنية بطعم النوتيلا.",
-      "img": "photos/coffee-cup-1.jpg",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/mocha-01.jpg.webp",
       "options": []
     },
     {
       "id": "espresso-1",
-      "cat": "espresso",
-      "name": "اسبريسو S",
+      "cat": "coffee",
+      "name": "سبريسو S",
       "price": 40,
       "desc": "جرعة سنجل قوية.",
-      "img": "photos/espresso-1.jpg",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/espresso-03.jpg.webp",
       "options": []
     },
     {
       "id": "espresso-2",
-      "cat": "espresso",
-      "name": "اسبريسو D",
+      "cat": "coffee",
+      "name": "سبريسو D",
       "price": 45,
       "desc": "جرعة دوبل مركّزة.",
-      "img": "photos/espresso-2.jpg",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/espresso-01.jpg.webp",
       "options": []
     },
     {
       "id": "espresso-3",
-      "cat": "espresso",
-      "name": "ماكياتو S",
+      "cat": "coffee",
+      "name": "مكياتو S",
       "price": 50,
       "desc": "اسبريسو مع لمسة فوم.",
-      "img": "photos/espresso-3.jpg",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/cortado-01.jpg.webp",
       "options": []
     },
     {
       "id": "espresso-4",
-      "cat": "espresso",
-      "name": "ماكياتو D",
+      "cat": "coffee",
+      "name": "مكياتو D",
       "price": 60,
       "desc": "دوبل ماكياتو كريمي.",
-      "img": "photos/latte-art-1.jpg",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/cortado-02.jpg.webp",
       "options": []
     },
     {
       "id": "espresso-5",
-      "cat": "espresso",
+      "cat": "coffee",
       "name": "لاتيه",
       "price": 50,
       "desc": "حليب مبخّر ناعم.",
-      "img": "photos/espresso-1.jpg",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/latte-01.jpg.webp",
       "options": []
     },
     {
       "id": "espresso-6",
-      "cat": "espresso",
+      "cat": "coffee",
       "name": "موكا",
       "price": 50,
       "desc": "اسبريسو وشوكولاتة وحليب.",
-      "img": "photos/espresso-2.jpg",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/mocha-02.jpg.webp",
       "options": []
     },
     {
       "id": "espresso-7",
-      "cat": "espresso",
+      "cat": "coffee",
       "name": "موكا نوتيلا",
       "price": 50,
       "desc": "موكا بنكهة النوتيلا.",
-      "img": "photos/espresso-3.jpg",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/mocha-03.jpg.webp",
       "options": []
     },
     {
       "id": "espresso-8",
-      "cat": "espresso",
-      "name": "هبانش موكا",
+      "cat": "coffee",
+      "name": "سبانيش موكا",
       "price": 50,
       "desc": "تركيبة موكا خاصة.",
-      "img": "photos/latte-art-1.jpg",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/mocha-01.jpg.webp",
       "options": []
     },
     {
       "id": "espresso-9",
-      "cat": "espresso",
+      "cat": "coffee",
       "name": "كابتشينو",
       "price": 50,
       "desc": "فوم حريري فوق اسبريسو.",
-      "img": "photos/espresso-1.jpg",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/latte-02.jpg.webp",
       "options": []
     },
     {
       "id": "espresso-10",
-      "cat": "espresso",
-      "name": "لات وايت",
+      "cat": "coffee",
+      "name": "فلات وايت",
       "price": 50,
       "desc": "Flat White بقوام مخملي.",
-      "img": "photos/espresso-2.jpg",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/latte-03.jpg.webp",
       "options": []
     },
     {
       "id": "espresso-11",
-      "cat": "espresso",
-      "name": "كافيه",
+      "cat": "coffee",
+      "name": "نسكافيه",
       "price": 40,
       "desc": "قهوة الصباح المثالية.",
-      "img": "photos/espresso-3.jpg",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/espresso-02.jpg.webp",
       "options": []
     },
     {
       "id": "espresso-12",
-      "cat": "espresso",
-      "name": "ر هيد",
+      "cat": "coffee",
+      "name": "هامر هيد",
       "price": 50,
       "desc": "تركيبة المحل الخاصة.",
-      "img": "photos/latte-art-1.jpg",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/espresso-03.jpg.webp",
       "options": []
     },
     {
       "id": "espresso-13",
-      "cat": "espresso",
-      "name": "ريكان كوفي",
+      "cat": "coffee",
+      "name": "امريكان كوفي",
       "price": 50,
       "desc": "قهوة بطابع مميز.",
-      "img": "photos/espresso-1.jpg",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/espresso-01.jpg.webp",
       "options": []
     },
     {
       "id": "espresso-14",
-      "cat": "espresso",
-      "name": "كولا كوفي",
+      "cat": "coffee",
+      "name": "صولا كوفي",
       "price": 55,
       "desc": "قهوة باردة بنكهة الكولا.",
-      "img": "photos/espresso-2.jpg",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/espresso-02.jpg.webp",
       "options": []
     },
     {
       "id": "cortado-1",
-      "cat": "cortado",
+      "cat": "coffee",
       "name": "كورتادو بلاك",
       "price": 40,
       "desc": "كورتادو سادة.",
-      "img": "photos/latte-art-1.jpg",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/cortado-03.jpg.webp",
       "options": []
     },
     {
       "id": "cortado-2",
-      "cat": "cortado",
+      "cat": "coffee",
       "name": "كورتادو فلات",
       "price": 45,
       "desc": "بقوام Flat ناعم.",
-      "img": "photos/latte-art-2.jpg",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/cortado-01.jpg.webp",
       "options": []
     },
     {
       "id": "cortado-3",
-      "cat": "cortado",
+      "cat": "coffee",
       "name": "كورتادو",
       "price": 50,
       "desc": "اسبريسو متوازن مع حليب.",
-      "img": "photos/latte-art-3.jpg",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/cortado-02.jpg.webp",
       "options": []
     },
     {
       "id": "cortado-4",
-      "cat": "cortado",
+      "cat": "coffee",
       "name": "أفوكادو كوفي",
       "price": 60,
       "desc": "أفوكادو كريمي مع قهوة.",
-      "img": "photos/coffee-cup-2.jpg",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/avocado-01.jpg.webp",
       "options": []
     },
     {
       "id": "cortado-5",
-      "cat": "cortado",
-      "name": "كون بانانا",
+      "cat": "coffee",
+      "name": "كون بانا",
       "price": 60,
       "desc": "قهوة بنكهة الموز.",
-      "img": "photos/latte-art-1.jpg",
-      "options": []
-    },
-    {
-      "id": "iced-1",
-      "cat": "iced",
-      "name": "موهيتو",
-      "price": 50,
-      "desc": "ليمون ونعناع منعش.",
-      "img": "photos/mojito-1.jpg",
-      "options": []
-    },
-    {
-      "id": "iced-2",
-      "cat": "iced",
-      "name": "موهيتو بلو سكاي",
-      "price": 50,
-      "desc": "موهيتو بنكهة البلو.",
-      "img": "photos/mojito-2.jpg",
-      "options": []
-    },
-    {
-      "id": "iced-3",
-      "cat": "iced",
-      "name": "صن شاين",
-      "price": 45,
-      "desc": "مشروب مثلج منعش.",
-      "img": "photos/iced-coffee-3.jpg",
-      "options": []
-    },
-    {
-      "id": "iced-4",
-      "cat": "iced",
-      "name": "شيري كولا",
-      "price": 50,
-      "desc": "كولا بنكهة الكرز.",
-      "img": "photos/frappe-1.jpg",
-      "options": []
-    },
-    {
-      "id": "iced-5",
-      "cat": "iced",
-      "name": "آيس لاتيه",
-      "price": 50,
-      "desc": "لاتيه مثلج كريمي.",
-      "img": "photos/frappe-2.jpg",
-      "options": []
-    },
-    {
-      "id": "iced-6",
-      "cat": "iced",
-      "name": "آيس موكا",
-      "price": 55,
-      "desc": "موكا باردة شوكولاتية.",
-      "img": "photos/iced-coffee-1.jpg",
-      "options": []
-    },
-    {
-      "id": "iced-7",
-      "cat": "iced",
-      "name": "آيس شوكليت",
-      "price": 50,
-      "desc": "شوكولاتة باردة غنية.",
-      "img": "photos/iced-coffee-2.jpg",
-      "options": []
-    },
-    {
-      "id": "iced-8",
-      "cat": "iced",
-      "name": "آيس كوفي",
-      "price": 50,
-      "desc": "قهوة باردة منعشة.",
-      "img": "photos/iced-coffee-3.jpg",
-      "options": []
-    },
-    {
-      "id": "iced-9",
-      "cat": "iced",
-      "name": "آيس كابتشينو",
-      "price": 50,
-      "desc": "كابتشينو مثلج بفوم.",
-      "img": "photos/frappe-1.jpg",
-      "options": []
-    },
-    {
-      "id": "iced-10",
-      "cat": "iced",
-      "name": "آيس نسكافيه",
-      "price": 50,
-      "desc": "نسكافيه مثلج.",
-      "img": "photos/frappe-2.jpg",
-      "options": []
-    },
-    {
-      "id": "iced-11",
-      "cat": "iced",
-      "name": "بيبسي / سفن / جولد / ميراندا",
-      "price": 30,
-      "desc": "مشروبات غازية.",
-      "img": "photos/iced-coffee-1.jpg",
-      "options": []
-    },
-    {
-      "id": "iced-12",
-      "cat": "iced",
-      "name": "دايت",
-      "price": 30,
-      "desc": "صودا دايت.",
-      "img": "photos/iced-coffee-2.jpg",
-      "options": []
-    },
-    {
-      "id": "iced-13",
-      "cat": "iced",
-      "name": "فيروز / بريل",
-      "price": 35,
-      "desc": "مشروبات منعشة.",
-      "img": "photos/iced-coffee-3.jpg",
-      "options": []
-    },
-    {
-      "id": "iced-14",
-      "cat": "iced",
-      "name": "ريد بُل",
-      "price": 25,
-      "desc": "مشروب طاقة.",
-      "img": "photos/frappe-1.jpg",
-      "options": []
-    },
-    {
-      "id": "iced-15",
-      "cat": "iced",
-      "name": "مياه صغيرة",
-      "price": 10,
-      "desc": "مياه معدنية.",
-      "img": "photos/frappe-2.jpg",
-      "options": []
-    },
-    {
-      "id": "chocolate-1",
-      "cat": "chocolate",
-      "name": "هوت نوتيلا",
-      "price": 45,
-      "desc": "شوكولاتة ساخنة بالنوتيلا.",
-      "img": "photos/hot-chocolate-1.jpg",
-      "options": []
-    },
-    {
-      "id": "chocolate-2",
-      "cat": "chocolate",
-      "name": "هوت وايت شوكليت",
-      "price": 45,
-      "desc": "شوكولاتة بيضاء كريمية.",
-      "img": "photos/hot-chocolate-2.jpg",
-      "options": []
-    },
-    {
-      "id": "chocolate-3",
-      "cat": "chocolate",
-      "name": "هوت شوكليت",
-      "price": 45,
-      "desc": "شوكولاتة ساخنة كلاسيك.",
-      "img": "photos/hot-chocolate-3.jpg",
-      "options": []
-    },
-    {
-      "id": "chocolate-4",
-      "cat": "chocolate",
-      "name": "هوت شوكليت جيرسي",
-      "price": 50,
-      "desc": "بحليب الجيرسي الغني.",
-      "img": "photos/mocha-2.jpg",
-      "options": []
-    },
-    {
-      "id": "chocolate-5",
-      "cat": "chocolate",
-      "name": "هوت سيدر",
-      "price": 35,
-      "desc": "مشروب ساخن دافئ.",
-      "img": "photos/mocha-3.jpg",
-      "options": []
-    },
-    {
-      "id": "chocolate-6",
-      "cat": "chocolate",
-      "name": "هوت شوكليت مورو",
-      "price": 50,
-      "desc": "شوكولاتة مورو غنية.",
-      "img": "photos/hot-chocolate-1.jpg",
-      "options": []
-    },
-    {
-      "id": "chocolate-7",
-      "cat": "chocolate",
-      "name": "هوت ستيك رز",
-      "price": 50,
-      "desc": "ستيكرز ساخن كريمي.",
-      "img": "photos/hot-chocolate-2.jpg",
-      "options": []
-    },
-    {
-      "id": "chocolate-8",
-      "cat": "chocolate",
-      "name": "هوت أوريو",
-      "price": 50,
-      "desc": "شوكولاتة بطعم الأوريو.",
-      "img": "photos/hot-chocolate-3.jpg",
-      "options": []
-    },
-    {
-      "id": "chocolate-9",
-      "cat": "chocolate",
-      "name": "هوت شوكليت مارشميلو",
-      "price": 60,
-      "desc": "مع مارشميلو ذائب.",
-      "img": "photos/mocha-2.jpg",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/banana-01.jpg.webp",
       "options": []
     },
     {
       "id": "hot-1",
       "cat": "hot",
-      "name": "شاي باكيت / زردة",
+      "name": "شاي باكيت زردة",
       "price": 15,
       "desc": "شاي كلاسيك.",
-      "img": "photos/tea-cup-1.jpg",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/tea-01.jpg.webp",
       "options": []
     },
     {
@@ -574,7 +353,7 @@ const RESTAURANT = {
       "name": "شاي فواكه",
       "price": 25,
       "desc": "شاي بنكهة الفواكه.",
-      "img": "photos/tea-cup-2.jpg",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/tea-02.jpg.webp",
       "options": []
     },
     {
@@ -583,7 +362,7 @@ const RESTAURANT = {
       "name": "شاي لاتيه",
       "price": 30,
       "desc": "شاي بالحليب الكريمي.",
-      "img": "photos/tea-cup-3.jpg",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/latte-03.jpg.webp",
       "options": []
     },
     {
@@ -592,7 +371,7 @@ const RESTAURANT = {
       "name": "أعشاب",
       "price": 20,
       "desc": "مشروب أعشاب طبيعي.",
-      "img": "photos/hot-chocolate-2.jpg",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/herbal-01.jpg.webp",
       "options": []
     },
     {
@@ -601,7 +380,7 @@ const RESTAURANT = {
       "name": "كوكتيل أعشاب",
       "price": 25,
       "desc": "بلسون / نعناع / كركديه.",
-      "img": "photos/coffee-cup-1.jpg",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/herbal-02.jpg.webp",
       "options": []
     },
     {
@@ -610,16 +389,16 @@ const RESTAURANT = {
       "name": "قرفة / جنزبيل",
       "price": 25,
       "desc": "ساخن بالماء.",
-      "img": "photos/tea-cup-1.jpg",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/herbal-03.jpg.webp",
       "options": []
     },
     {
       "id": "hot-7",
       "cat": "hot",
-      "name": "قرفة / جنزبيل بالحليب",
+      "name": "قرفة / جنزبيل حليب",
       "price": 30,
       "desc": "ساخن بالحليب.",
-      "img": "photos/tea-cup-2.jpg",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/sahlab-02.jpg.webp",
       "options": []
     },
     {
@@ -628,7 +407,7 @@ const RESTAURANT = {
       "name": "كوفي ميكس",
       "price": 25,
       "desc": "قهوة سريعة كريمية.",
-      "img": "photos/tea-cup-3.jpg",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/espresso-01.jpg.webp",
       "options": []
     },
     {
@@ -637,7 +416,7 @@ const RESTAURANT = {
       "name": "فيتامين C",
       "price": 30,
       "desc": "برتقال + ليمون + عسل + قرفة.",
-      "img": "photos/hot-chocolate-2.jpg",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/herbal-01.jpg.webp",
       "options": []
     },
     {
@@ -646,7 +425,7 @@ const RESTAURANT = {
       "name": "سحلب مكسرات",
       "price": 40,
       "desc": "سحلب بالمكسرات.",
-      "img": "photos/coffee-cup-1.jpg",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/sahlab-03.jpg.webp",
       "options": []
     },
     {
@@ -655,7 +434,7 @@ const RESTAURANT = {
       "name": "سحلب فواكه",
       "price": 40,
       "desc": "سحلب بالفواكه.",
-      "img": "photos/tea-cup-1.jpg",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/sahlab-01.jpg.webp",
       "options": []
     },
     {
@@ -664,7 +443,7 @@ const RESTAURANT = {
       "name": "سحلب نوتيلا",
       "price": 40,
       "desc": "سحلب بالنوتيلا.",
-      "img": "photos/tea-cup-2.jpg",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/sahlab-02.jpg.webp",
       "options": []
     },
     {
@@ -673,124 +452,340 @@ const RESTAURANT = {
       "name": "سحلب لوتس",
       "price": 40,
       "desc": "سحلب بنكهة اللوتس.",
-      "img": "photos/tea-cup-3.jpg",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/sahlab-03.jpg.webp",
       "options": []
     },
     {
-      "id": "cockatiel-1",
-      "cat": "cockatiel",
+      "id": "chocolate-1",
+      "cat": "hot",
+      "name": "هوت نوتيلا",
+      "price": 45,
+      "desc": "شوكولاتة ساخنة بالنوتيلا.",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/hotchoc-01.jpg.webp",
+      "options": []
+    },
+    {
+      "id": "chocolate-2",
+      "cat": "hot",
+      "name": "هوت وايت شوكليت",
+      "price": 45,
+      "desc": "شوكولاتة بيضاء كريمية.",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/hotchoc-02.jpg.webp",
+      "options": []
+    },
+    {
+      "id": "chocolate-3",
+      "cat": "hot",
+      "name": "هوت شوكليت",
+      "price": 45,
+      "desc": "شوكولاتة ساخنة كلاسيك.",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/hotchoc-03.jpg.webp",
+      "options": []
+    },
+    {
+      "id": "chocolate-4",
+      "cat": "hot",
+      "name": "هوت شوكليت جيرسي",
+      "price": 50,
+      "desc": "بحليب الجيرسي الغني.",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/hotchoc-01.jpg.webp",
+      "options": []
+    },
+    {
+      "id": "chocolate-5",
+      "cat": "hot",
+      "name": "هوت سيدر",
+      "price": 35,
+      "desc": "مشروب ساخن دافئ.",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/hotchoc-02.jpg.webp",
+      "options": []
+    },
+    {
+      "id": "chocolate-6",
+      "cat": "hot",
+      "name": "هوت شوكليت اوريو",
+      "price": 50,
+      "desc": "شوكولاتة مورو غنية.",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/hotchoc-03.jpg.webp",
+      "options": []
+    },
+    {
+      "id": "chocolate-7",
+      "cat": "hot",
+      "name": "هوت سنيكرز",
+      "price": 50,
+      "desc": "ستيكرز ساخن كريمي.",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/sahlab-01.jpg.webp",
+      "options": []
+    },
+    {
+      "id": "chocolate-8",
+      "cat": "hot",
+      "name": "هوت أوريو",
+      "price": 50,
+      "desc": "شوكولاتة بطعم الأوريو.",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/hotchoc-01.jpg.webp",
+      "options": []
+    },
+    {
+      "id": "chocolate-9",
+      "cat": "hot",
+      "name": "هوت شوكليت مارشميلو",
+      "price": 60,
+      "desc": "مع مارشميلو ذائب.",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/hotchoc-02.jpg.webp",
+      "options": []
+    },
+    {
+      "id": "iced-1",
+      "cat": "iced",
+      "name": "موهيتو",
+      "price": 50,
+      "desc": "ليمون ونعناع منعش.",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/mojito-01.jpg.webp",
+      "options": []
+    },
+    {
+      "id": "iced-2",
+      "cat": "iced",
+      "name": "موهيتو بلو سكاي",
+      "price": 50,
+      "desc": "موهيتو بنكهة البلو.",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/mojito-02.jpg.webp",
+      "options": []
+    },
+    {
+      "id": "iced-3",
+      "cat": "iced",
+      "name": "صن شاين",
+      "price": 45,
+      "desc": "مشروب مثلج منعش.",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/cocktail-01.jpg.webp",
+      "options": []
+    },
+    {
+      "id": "iced-4",
+      "cat": "iced",
+      "name": "شيري كولا",
+      "price": 50,
+      "desc": "كولا بنكهة الكرز.",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/cocktail-02.jpg.webp",
+      "options": []
+    },
+    {
+      "id": "iced-5",
+      "cat": "iced",
+      "name": "آيس لاتيه",
+      "price": 50,
+      "desc": "لاتيه مثلج كريمي.",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/latte-01.jpg.webp",
+      "options": []
+    },
+    {
+      "id": "iced-6",
+      "cat": "iced",
+      "name": "آيس موكا",
+      "price": 55,
+      "desc": "موكا باردة شوكولاتية.",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/mocha-02.jpg.webp",
+      "options": []
+    },
+    {
+      "id": "iced-7",
+      "cat": "iced",
+      "name": "آيس شوكليت",
+      "price": 50,
+      "desc": "شوكولاتة باردة غنية.",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/icedchoc-01.jpg.webp",
+      "options": []
+    },
+    {
+      "id": "iced-8",
+      "cat": "iced",
+      "name": "آيس كوفي",
+      "price": 50,
+      "desc": "قهوة باردة منعشة.",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/iced-01.jpg.webp",
+      "options": []
+    },
+    {
+      "id": "iced-9",
+      "cat": "iced",
+      "name": "آيس كابتشينو",
+      "price": 50,
+      "desc": "كابتشينو مثلج بفوم.",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/latte-02.jpg.webp",
+      "options": []
+    },
+    {
+      "id": "iced-10",
+      "cat": "iced",
+      "name": "آيس نسكافيه",
+      "price": 50,
+      "desc": "نسكافيه مثلج.",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/espresso-03.jpg.webp",
+      "options": []
+    },
+    {
+      "id": "soda-1",
+      "cat": "iced",
+      "name": "مياه غازية",
+      "price": 35,
+      "desc": "بيبسي / سفن / ميرندا",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/cola-01.jpg.webp",
+      "options": []
+    },
+    {
+      "id": "soda-2",
+      "cat": "iced",
+      "name": "دايت",
+      "price": 35,
+      "desc": "صودا دايت.",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/cola-02.jpg.webp",
+      "options": []
+    },
+    {
+      "id": "soda-3",
+      "cat": "iced",
+      "name": "فيروز / بريل",
+      "price": 35,
+      "desc": "مشروبات منعشة.",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/cola-03.jpg.webp",
+      "options": []
+    },
+    {
+      "id": "soda-4",
+      "cat": "iced",
+      "name": "ريد بول",
+      "price": 75,
+      "desc": "",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/energy-01.jpg.webp",
+      "options": []
+    },
+    {
+      "id": "soda-5",
+      "cat": "iced",
+      "name": "مياه صغيرة",
+      "price": 10,
+      "desc": "مياه معدنية.",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/water-01.jpg.webp",
+      "options": []
+    },
+    {
+      "id": "cocktail-1",
+      "cat": "cocktail",
       "name": "زبادي فواكه",
       "price": 50,
       "desc": "زبادي + مانجو + فراولة.",
-      "img": "photos/milkshake-1.jpg",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/yogurt-01.jpg.webp",
       "options": []
     },
     {
-      "id": "cockatiel-2",
-      "cat": "cockatiel",
+      "id": "cocktail-2",
+      "cat": "cocktail",
       "name": "فلوريدا",
       "price": 60,
       "desc": "مانجو + فراولة + جوافة.",
-      "img": "photos/milkshake-2.jpg",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/cocktail-03.jpg.webp",
       "options": []
     },
     {
-      "id": "cockatiel-3",
-      "cat": "cockatiel",
+      "id": "cocktail-3",
+      "cat": "cocktail",
       "name": "هاي ميكس",
       "price": 60,
       "desc": "موز + مانجو + كيوي.",
-      "img": "photos/milkshake-3.jpg",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/shake-01.jpg.webp",
       "options": []
     },
     {
-      "id": "cockatiel-4",
-      "cat": "cockatiel",
+      "id": "cocktail-4",
+      "cat": "cocktail",
       "name": "كازابلانكا",
       "price": 60,
       "desc": "جوافة + كيوي + مانجو + بلو + فانيليا.",
-      "img": "photos/smoothie-1.jpg",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/cocktail-01.jpg.webp",
       "options": []
     },
     {
-      "id": "cockatiel-5",
-      "cat": "cockatiel",
+      "id": "cocktail-5",
+      "cat": "cocktail",
       "name": "باور ميكس",
       "price": 60,
       "desc": "فانيليا + بلح + عسل + حلاوة + لوتس.",
-      "img": "photos/milkshake-1.jpg",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/shake-02.jpg.webp",
       "options": []
     },
     {
-      "id": "cockatiel-6",
-      "cat": "cockatiel",
-      "name": "بيناكولادا",
+      "id": "cocktail-6",
+      "cat": "cocktail",
+      "name": "بينا كولادا",
       "price": 50,
-      "desc": "أناناس + فانيليا + جوز هند.",
-      "img": "photos/milkshake-2.jpg",
+      "desc": "أناناس + فراولة + فانيليا + جوز هند",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/cocktail-02.jpg.webp",
       "options": []
     },
     {
       "id": "frappe-1",
-      "cat": "frappe",
-      "name": "شينو كوفي",
+      "cat": "cocktail",
+      "name": "فرابيتشينو كوفي",
       "price": 50,
       "desc": "فرابتشينو قهوة كريمي.",
-      "img": "photos/frappe-1.jpg",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/frappe-01.jpg.webp",
       "options": []
     },
     {
       "id": "frappe-2",
-      "cat": "frappe",
-      "name": "شينو أوريو",
+      "cat": "cocktail",
+      "name": "فرابيتشينو اوريو",
       "price": 60,
       "desc": "فرابتشينو بالأوريو.",
-      "img": "photos/frappe-2.jpg",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/frappe-02.jpg.webp",
       "options": []
     },
     {
       "id": "frappe-3",
-      "cat": "frappe",
-      "name": "شينو لوتس",
+      "cat": "cocktail",
+      "name": "فرابيتشينو لوتس",
       "price": 50,
       "desc": "فرابتشينو بنكهة اللوتس.",
-      "img": "photos/frappe-3.jpg",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/frappe-03.jpg.webp",
       "options": []
     },
     {
       "id": "frappe-4",
-      "cat": "frappe",
-      "name": "شينو نوتيلا",
+      "cat": "cocktail",
+      "name": "فرابيتشينو نوتيلا",
       "price": 50,
       "desc": "فرابتشينو بالنوتيلا.",
-      "img": "photos/iced-coffee-2.jpg",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/frappe-01.jpg.webp",
       "options": []
     },
     {
       "id": "frappe-5",
-      "cat": "frappe",
-      "name": "شينو كراميل",
+      "cat": "cocktail",
+      "name": "فرابيتشينو كراميل",
       "price": 50,
       "desc": "فرابتشينو بالكراميل.",
-      "img": "photos/frappe-1.jpg",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/frappe-02.jpg.webp",
       "options": []
     },
     {
       "id": "frappe-6",
-      "cat": "frappe",
-      "name": "شينو فسدق",
+      "cat": "cocktail",
+      "name": "فرابيتشينو فسدق",
       "price": 60,
       "desc": "فرابتشينو بالفسدق.",
-      "img": "photos/frappe-2.jpg",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/frappe-03.jpg.webp",
       "options": []
     },
     {
       "id": "frappe-7",
-      "cat": "frappe",
-      "name": "شينو ميكس",
+      "cat": "cocktail",
+      "name": "فرابيتشينو ميكس",
       "price": 60,
       "desc": "خلطة الشيف.",
-      "img": "photos/frappe-3.jpg",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/frappe-01.jpg.webp",
       "options": []
     },
     {
@@ -799,7 +794,7 @@ const RESTAURANT = {
       "name": "ليمون فريش",
       "price": 30,
       "desc": "ليمون طازج منعش.",
-      "img": "photos/fresh-juice-1.jpg",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/lemon-01.jpg.webp",
       "options": []
     },
     {
@@ -808,7 +803,7 @@ const RESTAURANT = {
       "name": "ليمون نعناع",
       "price": 35,
       "desc": "ليمون مع نعناع طازج.",
-      "img": "photos/fresh-juice-2.jpg",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/lemon-02.jpg.webp",
       "options": []
     },
     {
@@ -817,16 +812,16 @@ const RESTAURANT = {
       "name": "ليمون بلو",
       "price": 40,
       "desc": "ليمون بنكهة البلو.",
-      "img": "photos/fresh-juice-3.jpg",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/lemon-03.jpg.webp",
       "options": []
     },
     {
       "id": "fresh-4",
       "cat": "fresh",
       "name": "برتقال فريش",
-      "price": 39,
+      "price": 35,
       "desc": "برتقال طازج.",
-      "img": "photos/smoothie-2.jpg",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/orange-01.jpg.webp",
       "options": []
     },
     {
@@ -835,7 +830,7 @@ const RESTAURANT = {
       "name": "برتقال بلو",
       "price": 40,
       "desc": "برتقال بنكهة البلو.",
-      "img": "photos/fresh-juice-1.jpg",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/orange-02.jpg.webp",
       "options": []
     },
     {
@@ -844,7 +839,7 @@ const RESTAURANT = {
       "name": "زبادي عسل",
       "price": 40,
       "desc": "زبادي مع عسل طبيعي.",
-      "img": "photos/fresh-juice-2.jpg",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/yogurt-02.jpg.webp",
       "options": []
     },
     {
@@ -853,7 +848,7 @@ const RESTAURANT = {
       "name": "فراولة",
       "price": 40,
       "desc": "عصير فراولة طازج.",
-      "img": "photos/fresh-juice-3.jpg",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/strawberry-01.jpg.webp",
       "options": []
     },
     {
@@ -862,16 +857,16 @@ const RESTAURANT = {
       "name": "جوافة",
       "price": 40,
       "desc": "عصير جوافة طازج.",
-      "img": "photos/smoothie-2.jpg",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/guava-01.jpg.webp",
       "options": []
     },
     {
       "id": "fresh-9",
       "cat": "fresh",
       "name": "بلح",
-      "price": 40,
+      "price": 50,
       "desc": "عصير بلح بالحليب.",
-      "img": "photos/fresh-juice-1.jpg",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/dates-01.jpg.webp",
       "options": []
     },
     {
@@ -880,7 +875,7 @@ const RESTAURANT = {
       "name": "رمان",
       "price": 40,
       "desc": "عصير رمان طبيعي.",
-      "img": "photos/fresh-juice-2.jpg",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/pomegranate-01.jpg.webp",
       "options": []
     },
     {
@@ -889,25 +884,25 @@ const RESTAURANT = {
       "name": "بطيخ",
       "price": 40,
       "desc": "عصير بطيخ منعش.",
-      "img": "photos/fresh-juice-3.jpg",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/watermelon-01.jpg.webp",
       "options": []
     },
     {
       "id": "fresh-12",
       "cat": "fresh",
       "name": "كيوي",
-      "price": 40,
+      "price": 50,
       "desc": "عصير كيوي طازج.",
-      "img": "photos/smoothie-2.jpg",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/kiwi-01.jpg.webp",
       "options": []
     },
     {
       "id": "fresh-13",
       "cat": "fresh",
       "name": "مانجو",
-      "price": 40,
+      "price": 45,
       "desc": "مانجو طازجة.",
-      "img": "photos/fresh-juice-1.jpg",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/mango-01.jpg.webp",
       "options": []
     },
     {
@@ -916,7 +911,7 @@ const RESTAURANT = {
       "name": "موز",
       "price": 40,
       "desc": "موز بالحليب.",
-      "img": "photos/fresh-juice-2.jpg",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/banana-02.jpg.webp",
       "options": []
     },
     {
@@ -925,376 +920,511 @@ const RESTAURANT = {
       "name": "عصير مكسرات",
       "price": 50,
       "desc": "كوكتيل مكسرات بالحليب.",
-      "img": "photos/fresh-juice-3.jpg",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/nuts-02.jpg.webp",
       "options": []
     },
     {
-      "id": "noodles-milk-1",
-      "cat": "noodles-milk",
-      "name": "ميلك أوريو",
+      "id": "milkshake-1",
+      "cat": "milkshake",
+      "name": "ميلك اوريو",
       "price": 50,
       "desc": "ميلك شيك بالأوريو.",
-      "img": "photos/milkshake-2.jpg",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/shake-03.jpg.webp",
       "options": []
     },
     {
-      "id": "noodles-milk-2",
-      "cat": "noodles-milk",
+      "id": "milkshake-2",
+      "cat": "milkshake",
       "name": "ميلك لوتس",
       "price": 45,
       "desc": "ميلك شيك باللوتس.",
-      "img": "photos/milkshake-3.jpg",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/shake-01.jpg.webp",
       "options": []
     },
     {
-      "id": "noodles-milk-3",
-      "cat": "noodles-milk",
+      "id": "milkshake-3",
+      "cat": "milkshake",
       "name": "ميلك فسدق",
       "price": 65,
       "desc": "ميلك شيك بالفسدق.",
-      "img": "photos/milkshake-1.jpg",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/shake-02.jpg.webp",
       "options": []
     },
     {
-      "id": "noodles-milk-4",
-      "cat": "noodles-milk",
+      "id": "milkshake-4",
+      "cat": "milkshake",
       "name": "ميلك نوتيلا",
       "price": 45,
       "desc": "ميلك شيك بالنوتيلا.",
-      "img": "photos/milkshake-2.jpg",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/shake-03.jpg.webp",
       "options": []
     },
     {
-      "id": "noodles-milk-5",
-      "cat": "noodles-milk",
-      "name": "ميلك ستيكرز",
+      "id": "milkshake-5",
+      "cat": "milkshake",
+      "name": "ميلك سنيكرز",
       "price": 55,
-      "desc": "ميلك شيك ستيكرز.",
-      "img": "photos/milkshake-3.jpg",
+      "desc": "",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/shake-01.jpg.webp",
       "options": []
     },
     {
-      "id": "noodles-milk-6",
-      "cat": "noodles-milk",
+      "id": "milkshake-6",
+      "cat": "milkshake",
       "name": "ميلك مورو",
       "price": 65,
       "desc": "ميلك شيك مورو.",
-      "img": "photos/milkshake-1.jpg",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/shake-02.jpg.webp",
       "options": []
     },
     {
-      "id": "noodles-milk-7",
-      "cat": "noodles-milk",
+      "id": "milkshake-7",
+      "cat": "milkshake",
       "name": "ميلك جيرسي",
       "price": 60,
       "desc": "بحليب الجيرسي.",
-      "img": "photos/milkshake-2.jpg",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/shake-03.jpg.webp",
       "options": []
     },
     {
-      "id": "noodles-milk-8",
-      "cat": "noodles-milk",
-      "name": "ميلك توينكز",
+      "id": "milkshake-8",
+      "cat": "milkshake",
+      "name": "ميلك تونيكز",
       "price": 55,
-      "desc": "ميلك شيك توينكز.",
-      "img": "photos/milkshake-3.jpg",
+      "desc": "",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/shake-02.jpg.webp",
       "options": []
     },
     {
-      "id": "noodles-milk-9",
-      "cat": "noodles-milk",
-      "name": "ميلك هوهوز",
+      "id": "milkshake-9",
+      "cat": "milkshake",
+      "name": "ميلك هوموز",
       "price": 55,
-      "desc": "ميلك شيك هوهوز.",
-      "img": "photos/milkshake-1.jpg",
+      "desc": "",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/shake-03.jpg.webp",
       "options": []
     },
     {
-      "id": "noodles-milk-10",
-      "cat": "noodles-milk",
+      "id": "milkshake-10",
+      "cat": "milkshake",
       "name": "ميلك كومبو",
       "price": 60,
       "desc": "أوريو + توينكز + نوتيلا + مكسرات.",
-      "img": "photos/milkshake-2.jpg",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/shake-03.jpg.webp",
       "options": []
     },
     {
-      "id": "fresh-milk-1",
-      "cat": "fresh-milk",
+      "id": "freshmilk-1",
+      "cat": "milkshake",
       "name": "ميلك بلوبيري",
       "price": 45,
       "desc": "حليب مع توت أزرق.",
-      "img": "photos/milkshake-3.jpg",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/berries-01.jpg.webp",
       "options": []
     },
     {
-      "id": "fresh-milk-2",
-      "cat": "fresh-milk",
+      "id": "freshmilk-2",
+      "cat": "milkshake",
       "name": "ميلك ليمون نعناع",
       "price": 45,
       "desc": "حليب بليمون ونعناع.",
-      "img": "photos/milkshake-2.jpg",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/lemon-01.jpg.webp",
       "options": []
     },
     {
-      "id": "fresh-milk-3",
-      "cat": "fresh-milk",
-      "name": "ميلك بلو",
+      "id": "freshmilk-3",
+      "cat": "milkshake",
+      "name": "ميلك ليمون بلو",
       "price": 50,
-      "desc": "حليب بنكهة البلو.",
-      "img": "photos/fresh-juice-1.jpg",
+      "desc": "",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/milk-02.jpg.webp",
       "options": []
     },
     {
-      "id": "fresh-milk-4",
-      "cat": "fresh-milk",
+      "id": "freshmilk-4",
+      "cat": "milkshake",
       "name": "ميلك كيوي",
       "price": 60,
       "desc": "حليب بالكيوي.",
-      "img": "photos/milkshake-3.jpg",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/kiwi-02.jpg.webp",
       "options": []
     },
     {
-      "id": "fresh-milk-5",
-      "cat": "fresh-milk",
+      "id": "freshmilk-5",
+      "cat": "milkshake",
       "name": "ميلك فراولة",
-      "price": 85,
+      "price": 45,
       "desc": "حليب بالفراولة.",
-      "img": "photos/milkshake-2.jpg",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/strawberry-02.jpg.webp",
       "options": []
     },
     {
-      "id": "fresh-milk-6",
-      "cat": "fresh-milk",
+      "id": "freshmilk-6",
+      "cat": "milkshake",
       "name": "ميلك ميكس توت",
       "price": 45,
       "desc": "حليب بمكس التوت.",
-      "img": "photos/fresh-juice-1.jpg",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/berries-01.jpg.webp",
       "options": []
     },
     {
-      "id": "fresh-milk-7",
-      "cat": "fresh-milk",
+      "id": "freshmilk-7",
+      "cat": "milkshake",
       "name": "ميلك خوخ",
       "price": 45,
       "desc": "حليب بالخوخ.",
-      "img": "photos/milkshake-3.jpg",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/peach-01.jpg.webp",
       "options": []
     },
     {
-      "id": "fresh-milk-8",
-      "cat": "fresh-milk",
-      "name": "ميلك أناناس",
+      "id": "freshmilk-8",
+      "cat": "milkshake",
+      "name": "ميلك اناناس",
       "price": 45,
       "desc": "حليب بالأناناس.",
-      "img": "photos/milkshake-2.jpg",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/pineapple-01.jpg.webp",
       "options": []
     },
     {
-      "id": "fresh-milk-9",
-      "cat": "fresh-milk",
-      "name": "ميلك ريقو بلس",
+      "id": "freshmilk-9",
+      "cat": "milkshake",
+      "name": "ميلك ريفو بلس",
       "price": 45,
-      "desc": "جوافة + ليمون + نعناع.",
-      "img": "photos/fresh-juice-1.jpg",
+      "desc": "جوافة + ليمون + نعناع فريش",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/milk-01.jpg.webp",
       "options": []
     },
     {
       "id": "smoothies-1",
       "cat": "smoothies",
-      "name": "موزي بلوبيري",
+      "name": "سموزي بلو بيري",
       "price": 40,
       "desc": "موز + بلوبيري.",
-      "img": "photos/smoothie-1.jpg",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/banana-01.jpg.webp",
       "options": []
     },
     {
       "id": "smoothies-2",
       "cat": "smoothies",
-      "name": "موزي ليمون نعناع",
+      "name": "سموزي ليمون نعناع",
       "price": 40,
       "desc": "موز + ليمون + نعناع.",
-      "img": "photos/smoothie-2.jpg",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/lemon-02.jpg.webp",
       "options": []
     },
     {
       "id": "smoothies-3",
       "cat": "smoothies",
-      "name": "موزي بلو",
+      "name": "سموزي ليمون بالو",
       "price": 45,
-      "desc": "موز بنكهة البلو.",
-      "img": "photos/smoothie-3.jpg",
+      "desc": "موز + ليمون + نعناع.",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/lemon-02.jpg.webp",
       "options": []
     },
     {
       "id": "smoothies-4",
       "cat": "smoothies",
-      "name": "موزي بطيخ",
+      "name": "سموزي بطيخ",
       "price": 45,
       "desc": "موز + بطيخ.",
-      "img": "photos/fresh-juice-2.jpg",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/watermelon-02.jpg.webp",
       "options": []
     },
     {
       "id": "smoothies-5",
       "cat": "smoothies",
-      "name": "موزي رمان",
+      "name": "سموزي رمان",
       "price": 45,
       "desc": "موز + رمان.",
-      "img": "photos/smoothie-1.jpg",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/pomegranate-02.jpg.webp",
       "options": []
     },
     {
       "id": "smoothies-6",
       "cat": "smoothies",
-      "name": "موزي كيوي",
+      "name": "سموزي فراوله",
       "price": 50,
-      "desc": "موز + كيوي.",
-      "img": "photos/smoothie-2.jpg",
+      "desc": "موز + فراولة.",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/strawberry-03.jpg.webp",
       "options": []
     },
     {
       "id": "smoothies-7",
       "cat": "smoothies",
-      "name": "موزي مانجو",
+      "name": "سموزي كيوي",
       "price": 45,
-      "desc": "موز + مانجو.",
-      "img": "photos/smoothie-3.jpg",
+      "desc": "موز + كيوي.",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/kiwi-01.jpg.webp",
       "options": []
     },
     {
       "id": "smoothies-8",
       "cat": "smoothies",
-      "name": "موزي فراولة",
+      "name": "سموزي مانجو",
       "price": 45,
-      "desc": "موز + فراولة.",
-      "img": "photos/fresh-juice-2.jpg",
+      "desc": "موز + مانجو.",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/mango-02.jpg.webp",
       "options": []
     },
     {
       "id": "smoothies-9",
       "cat": "smoothies",
-      "name": "موزي تفاح",
+      "name": "سموزي تفاح",
       "price": 45,
       "desc": "موز + تفاح.",
-      "img": "photos/smoothie-1.jpg",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/banana-02.jpg.webp",
       "options": []
     },
     {
       "id": "smoothies-10",
       "cat": "smoothies",
-      "name": "موزي أناناس",
+      "name": "سموزي اناناس",
       "price": 45,
       "desc": "موز + أناناس.",
-      "img": "photos/smoothie-2.jpg",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/banana-01.jpg.webp",
       "options": []
     },
     {
       "id": "smoothies-11",
       "cat": "smoothies",
-      "name": "موزي ميكس توت",
+      "name": "سموزي ميكس توت",
       "price": 45,
       "desc": "موز + مكس توت.",
-      "img": "photos/smoothie-3.jpg",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/banana-01.jpg.webp",
       "options": []
     },
     {
       "id": "smoothies-12",
       "cat": "smoothies",
-      "name": "موزي هالك",
-      "price": 45,
-      "desc": "خلطة هالك الخضراء.",
-      "img": "photos/fresh-juice-2.jpg",
-      "options": []
-    },
-    {
-      "id": "smoothies-13",
-      "cat": "smoothies",
-      "name": "ليمون موزي نعناع",
+      "name": "سموزي هالك",
       "price": 50,
-      "desc": "ليمون + موز + نعناع.",
-      "img": "photos/smoothie-1.jpg",
+      "desc": "خلطة هالك الخضراء.",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/banana-02.jpg.webp",
       "options": []
     },
     {
       "id": "desserts-1",
       "cat": "desserts",
-      "name": "أم علي مكسرات",
-      "price": 50,
-      "desc": "أم علي بالمكسرات.",
-      "img": "",
+      "name": "فادج",
+      "price": 65,
+      "desc": "",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/fudge-01.jpg.webp",
       "options": []
     },
     {
       "id": "desserts-2",
       "cat": "desserts",
-      "name": "أم علي فواكه",
-      "price": 55,
-      "desc": "أم علي بالفواكه.",
-      "img": "",
+      "name": "فادج دبل",
+      "price": 65,
+      "desc": "",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/fudge-03.jpg.webp",
       "options": []
     },
     {
       "id": "desserts-3",
       "cat": "desserts",
-      "name": "أم علي نوتيلا",
-      "price": 50,
-      "desc": "أم علي بالنوتيلا.",
-      "img": "",
+      "name": "فادج لوتس",
+      "price": 65,
+      "desc": "",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/fudge-02.jpg.webp",
       "options": []
     },
     {
       "id": "desserts-4",
       "cat": "desserts",
-      "name": "أم علي ميكس شوكليت",
-      "price": 55,
-      "desc": "بمكس الشوكولاتة.",
-      "img": "",
+      "name": "تشيز كيك",
+      "price": 60,
+      "desc": "",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/cheesecake-01.jpg.webp",
       "options": []
     },
     {
       "id": "desserts-5",
       "cat": "desserts",
-      "name": "أم علي VIP",
-      "price": 65,
-      "desc": "نوتيلا + وايت + توينكز + هوهوز + أوريو.",
-      "img": "",
+      "name": "شوكليت فلوتس",
+      "price": 60,
+      "desc": "فواكه مغطاة بالشوكولاتة.",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/cake-02.jpg.webp",
       "options": []
     },
     {
       "id": "desserts-6",
       "cat": "desserts",
-      "name": "فروت سلاد",
-      "price": 40,
-      "desc": "تشكيلة فواكه طازجة.",
-      "img": "photos/cheesecake-2.jpg",
+      "name": "براونيز",
+      "price": 60,
+      "desc": "",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/brownie-02.jpg.webp",
       "options": []
     },
     {
       "id": "desserts-7",
       "cat": "desserts",
-      "name": "أوريو مادلز",
-      "price": 65,
-      "desc": "حلى أوريو غني.",
-      "img": "photos/cheesecake-3.jpg",
+      "name": "شوكليت سبيشيال",
+      "price": 60,
+      "desc": "",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/brownie-01.jpg.webp",
       "options": []
     },
     {
       "id": "desserts-8",
       "cat": "desserts",
-      "name": "آيس كريم",
-      "price": 40,
-      "desc": "كرات آيس كريم.",
-      "img": "photos/croissant-1.jpg",
+      "name": "شوكليت فوندو",
+      "price": 60,
+      "desc": "فواكه مغطاة بالشوكولاتة.",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/cake-02.jpg.webp",
       "options": []
     },
     {
       "id": "desserts-9",
       "cat": "desserts",
-      "name": "شوكليت فروت",
+      "name": "أوريو مادنس",
+      "price": 60,
+      "desc": "حلى أوريو غني.",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/cake-01.jpg.webp",
+      "options": []
+    },
+    {
+      "id": "desserts-10",
+      "cat": "desserts",
+      "name": "بانانا اسبريت",
+      "price": 60,
+      "desc": "",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/banana-01.jpg.webp",
+      "options": []
+    },
+    {
+      "id": "desserts-11",
+      "cat": "desserts",
+      "name": "جيلي",
+      "price": 60,
+      "desc": "",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/jelly-01.jpg.webp",
+      "options": []
+    },
+    {
+      "id": "desserts-12",
+      "cat": "desserts",
+      "name": "أرز باللبن",
+      "price": 25,
+      "desc": "",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/ricepudding-01.jpg.webp",
+      "options": []
+    },
+    {
+      "id": "desserts-13",
+      "cat": "desserts",
+      "name": "كوب جاك",
+      "price": 50,
+      "desc": "",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/fruitcup-01.jpg.webp",
+      "options": []
+    },
+    {
+      "id": "desserts-14",
+      "cat": "desserts",
+      "name": "مولتن كيك",
+      "price": 60,
+      "desc": "",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/molten-01.jpg.webp",
+      "options": []
+    },
+    {
+      "id": "desserts-15",
+      "cat": "desserts",
+      "name": "مولتن كيك نوتيلا",
+      "price": 65,
+      "desc": "أم علي بالنوتيلا.",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/omali-01.jpg.webp",
+      "options": []
+    },
+    {
+      "id": "desserts-16",
+      "cat": "desserts",
+      "name": "ريد فيلفت",
+      "price": 70,
+      "desc": "",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/redvelvet-01.jpg.webp",
+      "options": []
+    },
+    {
+      "id": "desserts-17",
+      "cat": "desserts",
+      "name": "أم علي مكسرات",
+      "price": 50,
+      "desc": "أم علي بالمكسرات.",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/omali-01.jpg.webp",
+      "options": []
+    },
+    {
+      "id": "desserts-18",
+      "cat": "desserts",
+      "name": "أم علي فواكه",
       "price": 55,
-      "desc": "فواكه مغطاة بالشوكولاتة.",
-      "img": "photos/croissant-2.jpg",
+      "desc": "أم علي بالفواكه.",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/omali-02.jpg.webp",
+      "options": []
+    },
+    {
+      "id": "desserts-19",
+      "cat": "desserts",
+      "name": "أم علي نوتيلا",
+      "price": 50,
+      "desc": "أم علي بالنوتيلا.",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/omali-01.jpg.webp",
+      "options": []
+    },
+    {
+      "id": "desserts-20",
+      "cat": "desserts",
+      "name": "أم علي ميكس شوكليت",
+      "price": 55,
+      "desc": "بمكس الشوكولاتة.",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/omali-01.jpg.webp",
+      "options": []
+    },
+    {
+      "id": "desserts-21",
+      "cat": "desserts",
+      "name": "أم علي VIP",
+      "price": 60,
+      "desc": "نوتيلا + وايت + توينكز + هوهوز + أوريو.",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/omali-02.jpg.webp",
+      "options": []
+    },
+    {
+      "id": "desserts-22",
+      "cat": "desserts",
+      "name": "فروت سلاد",
+      "price": 40,
+      "desc": "تشكيلة فواكه طازجة.",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/fruitsalad-01.jpg.webp",
+      "options": []
+    },
+    {
+      "id": "desserts-23",
+      "cat": "desserts",
+      "name": "اوريو مادلز",
+      "price": 65,
+      "desc": "حلى أوريو غني.",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/cake-01.jpg.webp",
+      "options": []
+    },
+    {
+      "id": "desserts-24",
+      "cat": "desserts",
+      "name": "آيس كريم",
+      "price": 40,
+      "desc": "كرات آيس كريم.",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/icecream-01.jpg.webp",
+      "options": []
+    },
+    {
+      "id": "desserts-25",
+      "cat": "desserts",
+      "name": "كوب جاك فروت",
+      "price": 55,
+      "desc": "",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/fruitcup-02.jpg.webp",
       "options": []
     },
     {
@@ -1303,25 +1433,25 @@ const RESTAURANT = {
       "name": "شيشة سلوم",
       "price": 15,
       "desc": "تركيبة سلوم.",
-      "img": "photos/shisha-1.jpg",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/shlounge-01.jpg.webp",
       "options": []
     },
     {
       "id": "shisha-2",
       "cat": "shisha",
-      "name": "شيشة ف",
+      "name": "شيشة قص",
       "price": 15,
       "desc": "تركيبة خاصة.",
-      "img": "photos/shisha-2.jpg",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/shlounge-02.jpg.webp",
       "options": []
     },
     {
       "id": "shisha-3",
       "cat": "shisha",
       "name": "شيشة فواكه",
-      "price": 69,
+      "price": 65,
       "desc": "نكهة فواكه.",
-      "img": "photos/shisha-3.jpg",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/shlounge-01.jpg.webp",
       "options": []
     },
     {
@@ -1330,16 +1460,16 @@ const RESTAURANT = {
       "name": "شيشة مغربي",
       "price": 40,
       "desc": "معسل مغربي.",
-      "img": "photos/shisha-1.jpg",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/shlounge-01.jpg.webp",
       "options": []
     },
     {
       "id": "shisha-5",
       "cat": "shisha",
       "name": "شيشة فاخر",
-      "price": 20,
+      "price": 70,
       "desc": "تركيبة فاخرة.",
-      "img": "photos/shisha-2.jpg",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/shlounge-02.jpg.webp",
       "options": []
     },
     {
@@ -1348,7 +1478,7 @@ const RESTAURANT = {
       "name": "شيشة ميكس",
       "price": 65,
       "desc": "خلطة نكهات.",
-      "img": "photos/shisha-3.jpg",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/shlounge-01.jpg.webp",
       "options": []
     },
     {
@@ -1357,16 +1487,696 @@ const RESTAURANT = {
       "name": "شيشة VIP آيس",
       "price": 75,
       "desc": "نكهة فاخرة مع آيس.",
-      "img": "photos/shisha-1.jpg",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/shlounge-01.jpg.webp",
       "options": []
     },
     {
       "id": "shisha-8",
       "cat": "shisha",
-      "name": "رفة حجر",
+      "name": "إضافة حجر",
       "price": 50,
       "desc": "تغيير حجر.",
-      "img": "photos/shisha-2.jpg",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/shlounge-02.jpg.webp",
+      "options": []
+    },
+    {
+      "id": "meat-1",
+      "cat": "meat",
+      "name": "كبدة إسكندراني",
+      "price": 20,
+      "desc": "",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/liver-01.jpg.webp",
+      "options": [
+        {
+          "name": "نوع العيش",
+          "type": "single",
+          "choices": [
+            {
+              "name": "شامي",
+              "price": 0
+            },
+            {
+              "name": "بيتي بان",
+              "price": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "meat-2",
+      "cat": "meat",
+      "name": "كبدة مشوية",
+      "price": 20,
+      "desc": "",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/liver-2313686.jpg.webp",
+      "options": [
+        {
+          "name": "نوع العيش",
+          "type": "single",
+          "choices": [
+            {
+              "name": "شامي",
+              "price": 0
+            },
+            {
+              "name": "بيتي بان",
+              "price": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "meat-3",
+      "cat": "meat",
+      "name": "سجق مشوي",
+      "price": 25,
+      "desc": "",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/sausage-01.jpg.webp",
+      "options": [
+        {
+          "name": "نوع العيش",
+          "type": "single",
+          "choices": [
+            {
+              "name": "شامي",
+              "price": 0
+            },
+            {
+              "name": "بيتي بان",
+              "price": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "meat-4",
+      "cat": "meat",
+      "name": "كفتة",
+      "price": 25,
+      "desc": "",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/kofta.jpg.webp",
+      "options": [
+        {
+          "name": "نوع العيش",
+          "type": "single",
+          "choices": [
+            {
+              "name": "شامي",
+              "price": 0
+            },
+            {
+              "name": "بيتي بان",
+              "price": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "meat-5",
+      "cat": "meat",
+      "name": "برجر لحم",
+      "price": 30,
+      "desc": "",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/burger-classic.jpg.webp",
+      "options": [
+        {
+          "name": "نوع العيش",
+          "type": "single",
+          "choices": [
+            {
+              "name": "شامي",
+              "price": 0
+            },
+            {
+              "name": "بيتي بان",
+              "price": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "meat-6",
+      "cat": "meat",
+      "name": "شيدر مقلية",
+      "price": 30,
+      "desc": "",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/cheese-02.jpg.webp",
+      "options": [
+        {
+          "name": "نوع العيش",
+          "type": "single",
+          "choices": [
+            {
+              "name": "شامي",
+              "price": 0
+            },
+            {
+              "name": "بيتي بان",
+              "price": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "meat-7",
+      "cat": "meat",
+      "name": "تركي مقلية",
+      "price": 30,
+      "desc": "",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/cheese-01.jpg.webp",
+      "options": [
+        {
+          "name": "نوع العيش",
+          "type": "single",
+          "choices": [
+            {
+              "name": "شامي",
+              "price": 0
+            },
+            {
+              "name": "بيتي بان",
+              "price": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "meat-8",
+      "cat": "meat",
+      "name": "سجق بصوص",
+      "price": 30,
+      "desc": "",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/sausage-03.jpg.webp",
+      "options": [
+        {
+          "name": "نوع العيش",
+          "type": "single",
+          "choices": [
+            {
+              "name": "شامي",
+              "price": 0
+            },
+            {
+              "name": "بيتي بان",
+              "price": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "meat-9",
+      "cat": "meat",
+      "name": "استربس حار",
+      "price": 35,
+      "desc": "",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/strips-01.jpg.webp",
+      "options": [
+        {
+          "name": "نوع العيش",
+          "type": "single",
+          "choices": [
+            {
+              "name": "شامي",
+              "price": 0
+            },
+            {
+              "name": "بيتي بان",
+              "price": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "meat-10",
+      "cat": "meat",
+      "name": "فراخ بانيه بلدي",
+      "price": 35,
+      "desc": "",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/breading-01.jpg.webp",
+      "options": [
+        {
+          "name": "نوع العيش",
+          "type": "single",
+          "choices": [
+            {
+              "name": "شامي",
+              "price": 0
+            },
+            {
+              "name": "بيتي بان",
+              "price": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "meat-11",
+      "cat": "meat",
+      "name": "فراخ بانيه كرسبي",
+      "price": 30,
+      "desc": "",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/breading-02.jpg.webp",
+      "options": [
+        {
+          "name": "نوع العيش",
+          "type": "single",
+          "choices": [
+            {
+              "name": "شامي",
+              "price": 0
+            },
+            {
+              "name": "بيتي بان",
+              "price": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "meat-12",
+      "cat": "meat",
+      "name": "شيش طاوق",
+      "price": 30,
+      "desc": "",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/shish-tawook.jpg.webp",
+      "options": [
+        {
+          "name": "نوع العيش",
+          "type": "single",
+          "choices": [
+            {
+              "name": "شامي",
+              "price": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shaabi-1",
+      "cat": "shaabi",
+      "name": "بطاطس",
+      "price": 20,
+      "desc": "",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/fries.jpg.webp",
+      "options": [
+        {
+          "name": "نوع العيش",
+          "type": "single",
+          "choices": [
+            {
+              "name": "شامي",
+              "price": 0
+            },
+            {
+              "name": "بيتي بان",
+              "price": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shaabi-2",
+      "cat": "shaabi",
+      "name": "بيض سادة",
+      "price": 20,
+      "desc": "",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/egg-01.jpg.webp",
+      "options": [
+        {
+          "name": "نوع العيش",
+          "type": "single",
+          "choices": [
+            {
+              "name": "شامي",
+              "price": 0
+            },
+            {
+              "name": "بيتي بان",
+              "price": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shaabi-3",
+      "cat": "shaabi",
+      "name": "بيض بالبسطرمة",
+      "price": 20,
+      "desc": "",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/egg-02.jpg.webp",
+      "options": [
+        {
+          "name": "نوع العيش",
+          "type": "single",
+          "choices": [
+            {
+              "name": "شامي",
+              "price": 0
+            },
+            {
+              "name": "بيتي بان",
+              "price": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shaabi-4",
+      "cat": "shaabi",
+      "name": "بيض بالسجق",
+      "price": 20,
+      "desc": "",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/egg-03.jpg.webp",
+      "options": [
+        {
+          "name": "نوع العيش",
+          "type": "single",
+          "choices": [
+            {
+              "name": "شامي",
+              "price": 0
+            },
+            {
+              "name": "بيتي بان",
+              "price": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "roqan-1",
+      "cat": "roqan",
+      "name": "حلاوة كريمة",
+      "price": 15,
+      "desc": "",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/halva-04.jpg.webp",
+      "options": [
+        {
+          "name": "نوع العيش",
+          "type": "single",
+          "choices": [
+            {
+              "name": "شامي",
+              "price": 0
+            },
+            {
+              "name": "بيتي بان",
+              "price": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "roqan-2",
+      "cat": "roqan",
+      "name": "حلاوة مربى",
+      "price": 15,
+      "desc": "",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/halva-02.jpg.webp",
+      "options": [
+        {
+          "name": "نوع العيش",
+          "type": "single",
+          "choices": [
+            {
+              "name": "شامي",
+              "price": 0
+            },
+            {
+              "name": "بيتي بان",
+              "price": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "roqan-3",
+      "cat": "roqan",
+      "name": "كريمة بالعسل",
+      "price": 15,
+      "desc": "",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/halva-05.jpg.webp",
+      "options": [
+        {
+          "name": "نوع العيش",
+          "type": "single",
+          "choices": [
+            {
+              "name": "شامي",
+              "price": 0
+            },
+            {
+              "name": "بيتي بان",
+              "price": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "roqan-4",
+      "cat": "roqan",
+      "name": "جبنة تركي",
+      "price": 15,
+      "desc": "",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/cheese-03.jpg.webp",
+      "options": [
+        {
+          "name": "نوع العيش",
+          "type": "single",
+          "choices": [
+            {
+              "name": "شامي",
+              "price": 0
+            },
+            {
+              "name": "بيتي بان",
+              "price": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "roqan-5",
+      "cat": "roqan",
+      "name": "لانشون حلواني",
+      "price": 15,
+      "desc": "",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/coldcuts-01.jpg.webp",
+      "options": [
+        {
+          "name": "نوع العيش",
+          "type": "single",
+          "choices": [
+            {
+              "name": "شامي",
+              "price": 0
+            },
+            {
+              "name": "بيتي بان",
+              "price": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "roqan-6",
+      "cat": "roqan",
+      "name": "بسطرمة",
+      "price": 20,
+      "desc": "",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/coldcuts-02.jpg.webp",
+      "options": [
+        {
+          "name": "نوع العيش",
+          "type": "single",
+          "choices": [
+            {
+              "name": "شامي",
+              "price": 0
+            },
+            {
+              "name": "بيتي بان",
+              "price": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "roqan-7",
+      "cat": "roqan",
+      "name": "كيري",
+      "price": 15,
+      "desc": "",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/cheese-02.jpg.webp",
+      "options": [
+        {
+          "name": "نوع العيش",
+          "type": "single",
+          "choices": [
+            {
+              "name": "شامي",
+              "price": 0
+            },
+            {
+              "name": "بيتي بان",
+              "price": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "roqan-8",
+      "cat": "roqan",
+      "name": "بيفي بقري",
+      "price": 15,
+      "desc": "",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/coldcuts-01.jpg.webp",
+      "options": [
+        {
+          "name": "نوع العيش",
+          "type": "single",
+          "choices": [
+            {
+              "name": "شامي",
+              "price": 0
+            },
+            {
+              "name": "بيتي بان",
+              "price": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "roqan-9",
+      "cat": "roqan",
+      "name": "باتيه جبنه",
+      "price": 20,
+      "desc": "",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/croissant-01.jpg.webp",
+      "options": []
+    },
+    {
+      "id": "roqan-10",
+      "cat": "roqan",
+      "name": "كرواسون شوكولاته",
+      "price": 20,
+      "desc": "",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/croissant-03.jpg.webp",
+      "options": []
+    },
+    {
+      "id": "plates-1",
+      "cat": "plates",
+      "name": "طبق كبدة",
+      "price": 30,
+      "desc": "",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/liver-03.jpg.webp",
+      "options": []
+    },
+    {
+      "id": "plates-2",
+      "cat": "plates",
+      "name": "طبق سجق",
+      "price": 30,
+      "desc": "",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/sausageplate-01.jpg.webp",
+      "options": []
+    },
+    {
+      "id": "plates-3",
+      "cat": "plates",
+      "name": "طبق بيض بالبطاطس",
+      "price": 20,
+      "desc": "",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/egg-01.jpg.webp",
+      "options": []
+    },
+    {
+      "id": "plates-4",
+      "cat": "plates",
+      "name": "طبق بيض أومليت",
+      "price": 30,
+      "desc": "",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/omelette-02.jpg.webp",
+      "options": []
+    },
+    {
+      "id": "plates-5",
+      "cat": "plates",
+      "name": "طبق بيض بالبسطرمة",
+      "price": 35,
+      "desc": "",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/omelette-03.jpg.webp",
+      "options": []
+    },
+    {
+      "id": "plates-6",
+      "cat": "plates",
+      "name": "طبق بيض بالسجق",
+      "price": 35,
+      "desc": "",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/omelette-01.jpg.webp",
+      "options": []
+    },
+    {
+      "id": "plates-7",
+      "cat": "plates",
+      "name": "طبق فول بالسجق",
+      "price": 35,
+      "desc": "",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/foul-01.jpg.webp",
+      "options": []
+    },
+    {
+      "id": "plates-8",
+      "cat": "plates",
+      "name": "طبق فول بالبيض",
+      "price": 35,
+      "desc": "",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/foul-01.jpg.webp",
+      "options": []
+    },
+    {
+      "id": "plates-9",
+      "cat": "plates",
+      "name": "أندومي",
+      "price": 25,
+      "desc": "",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/noodles-01.jpg.webp",
+      "options": []
+    },
+    {
+      "id": "plates-10",
+      "cat": "plates",
+      "name": "أندومي فاهيتا",
+      "price": 35,
+      "desc": "",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/noodles-02.jpg.webp",
       "options": []
     },
     {
@@ -1375,7 +2185,7 @@ const RESTAURANT = {
       "name": "إضافة حليب",
       "price": 5,
       "desc": "حليب إضافي.",
-      "img": "",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/milk-01.jpg.webp",
       "options": []
     },
     {
@@ -1384,7 +2194,7 @@ const RESTAURANT = {
       "name": "إضافة فليفر",
       "price": 5,
       "desc": "نكهة إضافية.",
-      "img": "",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/milk-03.jpg.webp",
       "options": []
     },
     {
@@ -1393,7 +2203,7 @@ const RESTAURANT = {
       "name": "إضافة آيس",
       "price": 5,
       "desc": "ثلج إضافي.",
-      "img": "",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/icecream-01.jpg.webp",
       "options": []
     },
     {
@@ -1402,7 +2212,7 @@ const RESTAURANT = {
       "name": "إضافة قرفة",
       "price": 5,
       "desc": "رشة قرفة.",
-      "img": "",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/shlounge-01.jpg.webp",
       "options": []
     },
     {
@@ -1411,10 +2221,51 @@ const RESTAURANT = {
       "name": "إضافة ليمون",
       "price": 5,
       "desc": "شريحة ليمون.",
-      "img": "",
+      "img": "https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/lemon-01.jpg.webp",
       "options": []
     }
   ],
-  "updatedAt": 1798731820378
+  "updatedAt": 1798764656367,
+  "payNumber": "01098765432",
+  "payments": [
+    {
+      "id": "cash",
+      "name": "كاش عند الاستلام",
+      "kind": "cash",
+      "enabled": true,
+      "detail": "ادفع كاش للمندوب أو في الفرع."
+    },
+    {
+      "id": "vodafone",
+      "name": "فودافون كاش",
+      "kind": "wallet",
+      "enabled": true,
+      "detail": "",
+      "number": "01098765432"
+    },
+    {
+      "id": "instapay",
+      "name": "إنستاباي",
+      "kind": "instapay",
+      "enabled": true,
+      "detail": "",
+      "number": "sketo@instapay"
+    },
+    {
+      "id": "visa",
+      "name": "فيزا عند الاستلام",
+      "kind": "card",
+      "enabled": true,
+      "detail": "ماكينة المندوب — فيزا أو ماستر كارد."
+    }
+  ],
+  "cardFooter": "SKETO · COFFEE ROASTERS & LADIES LOUNGE",
+  "cardImage": "",
+  "cardAr": "سكيتو كافيه",
+  "cardEn": "SKETO",
+  "cardSub": "COFFEE ROASTERS & LADIES LOUNGE",
+  "logoMark": "https://nextdigital-eg.github.io/nd-menu/sketo/crest-mark.webp",
+  "cardBackEn": "SKETO CAFE",
+  "tablesClosed": []
 };
 window.RESTAURANT = RESTAURANT;
