@@ -254,7 +254,6 @@ body.sheet-open .toast.on{transform:translate(-50%,0)}
       <b id="footName">المطعم</b><br>
       <span id="footInfo"></span><br>
       <span style="display:block;margin-top:8px">الأسعار بالجنيه المصري وتشمل الضريبة.</span>
-      <a href="orders.html" style="display:inline-block;margin-top:12px;color:#7d9187;font-size:11px;text-decoration:none;border-bottom:1px dotted #3c4a43">لوحة أوردرات المطعم</a>
     </footer>
   </main>
 
@@ -400,6 +399,9 @@ function renderRail() {
   const feat = R.items.filter(i => i.featured && !i.soldOut).slice(0, 6);
   const sec = $('#rail') && $('#rail').closest('section');
   if (sec) sec.style.display = feat.length ? '' : 'none';
+  /* العنوان فوق الريل لازم يختفي كمان — كان بيفضل بلوك فاضي على أول شاشة */
+  const rh = document.querySelector('.rail-head');
+  if (rh) rh.style.display = feat.length ? '' : 'none';
   $('#rail').innerHTML = feat.map(it => `
     <button class="rail-card${it.img ? '' : ' no-img'}" type="button" data-jump="${it.id}">
       ${it.img ? `<img src="${it.img}" alt="${it.name}" loading="lazy">` : ''}
@@ -649,7 +651,7 @@ function renderSheet() {
     foot.innerHTML = `<p class="hint" style="text-align:center">لو الرسالة ما اتبعتتش، دوس «افتح واتساب تاني» وابعت للمطعم.</p>`;
     $('#openLog').addEventListener('click', () => window.open(orderLogUrl(), '_blank'));
     $('#resend').addEventListener('click', () => window.open('https://wa.me/' + R.whatsapp + '?text=' + encodeURIComponent(orderText(lastOrder)), '_blank'));
-    $('#newOrder').addEventListener('click', () => { cart = []; sent = false; lastOrder = null; persistCart(); updateFab(); renderSheet(); });
+    $('#newOrder').addEventListener('click', () => { cart = []; sent = false; lastOrder = null; persistCart(); try { $('#fabCount').textContent = '0'; $('#fabTotal').textContent = money(0); } catch (e) {} updateFab(); renderSheet(); try { document.querySelectorAll('.cf-count').forEach(function(n){n.textContent='0';}); } catch (e) {} });
     return;
   }
 
