@@ -437,7 +437,7 @@ function renderBrand() {
     ? `<img class="${R.logoMark ? 'logo logo-mark' : 'logo'}" src="${mark}" alt="لوجو ${R.name}">`
     : `<div class="logo-letter">${R.name.trim().charAt(0)}</div>`;
   $('#footName').textContent = R.name;
-  $('#footInfo').textContent = R.address + ' · ' + R.hours;
+  $('#footInfo').textContent = [R.address, R.hours].filter(Boolean).join(' · ');
 }
 
 /* ---------- hero ---------- */
@@ -492,7 +492,7 @@ function renderRail() {
 let syncing = false;
 /* ---------- حالة الاشتراك (من السيرفر) ---------- */
 let LIC = { state: 'active', until: null, daysLeft: null, phone: '' };
-const licExpired = () => !!(LIC && LIC.phase === 'locked');
+const licExpired = () => !!(LIC && LIC.state === 'expired');
 async function loadLicense() {
   try {
     if (!R.api || !R.slug || document.body.classList.contains('locked')) return;
