@@ -63,6 +63,45 @@ def main():
         html = html.replace('</body>', tail + '</body>', 1)
     with open(os.path.join(target, 'index.html'), 'w', encoding='utf-8') as f:
         f.write(html)
+    # صفحة دخول للوحة التحكم كتطبيق منفصل (نطاق مستقل عشان ميتعارضش مع منيو المحل)
+    dash_dir = os.path.join(target, 'dash')
+    os.makedirs(dash_dir, exist_ok=True)
+    dash_html = """<!doctype html>
+<html lang="ar" dir="rtl"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>@@NAME@@ - لوحة التحكم</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="@@BG@@">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>html,body{margin:0;height:100%;background:@@BG@@;color:@@ACCENT@@;font:700 16px system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px}img{width:96px;height:96px;border-radius:24px}</style>
+</head><body>
+<img src="icon-192.png" alt="">
+<div>بيفتح لوحة التحكم...</div>
+<script>
+try{ if('serviceWorker' in navigator){ addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); }); } }catch(e){}
+location.replace('../../sketo/system.html?slug=@@SLUG@@');
+</script>
+</body></html>
+"""
+    dash_html = dash_html.replace('@@NAME@@', name).replace('@@BG@@', bg).replace('@@ACCENT@@', accent).replace('@@SLUG@@', slug)
+    with open(os.path.join(dash_dir, 'index.html'), 'w', encoding='utf-8') as f:
+        f.write(dash_html)
+    dman = json.loads(MANIFEST_ADMIN)
+    dman['name'] = name + ' - لوحة التحكم'; dman['short_name'] = short + ' إدارة'
+    dman['theme_color'] = bg; dman['background_color'] = bg
+    dman['start_url'] = './'; dman['scope'] = './'
+    dman['id'] = '/nd-menu/' + slug + '/dash/'
+    with open(os.path.join(dash_dir, 'manifest.webmanifest'), 'w', encoding='utf-8') as f:
+        json.dump(dman, f, ensure_ascii=False, indent=2)
+    with open(os.path.join(dash_dir, 'sw.js'), 'w', encoding='utf-8') as f:
+        f.write(SW.replace("const V='pwa-v1';", "const V='" + ver + "-dash';"))
+    for fn in ['icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png']:
+        with open(os.path.join(dash_dir, fn), 'wb') as f:
+            f.write(base64.b64decode(BLOBS[fn]))
     md = os.path.join(target, 'menu-data.js')
     if not os.path.exists(md):
         with open(os.path.join(source, 'menu-data.js'), encoding='utf-8') as s, open(md, 'w', encoding='utf-8') as d:
