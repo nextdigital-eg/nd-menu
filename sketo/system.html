@@ -3924,5 +3924,14 @@ gate();
   document.addEventListener('DOMContentLoaded', apply);
 })();
 </script>
+<script>/* لينك الكاشير والورديات والحجز */
+(function(){try{
+  var t=document.querySelector('.tabs'); if(!t||document.getElementById('opsTab')) return;
+  var a=document.createElement('a'); a.id='opsTab'; a.className='tab'; a.textContent='كاشير \u00b7 ورديات \u00b7 حجز';
+  var s=(typeof slug!=='undefined'&&slug)?slug:'', k=(typeof key!=='undefined'&&key)?key:'';
+  a.href='../ops.html?slug='+encodeURIComponent(s)+'&k='+encodeURIComponent(k);
+  t.appendChild(a);
+}catch(e){}})();
+</script>
 </body>
 </html>
