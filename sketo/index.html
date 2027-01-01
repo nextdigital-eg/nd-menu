@@ -246,6 +246,19 @@ button{font-family:inherit}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 body.sheet-open .toast{top:14px;bottom:auto}
 body.sheet-open .toast.on{transform:translate(-50%,0)}
+
+.search-wrap{padding:10px 14px 4px}
+.search-wrap input{width:100%;box-sizing:border-box;background:rgba(255,255,255,.05);border:1px solid rgba(201,162,74,.28);
+  border-radius:14px;padding:12px 14px;font-family:'Cairo';font-size:14px;color:#eef4ef;outline:none}
+.search-wrap input::placeholder{color:#7d9187}
+.search-wrap input:focus{border-color:rgba(201,162,74,.65);background:rgba(255,255,255,.08)}
+.stepper{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;box-sizing:border-box;
+  background:rgba(201,162,74,.12);border:1px solid rgba(201,162,74,.5);border-radius:14px;padding:7px 9px}
+.stp{width:40px;height:40px;border:0;border-radius:12px;background:var(--gold);color:#141a17;font-size:22px;
+  font-weight:800;line-height:1;cursor:pointer;font-family:'Cairo';display:flex;align-items:center;justify-content:center}
+.stp:active{transform:scale(.96)}
+.stp-n{font-weight:800;font-size:16px;color:var(--gold);min-width:26px;text-align:center}
+.send-btn.off{background:#2a3a32;color:#8fa39a;box-shadow:none;cursor:not-allowed}
 </style>
 </head>
 <body>
@@ -268,12 +281,12 @@ body.sheet-open .toast.on{transform:translate(-50%,0)}
     <section class="hero" id="hero"></section>
     <div class="rail-head"><h2>الأكثر طلبًا</h2><span>اختيارات الزباين</span></div>
     <div class="rail" id="rail"></div>
+    <div class="search-wrap"><input id="menuSearch" type="search" placeholder="دوّر على صنف في المنيو…" autocomplete="off" aria-label="بحث في المنيو" enterkeyhint="search"></div>
     <div id="menu"></div>
     <footer class="foot">
       <b id="footName">المطعم</b><br>
       <span id="footInfo"></span><br>
       <span style="display:block;margin-top:8px">الأسعار بالجنيه المصري وتشمل الضريبة.</span>
-      <a href="orders.html" style="display:inline-block;margin-top:12px;color:#7d9187;font-size:11px;text-decoration:none;border-bottom:1px dotted #3c4a43">لوحة أوردرات المطعم</a>
     </footer>
   </main>
 
@@ -475,7 +488,23 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sync
 window.addEventListener('focus', () => syncMenu());
 
 /* ---------- menu ---------- */
+let Q = '';
 function renderMenu() {
+  const q = Q.trim().toLowerCase();
+  if (q) {
+    const hits = R.items.filter(i => (i.name + ' ' + (i.desc || '')).toLowerCase().includes(q));
+    $('#menu').innerHTML = hits.length ? `
+      <section class="sec" id="cat-search" data-cat="search">
+        <div class="sec-head">
+          <h2 class="sec-title">نتايج البحث</h2>
+          <span class="sec-count">${hits.length} ${arItems(hits.length)}</span>
+        </div>
+        ${hits.map(itemCard).join('')}
+      </section>`
+      : `<div class="empty" style="text-align:center;padding:34px 18px"><b>مفيش نتايج</b>جرّب كلمة تانية أو افتح الأقسام من فوق.</div>`;
+    refreshRows();
+    return;
+  }
   const html = R.categories.map(cat => {
     const items = R.items.filter(i => i.cat === cat.id);
     if (!items.length) return '';
@@ -489,6 +518,54 @@ function renderMenu() {
       </section>`;
   }).join('');
   $('#menu').innerHTML = html;
+  refreshRows();
+}
+
+/* ---------- quantity stepper on the card ---------- */
+function lineKeyOf(it) { return it.id + '|' + chosenOptions(it).map(o => o.name).join(','); }
+function lineQty(it) { const l = cart.find(x => x.key === lineKeyOf(it)); return l ? l.qty : 0; }
+function addRowHtml(it) {
+  if (it.soldOut) return `<button class="add-btn off" type="button" disabled>خلصان دلوقتي</button>`;
+  const n = lineQty(it);
+  if (n > 0) return `<div class="stepper">
+      <button class="stp" type="button" data-dec="${it.id}" aria-label="قلل الكمية">−</button>
+      <span class="stp-n">${n}</span>
+      <button class="stp" type="button" data-inc="${it.id}" aria-label="زود الكمية">+</button>
+    </div>`;
+  return `<button class="add-btn" type="button" data-add="${it.id}">أضف للسلة · ${money(unitPrice(it))}</button>`;
+}
+function refreshRow(id) {
+  const el = document.querySelector('[data-row="' + id + '"]');
+  const it = itemById(id);
+  if (el && it) el.innerHTML = addRowHtml(it);
+}
+function refreshRows() {
+  document.querySelectorAll('[data-row]').forEach(el => {
+    const it = itemById(el.dataset.row);
+    if (it) el.innerHTML = addRowHtml(it);
+  });
+}
+const msInput = $('#menuSearch');
+if (msInput) {
+  let sq;
+  msInput.addEventListener('input', () => {
+    Q = msInput.value;
+    clearTimeout(sq);
+    sq = setTimeout(renderMenu, 130);
+  });
+}
+function decLine(id) {
+  const it = itemById(id);
+  if (!it) return;
+  const key = lineKeyOf(it);
+  const i = cart.findIndex(l => l.key === key);
+  if (i < 0) return;
+  cart[i].qty -= 1;
+  if (cart[i].qty <= 0) cart.splice(i, 1);
+  sent = false;
+  persistCart();
+  updateFab();
+  refreshRow(id);
 }
 
 function itemCard(it) {
@@ -518,11 +595,7 @@ function itemCard(it) {
         </div>
         <p class="item-desc">${it.desc}</p>
         ${opts}
-        <div class="add-row">
-          <button class="add-btn${it.soldOut ? ' off' : ''}" type="button" data-add="${it.id}" id="add-${it.id}" ${it.soldOut ? 'disabled' : ''}>
-            ${it.soldOut ? 'خلصان دلوقتي' : 'أضف للسلة · ' + money(it.price)}
-          </button>
-        </div>
+        <div class="add-row" data-row="${it.id}"></div>
       </div>
     </article>`;
 }
@@ -558,9 +631,8 @@ function refreshItemPrice(id) {
   const it = itemById(id);
   const p = unitPrice(it);
   const pr = document.getElementById('price-' + id);
-  const btn = document.getElementById('add-' + id);
   if (pr) pr.textContent = money(p);
-  if (btn) btn.textContent = 'أضف للسلة · ' + money(p);
+  refreshRow(id);
 }
 
 $('#menu').addEventListener('click', e => {
@@ -580,7 +652,11 @@ $('#menu').addEventListener('click', e => {
     return;
   }
   const add = e.target.closest('[data-add]');
-  if (add) addToCart(add.dataset.add);
+  if (add) { addToCart(add.dataset.add); return; }
+  const inc = e.target.closest('[data-inc]');
+  if (inc) { addToCart(inc.dataset.inc); return; }
+  const dec = e.target.closest('[data-dec]');
+  if (dec) { decLine(dec.dataset.dec); return; }
 });
 
 function addToCart(id) {
@@ -596,8 +672,7 @@ function addToCart(id) {
   persistCart();
   updateFab();
   toast('تمت إضافة ' + it.name);
-  const btn = document.getElementById('add-' + id);
-  if (btn) { btn.style.transform = 'scale(.97)'; setTimeout(() => btn.style.transform = '', 130); }
+  refreshRow(id);
 }
 
 function persistCart() { store.set('cart', cart); }
@@ -627,6 +702,7 @@ function updateFab() {
   $('#fabCount').textContent = t.count;
   $('#fabTotal').textContent = money(t.total);
   fab.classList.add('show');
+  refreshRows();
 }
 
 /* ---------- tabs ---------- */
@@ -696,7 +772,9 @@ function renderSheet() {
       <div class="confirm">
         <p class="c-kicker">الأوردر اتسجل</p>
         <div class="c-no">${lastOrder.id}</div>
-        <p class="c-sub">ده رقم أوردرك · الأوردر وصل لسجل المطعم كـ«جديد»، وابعت الرسالة في واتساب كمان عشان المطعم يشوفها.</p>
+        <p class="c-sub">${lastOrder.saved
+          ? 'ده رقم أوردرك · الأوردر اتسجل عند المطعم كـ«جديد» · الرسالة فتحت في واتساب عشان المطعم يبدأ يجهّزه.'
+          : 'ده رقم أوردرك · لسه مااتسجلش في سجل المطعم (النت قطع) — ابعت الرسالة في واتساب عشان يوصلك الأوردر.'}</p>
         <div class="c-total">الإجمالي ${money(lastOrder.total)} · ${lastOrder.type === 'delivery' ? 'توصيل ' + lastOrder.zone : (lastOrder.type === 'dinein' ? 'طاولة ' + tName(lastOrder.table) : 'استلام من الفرع')} · ${lastOrder.slot}</div>
         <div class="c-actions">
           <button class="btn-primary" type="button" id="openLog">افتح سجل الأوردرات</button>
@@ -713,7 +791,7 @@ function renderSheet() {
 
   if (tableClosed()) {
     body.innerHTML = `<div class="empty"><b>الطاولة مقفولة</b>الطاولة ${tName(DINE.table)} مش متاحة للطلب دلوقتي. كلّم الاستاف لو محتاج حاجة.</div>`;
-    foot.innerHTML = `<button class="send-btn" type="button" disabled style="opacity:.45">الطاولة مقفولة</button>`;
+    foot.innerHTML = `<button class="send-btn off" type="button" disabled>الطاولة مقفولة</button>`;
     return;
   }
 
@@ -936,18 +1014,16 @@ function orderText(o) {
 
 /* ---------- إرسال الأوردر لسجل المطعم (بيتسجل أوتوماتيك) ---------- */
 function pushOrder(o) {
-  if (!R.api || !R.slug) return;
+  if (!R.api || !R.slug) return Promise.resolve(null);
   const body = JSON.stringify(Object.assign({ slug: R.slug }, o));
-  fetch(R.api + '/order', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body })
+  return fetch(R.api + '/order', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body })
     .then(r => { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
-    .then(j => {
-      // الرقم اللي بيشوفه الزبون = الرقم المسجّل عند المطعم بالظبط
-      if (j && j.id && lastOrder && o && o.id === lastOrder.id && lastOrder.id !== j.id) { lastOrder.id = j.id; renderSheet(); }
-    })
+    .then(j => (j && j.id) ? j : null)
     .catch(() => {
       const q = JSON.parse(localStorage.getItem('menu_queue') || '[]');
       q.push(body);
       localStorage.setItem('menu_queue', JSON.stringify(q));
+      return null;
     });
 }
 
@@ -971,12 +1047,26 @@ let sending = false;
 function sendOrder() {
   if (sending) return;
   sending = true;
-  setTimeout(() => { sending = false; }, 8000);
+  // نفتح التاب إحنا (جوّه الكليك) وبعدين نوديه واتساب بعد ما المطعم يسجّل الأوردر،
+  // عشان رقم الأوردر في الرسالة = نفس الرقم في سجل المطعم
+  const win = window.open('', '_blank');
   lastOrder = buildOrder();
-  pushOrder(lastOrder);
-  window.open('https://wa.me/' + R.whatsapp + '?text=' + encodeURIComponent(orderText(lastOrder)), '_blank');
-  sent = true;
-  renderSheet();
+  lastOrder.saved = false;
+  let done = false;
+  const finish = (saved) => {
+    if (done) return;
+    done = true;
+    sending = false;
+    if (saved && saved.id) { lastOrder.id = saved.id; lastOrder.saved = true; }
+    const url = 'https://wa.me/' + R.whatsapp + '?text=' + encodeURIComponent(orderText(lastOrder));
+    if (win && !win.closed) { try { win.location.href = url; } catch (e) { window.open(url, '_blank'); } }
+    else window.open(url, '_blank');
+    sent = true;
+    renderSheet();
+  };
+  const timer = setTimeout(() => finish(null), 7000);
+  pushOrder(lastOrder).then(j => { clearTimeout(timer); finish(j); })
+    .catch(() => { clearTimeout(timer); finish(null); });
 }
 
 /* ---------- misc ---------- */
