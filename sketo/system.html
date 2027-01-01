@@ -3276,7 +3276,11 @@ function newId(p) { return p + '-' + Math.random().toString(36).slice(2, 6); }
 async function saveCfg(msg) {
   // مفتاح الإدارة مايتخزنش جوّه البيانات (كان بيتسرّب مع /menu)
   try { delete cfgFull.k; } catch (e) {}
-  const r = await apiPut('/admin/menu', cfgFull);
+  const res = await fetch(API + '/admin/menu?slug=' + encodeURIComponent(slug) + '&k=' + encodeURIComponent(key),
+    { method: 'PUT', headers: Object.assign({ 'Content-Type': 'application/json' }, auth()), body: JSON.stringify(cfgFull) });
+  if (res.status === 401) { needLogin(); throw new Error('401'); }
+  if (res.status === 403) { toast('الصلاحية دي للمدير بس'); throw new Error('403'); }
+  const r = await res.json();
   if (r && r.ok) { toast(msg || 'اتحفظ'); await loadMenu(); render(); }
   else toast((r && r.error) || 'مش اتحفظ');
   return r;
