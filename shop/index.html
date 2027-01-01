@@ -329,7 +329,7 @@ body.slugload::after{content:'بنجهّز المنيو…';position:fixed;inset
 <script>
 (function(){
   var q = new URLSearchParams(location.search);
-  var slug = (q.get('slug') || q.get('s') || 'sketo').toLowerCase().replace(/[^a-z0-9-]/g, '');
+  var slug = (q.get('slug') || q.get('s') || '').toLowerCase().replace(/[^a-z0-9-]/g, '');
   var api = q.get('api') || 'https://nd-menu-api.wageb-eg.workers.dev';
   window.RESTAURANT = {
     slug: slug, api: api, name: '', tagline: '', about: '', logo: '', cover: '',
@@ -1221,7 +1221,7 @@ function boot() {
   flushQueue();
   spy();
   setTimeout(spy, 200);
-  if (!R.api || !R.slug) return;
+  if (!R.api || !R.slug) { showMissing(); return; }
   const cacheKey = 'cfg_' + R.slug;
   fetch(R.api + '/menu?slug=' + encodeURIComponent(R.slug) + '&_=' + Date.now(), { cache: 'no-store' })
     .then(r => (r.ok ? r.json() : null))
