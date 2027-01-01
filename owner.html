@@ -58,6 +58,7 @@ label{font-size:11.5px;color:var(--mut);display:block;margin:8px 0 4px}
     <div><h1>لوحة المالك</h1><p class="sub" style="margin:0">كل المحلات في مكان واحد</p></div>
     <span class="sp"></span>
     <button class="btn ghost" id="refresh">تحديث</button>
+    <button class="btn bad" id="logout">خروج</button>
   </div>
 
   <div class="kpis" id="kpis"></div>
@@ -108,15 +109,20 @@ function planMonthly(p) { return p === 'yearly' ? Math.round(PRICE.yearly / 12) 
 function statePill(r) {
   if (r.phase === 'locked') return '<span class="pill bad">مقفول</span>';
   if (r.phase === 'grace') return '<span class="pill warn">سماح · ' + r.graceLeftDays + ' يوم</span>';
+  if (r.state === 'off') return '<span class="pill">موقوف</span>';
   if (r.state === 'active') return '<span class="pill ok">شغال</span>';
   return '<span class="pill">من غير ترخيص</span>';
 }
+const DAY = 86400000;
+function planDur(plan) { return (plan === 'yearly' ? 365 : 30) * DAY; }
+function nextEnd(row, plan) { return Math.max(Date.now(), Number(row && row.end) || 0) + planDur(plan); }
+function isoDay(ms) { const d = new Date(ms); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 
 async function api(path, opts) {
   const r = await fetch(API + path, Object.assign({ headers: { 'Content-Type': 'application/json' } }, opts || {}));
   let j = null;
   try { j = await r.json(); } catch (e) {}
-  if (r.status === 401) { localStorage.removeItem(LS + 'key'); location.reload(); throw new Error('401'); }
+  if (r.status === 401) { throw new Error('مفتاح غلط'); }
   if (!r.ok) throw new Error((j && j.error) || ('http ' + r.status));
   return j;
 }
@@ -130,15 +136,17 @@ async function load() {
 
 function render() {
   const rows = DATA.restaurants || [];
-  const active = rows.filter(r => r.phase === 'active').length;
+  const active = rows.filter(r => r.phase === 'active' && r.state === 'active').length;
+  const nolic = rows.filter(r => r.phase === 'active' && r.state !== 'active').length;
   const grace = rows.filter(r => r.phase === 'grace').length;
   const locked = rows.filter(r => r.phase === 'locked').length;
   const mrr = rows.reduce((s, r) => s + (r.phase === 'locked' ? 0 : planMonthly(r.plan)), 0);
   $('#kpis').innerHTML = `
-    <div class="kpi"><small>محلات شغالة</small><b style="color:#8fe3b6">${money(active)}</b></div>
+    <div class="kpi"><small>شغالة بترخيص</small><b style="color:#8fe3b6">${money(active)}</b></div>
+    <div class="kpi"><small>من غير ترخيص</small><b>${money(nolic)}</b></div>
     <div class="kpi"><small>في فترة سماح</small><b style="color:#f0cd8a">${money(grace)}</b></div>
     <div class="kpi"><small>مقفولة</small><b style="color:#ffb4a2">${money(locked)}</b></div>
-    <div class="kpi"><small>اشتراكات شهرية</small><b>${money(mrr)} <span style="font-size:12px;color:#93a89e">ج.م</span></b></div>`;
+    <div class="kpi"><small>اشتراكات شهرية (المتوقع)</small><b>${money(mrr)} <span style="font-size:12px;color:#93a89e">ج.م</span></b></div>`;
 
   $('#shops').innerHTML = rows.map(r => `
     <div class="shop" data-slug="${r.slug}">
@@ -151,6 +159,7 @@ function render() {
         <button class="btn ghost" data-open="${r.slug}">اللوحة</button>
         <button class="btn" data-renew="${r.slug}">تجديد</button>
         <button class="btn ${r.phase === 'locked' ? '' : 'bad'}" data-toggle="${r.slug}">${r.phase === 'locked' ? 'تشغيل' : 'إيقاف'}</button>
+        <button class="btn bad" data-del="${r.slug}" title="حذف المحل">حذف</button>
       </div>
       <div class="meta">
         الباقة: ${r.plan === 'yearly' ? 'سنوي' : (r.plan === 'monthly' ? 'شهري' : '—')} · ينتهي: ${dt(r.end)}${typeof r.daysLeft === 'number' ? ' (باقي ' + r.daysLeft + ' يوم)' : ''}<br>
@@ -158,10 +167,11 @@ function render() {
       </div>
       <div class="renew hide" style="margin-top:10px">
         <div class="row">
-          <select data-plan>${['monthly', 'yearly'].map(p => `<option value="${p}"${(r.plan || 'monthly') === p ? ' selected' : ''}>${p === 'yearly' ? 'سنوي ٦٥٠٠' : 'شهري ٦٥٠'}</option>`).join('')}</select>
-          <input type="date" data-end value="${r.end ? new Date(r.end).toISOString().slice(0, 10) : ''}" style="max-width:170px">
-          <button class="btn" data-save="${r.slug}">حفظ</button>
+          <select data-plan>${['monthly', 'yearly'].map(p => `<option value="${p}"${(r.plan || 'monthly') === p ? ' selected' : ''}>${p === 'yearly' ? 'سنوي ٦٥٠٠ (٣٦٥ يوم)' : 'شهري ٦٥٠ (٣٠ يوم)'}</option>`).join('')}</select>
+          <input type="date" data-end value="${isoDay(nextEnd(r, r.plan || 'monthly'))}" style="max-width:170px">
+          <button class="btn" data-save="${r.slug}">تجديد وحفظ</button>
         </div>
+        <div class="note" style="margin-top:6px">التاريخ ده محسوب: يمدّد من آخر يوم في الاشتراك (أو من النهاردة لو منتهي) + مدة الباقة. غيّر الباقة والتاريخ بيتحسب تاني.</div>
       </div>
     </div>`).join('') || '<p class="note">مفيش محلات لسه.</p>';
   bind();
@@ -182,16 +192,25 @@ function bind() {
     const box = b.closest('.shop').querySelector('.renew');
     box.classList.toggle('hide');
   });
+  document.querySelectorAll('[data-plan]').forEach(sel => sel.onchange = () => {
+    const shop = sel.closest('.shop');
+    const row = (DATA.restaurants || []).find(r => r.slug === shop.dataset.slug) || {};
+    const inp = shop.querySelector('[data-end]');
+    if (inp) inp.value = isoDay(nextEnd(row, sel.value));
+  });
   document.querySelectorAll('[data-save]').forEach(b => b.onclick = async () => {
     const shop = b.closest('.shop');
+    const row = (DATA.restaurants || []).find(r => r.slug === shop.dataset.slug) || {};
     const plan = shop.querySelector('[data-plan]').value;
     const endStr = shop.querySelector('[data-end]').value;
-    const end = endStr ? new Date(endStr + 'T23:59:59').getTime() : Date.now() + (plan === 'yearly' ? 365 : 30) * 86400000;
+    let end = endStr ? new Date(endStr + 'T23:59:59').getTime() : nextEnd(row, plan);
+    if (end <= Date.now()) { alert('التاريخ اللي مختاره عدّى. اختار تاريخ في المستقبل، أو سيب التاريخ المحسوب زي ما هو.'); return; }
     b.disabled = true;
     try {
       await api('/license?slug=' + encodeURIComponent(b.dataset.save) + '&k=' + encodeURIComponent(K), {
         method: 'PUT', body: JSON.stringify({ plan, end, start: Date.now(), status: 'active' })
       });
+      alert('اتجدّد ✓ الشغل شغال لحد ' + dt(end));
       await load();
     } catch (e) { alert('مش اتحفظ: ' + e.message); }
     b.disabled = false;
@@ -199,14 +218,31 @@ function bind() {
   document.querySelectorAll('[data-toggle]').forEach(b => b.onclick = async () => {
     const slug = b.dataset.toggle;
     const row = (DATA.restaurants || []).find(r => r.slug === slug) || {};
-    const off = row.phase !== 'locked';
+    const stopping = row.phase !== 'locked';
+    if (stopping && !confirm('تقفل «' + (row.name || slug) + '»؟ المنيو هيقف فورًا والطلبات هتترفض.')) return;
     b.disabled = true;
     try {
-      await api('/license?slug=' + encodeURIComponent(slug) + '&k=' + encodeURIComponent(K), {
-        method: 'PUT', body: JSON.stringify({ plan: row.plan || 'monthly', end: row.end || Date.now(), start: row.start || Date.now(), status: off ? 'off' : 'active' })
-      });
+      const body = stopping
+        ? { plan: row.plan || 'monthly', end: row.end || Date.now(), start: row.start || Date.now(), status: 'off' }
+        : { plan: row.plan || 'monthly', end: (Number(row.end) || 0) > Date.now() ? Number(row.end) : Date.now() + planDur(row.plan || 'monthly'), start: Date.now(), status: 'active' };
+      await api('/license?slug=' + encodeURIComponent(slug) + '&k=' + encodeURIComponent(K), { method: 'PUT', body: JSON.stringify(body) });
       await load();
     } catch (e) { alert('مش اتحفظ: ' + e.message); }
+    b.disabled = false;
+  });
+  document.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
+    const slug = b.dataset.del;
+    const row = (DATA.restaurants || []).find(r => r.slug === slug) || {};
+    if (!confirm('حذف «' + (row.name || slug) + '» نهائي؟ كل الأصناف والأوردرات والمفتاح هيتشالوا والسلاج يتحرر.')) return;
+    if (prompt('للتأكيد اكتب اسم السلاج: ' + slug) !== slug) { alert('الاسم مش مطابق — مفيش حاجة اتحذفت.'); return; }
+    b.disabled = true;
+    try {
+      await api('/admin/restaurants?k=' + encodeURIComponent(K) + '&slug=' + encodeURIComponent(slug), { method: 'DELETE' });
+      alert('اتحذف ✓');
+      await load();
+    } catch (e) {
+      alert('مش اتحذف: ' + e.message + '\n(لو الرسالة Failed to fetch يبقى الـWorker لسه محتاج يتحدّث عشان يسمح بالحذف)');
+    }
     b.disabled = false;
   });
   document.querySelectorAll('[data-open]').forEach(b => b.onclick = () => {
@@ -217,14 +253,27 @@ function bind() {
 }
 
 $('#refresh').onclick = () => load().catch(e => alert(e.message));
+$('#logout').onclick = () => {
+  Object.keys(localStorage).filter(k => k.indexOf(LS) === 0).forEach(k => localStorage.removeItem(k));
+  K = '';
+  $('#app').classList.add('hide');
+  $('#gate').classList.remove('hide');
+  $('#kInput').value = '';
+  $('#kErr').textContent = 'خرجت — المفتاح اتشال من الجهاز.';
+};
 $('#newShop').onclick = () => $('#newForm').classList.toggle('hide');
 $('#nCancel').onclick = () => $('#newForm').classList.add('hide');
 $('#nCreate').onclick = async () => {
   const name = $('#nName').value.trim();
-  const slug = $('#nSlug').value.trim().toLowerCase();
+  const rawSlug = $('#nSlug').value.trim().toLowerCase();
+  const slug = rawSlug.replace(/[^a-z0-9-]/g, '').replace(/^-+|-+$/g, '').replace(/-{2,}/g, '-');
   const logo = $('#nLogo').value.trim();
   const tpl = TEMPLATES[$('#nType').value] || TEMPLATES.cafe;
-  if (!name || !slug) { $('#nMsg').textContent = 'اكتب الاسم والسلاج.'; return; }
+  if (!name || !rawSlug) { $('#nMsg').textContent = 'اكتب الاسم والسلاج.'; return; }
+  if (!slug || slug !== rawSlug) {
+    $('#nMsg').textContent = 'السلاج لازم حروف إنجليزي صغيرة وأرقام وشرطات بس، ومن غير شرطة في الأول أو الآخر. مثلًا: ' + (slug || 'sketo-cafe');
+    return;
+  }
   $('#nCreate').disabled = true; $('#nMsg').textContent = 'بيتعمل…';
   try {
     const j = await api('/admin/restaurants?k=' + encodeURIComponent(K), {
@@ -232,15 +281,43 @@ $('#nCreate').onclick = async () => {
       body: JSON.stringify({
         name, slug, logo,
         serviceMode: tpl.mode, accent: tpl.accent,
-        categories: tpl.cats.map((n, i) => ({ id: 'c' + (i + 1), name: n }))
+        categories: tpl.cats.map((n, i) => ({ id: 'c' + (i + 1), name: n })),
+        zones: tpl.mode === 'takeaway' ? [{ name: 'التوصيل', fee: 0 }] : [],
+        tables: tpl.mode === 'tables' ? Array.from({ length: 8 }, (_, i) => ({ name: 'طاولة ' + (i + 1), seats: 4, area: '' })) : []
       })
     });
+    // لو الـWorker لسه مش بيعمل الطاولات/المناطق لوحده، بنكملها من هنا
+    try {
+      const cur = await api('/admin/menu?slug=' + encodeURIComponent(j.slug) + '&k=' + encodeURIComponent(j.key) + '&t=' + Date.now());
+      if (cur && cur.cfg) {
+        const cfg = cur.cfg;
+        delete cfg.k;
+        if (!Array.isArray(cfg.zones) || !cfg.zones.length) {
+          cfg.zones = tpl.mode === 'takeaway' ? [{ name: 'التوصيل', fee: 0 }] : [];
+          await fetch(API + '/admin/menu?slug=' + encodeURIComponent(j.slug) + '&k=' + encodeURIComponent(j.key), {
+            method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cfg)
+          });
+        }
+      }
+      if (tpl.mode === 'tables') {
+        const ops = await api('/ops?slug=' + encodeURIComponent(j.slug) + '&k=' + encodeURIComponent(j.key) + '&t=' + Date.now());
+        if (ops && ops.ops && !(ops.ops.tables || []).length) {
+          ops.ops.tables = Array.from({ length: 8 }, (_, i) => ({ id: 't' + (i + 1), name: 'طاولة ' + (i + 1), area: '', seats: 4 }));
+          await fetch(API + '/ops?slug=' + encodeURIComponent(j.slug), {
+            method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ slug: j.slug, k: j.key, ops: ops.ops })
+          });
+        }
+      }
+    } catch (e) { /* المحل اتعمل — الإكمال ده إضافي */ }
     const base = location.origin + location.pathname.replace(/[^/]*$/, '');
     $('#nMsg').innerHTML = 'اتعمل ✓ (' + tpl.label + ' · ' + (tpl.mode === 'takeaway' ? 'تيك أوي ودليفري' : 'صالة وطاولات') + ') — مفتاح المحل: <span class="link" dir="ltr">' + j.key + '</span><br>' +
       'المنيو: <span class="link" dir="ltr">' + base + 'm/?slug=' + j.slug + '</span><br>' +
-      'اللوحة: <span class="link" dir="ltr">' + base + 'sketo/system.html?slug=' + j.slug + '&k=' + j.key + '</span>' +
-      '<div class="warnbox">ملفات الصفحة بتترفع على الريبو بعد الإنشاء — لو اللينك مش فاتح، استنى دقيقة أو كلّمنا.</div>';
+      'اللوحة: <span class="link" dir="ltr">' + base + 'sketo/system.html?slug=' + j.slug + '&k=' + j.key + '</span><br>' +
+      'الأوردرات: <span class="link" dir="ltr">' + base + 'sketo/orders.html?slug=' + j.slug + '&k=' + j.key + '</span>' +
+      '<div class="warnbox">المحل بيتجهّز في الخلفية — استنى من ٣٠ لـ ٦٠ ثانية قبل ما تفتح اللينكات. الصفحة هتتحدّث لوحدها.</div>';
     await load();
+    setTimeout(() => load().catch(() => {}), 25000);
+    setTimeout(() => load().catch(() => {}), 60000);
   } catch (e) { $('#nMsg').textContent = 'مش اتعمل: ' + e.message; }
   $('#nCreate').disabled = false;
 };
