@@ -3906,5 +3906,23 @@ async function resetPw() {
 
 gate();
 </script>
+<script>
+/* نوع الخدمة: محل تيك أوي ودليفري مالوش طاولات — نخفي التاب */
+(function () {
+  function apply() {
+    try {
+      var mode = (typeof cfgFull !== 'undefined' && cfgFull && cfgFull.serviceMode) || 'tables';
+      var tab = document.querySelector('.tab[data-t="tables"]');
+      if (tab) tab.style.display = (mode === 'takeaway') ? 'none' : '';
+      if (mode === 'takeaway' && tab && tab.classList.contains('on')) {
+        var o = document.querySelector('.tab[data-t="orders"]');
+        if (o) o.click();
+      }
+    } catch (e) {}
+  }
+  setInterval(apply, 900);
+  document.addEventListener('DOMContentLoaded', apply);
+})();
+</script>
 </body>
 </html>
