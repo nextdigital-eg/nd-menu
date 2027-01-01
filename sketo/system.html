@@ -104,6 +104,7 @@ padding:10px 18px;border-radius:999px;font-weight:800;opacity:0;transition:.25s;
     <button class="tab" data-t="brand">بيانات المحل</button>
     <button class="tab" data-t="customers">العملاء</button>
     <button class="tab" data-t="reports">التقارير</button>
+    <button class="tab" data-t="ready">قبل التسليم</button>
   </div>
   <button class="btn ghost mini" id="snd" title="صوت التنبيه">الصوت: شغال</button>
   <button class="btn ghost mini" id="reload">تحديث</button>
@@ -2591,6 +2592,7 @@ function view() {
   if (tab === 'customers') return vCustomers();
   if (tab === 'items') return vItems();
   if (tab === 'brand') return vBrand();
+  if (tab === 'ready') return vReady();
   return '';
 }
 
@@ -3397,6 +3399,101 @@ function photoSheet(item, blob, preview) {
     }
   };
 }
+
+/* ============ قبل التسليم ============ */
+const TEST_PAY_NUMS = ['01098765432', 'sketo@instapay'];
+function readyChecks() {
+  const c = cfgFull || {};
+  const items = c.items || [];
+  const cats = c.categories || [];
+  const rows = [];
+  const txt = v => String(v == null ? '' : v).trim();
+
+  // أرقام الدفع
+  const pays = (c.payments || []).filter(p => p && p.enabled);
+  const needNum = pays.filter(p => ['wallet', 'instapay'].includes(p.kind) || ['vodafone', 'instapay'].includes(p.id));
+  const badNum = needNum.filter(p => { const n = txt(p.number); return !n || TEST_PAY_NUMS.includes(n); });
+  rows.push({
+    key: 'pay', label: 'أرقام الدفع (فودافون كاش / إنستاباي)', goto: 'reports',
+    ok: pays.length > 0 && badNum.length === 0,
+    detail: !pays.length ? 'مفيش أي طريقة دفع مفعّلة.'
+      : badNum.length ? badNum.map(p => (p.name || p.id) + ': ' + (txt(p.number) ? 'لسه رقم تجريبي' : 'مفيش رقم')).join(' · ')
+      : needNum.length ? 'كل طريقة ليها رقمها الحقيقي.' : 'مفيش طرق محتاجة رقم.'
+  });
+
+  // بيانات المحل
+  const wa = txt(c.whatsapp).replace(/\D/g, '');
+  const ph = txt(c.phone).replace(/\D/g, '');
+  rows.push({
+    key: 'contact', label: 'رقم الواتساب والتليفون', goto: 'brand',
+    ok: wa.length >= 11 && wa.indexOf('20') === 0 && ph.length >= 10,
+    detail: !wa ? 'مفيش رقم واتساب.' : wa.length < 11 || wa.indexOf('20') !== 0 ? 'رقم الواتساب لازم بكود الدولة (20…) — الحالي ' + arNum(wa.length) + ' رقم.'
+      : !ph ? 'مفيش رقم تليفون للمحل.' : 'الأرقام مظبوطة.'
+  });
+
+  const missing = ['name', 'tagline', 'address', 'hours'].filter(k => !txt(c[k]));
+  const LBL = { name: 'الاسم', tagline: 'التاجلاين', address: 'العنوان', hours: 'المواعيد' };
+  rows.push({
+    key: 'brand', label: 'الاسم والتاجلاين والعنوان والمواعيد', goto: 'brand',
+    ok: missing.length === 0,
+    detail: missing.length ? 'ناقص: ' + missing.map(k => LBL[k]).join(' · ') : 'كل بيانات المحل مكتوبة.'
+  });
+
+  // الأصناف
+  const noImg = items.filter(i => !txt(i.img));
+  rows.push({
+    key: 'img', label: 'أصناف من غير صورة', goto: 'items',
+    ok: noImg.length === 0,
+    detail: noImg.length ? arNum(noImg.length) + ' صنف · مثال: ' + txt(noImg[0].name) : 'كل الأصناف ليها صورة.'
+  });
+
+  const badPrice = items.filter(i => !(Number(i.price) > 0));
+  rows.push({
+    key: 'price', label: 'أصناف بسعر صفر أو ناقص', goto: 'items',
+    ok: badPrice.length === 0,
+    detail: badPrice.length ? arNum(badPrice.length) + ' صنف · مثال: ' + txt(badPrice[0].name) : 'كل الأسعار مظبوطة.'
+  });
+
+  const emptyCats = cats.filter(cat => !items.some(i => i.cat === cat.id));
+  rows.push({
+    key: 'cats', label: 'أقسام فاضية', goto: 'items',
+    ok: emptyCats.length === 0,
+    detail: emptyCats.length ? arNum(emptyCats.length) + ' قسم · ' + emptyCats.map(x => txt(x.name)).slice(0, 3).join(' · ') : 'كل الأقسام فيها أصناف.'
+  });
+
+  // الكارت والـQR
+  const cardMiss = ['cardAr', 'cardEn', 'cardSub'].filter(k => !txt(c[k]));
+  const areas = (ops.areas || []).length, tables = (ops.tables || []).length;
+  rows.push({
+    key: 'card', label: 'بيانات الكارت وكود الطاولات (QR)', goto: 'tables',
+    ok: cardMiss.length === 0 && areas > 0 && tables > 0,
+    detail: cardMiss.length ? 'ناقص في الكارت: ' + cardMiss.join(' · ')
+      : !areas ? 'مفيش مناطق متعرّفة.' : !tables ? 'مفيش طاولات متعرفة.' : arNum(areas) + ' منطقة · ' + arNum(tables) + ' طاولة بكود.'
+  });
+
+  return rows;
+}
+
+function vReady() {
+  const rows = readyChecks();
+  const bad = rows.filter(r => !r.ok).length;
+  const head = bad === 0
+    ? `<div class="card" style="border-color:rgba(90,200,150,.55);background:rgba(40,160,110,.14)">
+        <div class="row"><h2 style="margin:0">جاهز للتسليم</h2><span class="sp"></span><span class="pill ok">كل حاجة تمام</span></div>
+        <p class="muted" style="margin:8px 0 0">كل البنود عدّت على البيانات اللايف.</p></div>`
+    : `<div class="card" style="border-color:rgba(220,120,90,.55);background:rgba(200,90,60,.14)">
+        <div class="row"><h2 style="margin:0">ناقص ${arNum(bad)} حاجة</h2><span class="sp"></span><span class="pill bad">لسه مش جاهز</span></div>
+        <p class="muted" style="margin:8px 0 0">دوس «عدّل» جنب كل بند، ظبّطه، وارجع للتاب ده تاني.</p></div>`;
+  const list = rows.map(r => `<div class="li" style="flex-wrap:wrap;gap:8px;align-items:flex-start">
+      <span class="pill ${r.ok ? 'ok' : 'bad'}">${r.ok ? 'تمام' : 'ناقص'}</span>
+      <b style="flex:1;min-width:130px">${esc(r.label)}</b>
+      ${r.ok ? '' : `<button class="btn mini" data-goto="${esc(r.goto)}">عدّل</button>`}
+      <div class="muted" style="width:100%;font-size:12.5px;line-height:1.7">${esc(r.detail)}</div>
+    </div>`).join('');
+  return head + `<div class="card"><h2>فحص البيانات</h2><div class="list">${list}</div>
+    <button class="btn ghost" id="readyAgain" style="width:100%;margin-top:10px">افحص تاني</button></div>`;
+}
+
 async function vReports() {
   try {
     const pub = await fetch(API + '/menu?slug=' + encodeURIComponent(slug), { cache: 'no-store' }).then(r => r.json());
@@ -3444,6 +3541,7 @@ async function vReports() {
 
 /* ============ الرسم ============ */
 async function render() {
+  if (tab === 'ready') { $('#app').innerHTML = '<div class="card"><p class="muted">بيفحص البيانات…</p></div>'; try { await loadOps(); await loadMenu(); } catch (e) {} $('#app').innerHTML = vReady(); bind(); return; }
   if (tab === 'reports' || tab === 'customers') { $('#app').innerHTML = '<div class="card"><p class="muted">بيتحسب…</p></div>'; $('#app').innerHTML = tab === 'reports' ? await vReports() : await vCustomers(); bind(); return; }
   $('#app').innerHTML = view();
   bind();
@@ -3479,6 +3577,15 @@ function bind() {
     const w = cfgFull.payments.find(p => p.id === 'vodafone');
     if (w && w.number) cfgFull.payNumber = w.number;
     await saveCfg('أرقام الدفع اتحفظت');
+  };
+  document.querySelectorAll('[data-goto]').forEach(b => b.onclick = () => {
+    const t = document.querySelector('.tab[data-t="' + b.dataset.goto + '"]');
+    if (t) t.click();
+  });
+  const readyAgain = $('#readyAgain');
+  if (readyAgain) readyAgain.onclick = async () => {
+    try { await loadOps(); await loadMenu(); } catch (e) {}
+    render(); toast('اتفحص');
   };
   document.querySelectorAll('[data-paytoggle]').forEach(b => b.onclick = async () => {
     const id = b.dataset.paytoggle;
