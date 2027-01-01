@@ -88,7 +88,7 @@ label{font-size:11.5px;color:var(--mut);display:block;margin:8px 0 4px}
 <script>
 const API = 'https://nd-menu-api.wageb-eg.workers.dev';
 const LS = 'nd_owner_';
-const PRICE = { monthly: 650, yearly: 6500 };
+const PRICE = { yearly: 900 };
 /* مكتبة أنواع المحلات — كل نوع قالبه الجاهز (الوضع + الأقسام + اللون) */
 const TEMPLATES = {
   cafe:       { label: 'كافيه',            mode: 'tables',   accent: '#d9b46a', cats: ['قهوة', 'شاي', 'مشروبات باردة', 'حلويات', 'شيشة'] },
@@ -108,7 +108,7 @@ const numAr = n => (typeof n === 'number' && isFinite(n)) ? Number(n).toLocaleSt
 const dt = ms => ms ? new Date(ms).toLocaleDateString('ar-EG') : '—';
 const dtFull = ms => ms ? new Date(ms).toLocaleString('ar-EG', { dateStyle: 'short', timeStyle: 'short' }) : '—';
 
-function planMonthly(p) { return p === 'yearly' ? Math.round(PRICE.yearly / 12) : (p === 'monthly' ? PRICE.monthly : 0); }
+function planMonthly(p) { return p === 'yearly' ? Math.round(PRICE.yearly / 12) : 0; }
 function statePill(r) {
   if (r.phase === 'locked') return '<span class="pill bad">مقفول</span>';
   if (r.phase === 'grace') return '<span class="pill warn">سماح · ' + numAr(Math.max(0, r.graceLeftDays)) + ' يوم</span>';
@@ -167,14 +167,14 @@ function render() {
         <button class="btn bad" data-del="${r.slug}" title="حذف المحل">حذف</button>
       </div>
       <div class="meta">
-        الباقة: ${r.plan === 'yearly' ? 'سنوي' : (r.plan === 'monthly' ? 'شهري' : '—')} · ينتهي: ${dt(r.end)}${typeof r.daysLeft === 'number' ? ' (باقي ' + numAr(Math.max(0, r.daysLeft)) + ' يوم)' : ''}<br>
+        الباقة: ${r.plan === 'yearly' ? 'سنوي' : '—'} · ينتهي: ${dt(r.end)}${typeof r.daysLeft === 'number' ? ' (باقي ' + numAr(Math.max(0, r.daysLeft)) + ' يوم)' : ''}<br>
         ${money(r.items)} صنف · ${money(r.cats)} قسم · ${money(r.orders)} أوردر · آخر أوردر: ${dtFull(r.lastOrder)} · آخر تعديل: ${dtFull(r.cfgAt)}
       </div>
       <div class="renew hide" style="margin-top:10px">
         <div class="row">
-          <select data-plan>${['monthly', 'yearly'].map(p => `<option value="${p}"${(r.plan || 'monthly') === p ? ' selected' : ''}>${p === 'yearly' ? 'سنوي ٦٥٠٠ (٣٦٥ يوم)' : 'شهري ٦٥٠ (٣٠ يوم)'}</option>`).join('')}</select>
-          <input type="date" data-end value="${isoDay(nextEnd(r, r.plan || 'monthly'))}" style="max-width:170px" onchange="document.getElementById('endHint-${r.slug}').textContent=this.value.split('-').reverse().join('/')">
-          <span class="note" id="endHint-${r.slug}">${isoDay(nextEnd(r, r.plan || 'monthly')).split('-').reverse().join('/')}</span>
+          <select data-plan>${['yearly'].map(p => `<option value="${p}"${(r.plan || 'yearly') === p ? ' selected' : ''}>سنوي ٩٠٠ (٣٦٥ يوم)</option>`).join('')}</select>
+          <input type="date" data-end value="${isoDay(nextEnd(r, r.plan || 'yearly'))}" style="max-width:170px" onchange="document.getElementById('endHint-${r.slug}').textContent=this.value.split('-').reverse().join('/')">
+          <span class="note" id="endHint-${r.slug}">${isoDay(nextEnd(r, r.plan || 'yearly')).split('-').reverse().join('/')}</span>
           <button class="btn" data-save="${r.slug}">تجديد وحفظ</button>
         </div>
         <div class="note" style="margin-top:6px">التاريخ ده محسوب: يمدّد من آخر يوم في الاشتراك (أو من النهاردة لو منتهي) + مدة الباقة. غيّر الباقة والتاريخ بيتحسب تاني.</div>
@@ -245,8 +245,8 @@ function bind() {
     b.disabled = true;
     try {
       const body = stopping
-        ? { plan: row.plan || 'monthly', end: row.end || Date.now(), start: row.start || Date.now(), status: 'off' }
-        : { plan: row.plan || 'monthly', end: (Number(row.end) || 0) > Date.now() ? Number(row.end) : Date.now() + planDur(row.plan || 'monthly'), start: Date.now(), status: 'active' };
+        ? { plan: row.plan || 'yearly', end: row.end || Date.now(), start: row.start || Date.now(), status: 'off' }
+        : { plan: row.plan || 'yearly', end: (Number(row.end) || 0) > Date.now() ? Number(row.end) : Date.now() + planDur(row.plan || 'yearly'), start: Date.now(), status: 'active' };
       await api('/license?slug=' + encodeURIComponent(slug) + '&k=' + encodeURIComponent(K), { method: 'PUT', body: JSON.stringify(body) });
       await load();
     } catch (e) { alert('مش اتحفظ: ' + e.message); }
