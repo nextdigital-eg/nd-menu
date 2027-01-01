@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#08090b">
+<title>كاشير سكيتو كافيه</title>
+<style>
+:root{--bg:#08090b;--card:#111318;--line:#242833;--gold:#d9b46a;--txt:#eef1f6;--muted:#9aa3b2}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(1200px 600px at 50% -10%,#141821,var(--bg));color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;display:flex;align-items:center;justify-content:center;padding:22px}
+.card{width:100%;max-width:390px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:26px 22px;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+h1{font-size:20px;margin:0 0 6px}
+p.sub{color:var(--muted);font-size:13.5px;line-height:1.7;margin:0 0 20px}
+label{display:block;font-size:13px;color:var(--muted);margin:0 0 7px}
+input{width:100%;padding:14px 14px;border-radius:13px;border:1px solid var(--line);background:#0c0e13;color:var(--txt);font-size:16px;letter-spacing:.5px;direction:ltr;text-align:left}
+input:focus{outline:none;border-color:var(--gold)}
+button{width:100%;margin-top:14px;padding:14px;border-radius:13px;border:0;background:var(--gold);color:#1a1508;font-weight:800;font-size:16px;cursor:pointer}
+button:disabled{opacity:.6}
+.msg{margin-top:12px;font-size:13px;min-height:18px;color:#ff9a8a}
+.msg.ok{color:#7fd6a4}
+.hint{margin-top:16px;font-size:12px;color:var(--muted);line-height:1.7;border-top:1px solid var(--line);padding-top:14px}
+a{color:var(--gold)}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>كاشير وورديات وحجز — سكيتو</h1>
+  <p class="sub">ادخل مفتاح المحل مرة واحدة. بيتحفظ على الجهاز، وبعد كده الصفحة بتفتح على طول.</p>
+  <form id="f">
+    <label for="k">مفتاح المحل</label>
+    <input id="k" name="k" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="مثال: apeasc0w1k7e7usu3h">
+    <button id="b" type="submit">دخول</button>
+    <div class="msg" id="m"></div>
+  </form>
+  <div class="hint">المفتاح بيجي من نكست ديجيتال مع اشتراك المحل. لو ضاع، كلّمنا نجدد لك واحد.</div>
+</div>
+<script>
+(function(){
+  var SLUG='sketo', API='https://nd-menu-api.wageb-eg.workers.dev', LS='nd_admin_key';
+  var q=new URLSearchParams(location.search);
+  var fromUrl=(q.get('k')||'').trim();
+  var saved=(localStorage.getItem(LS+':'+SLUG)||localStorage.getItem(LS)||'').trim();
+  function go(k){ location.replace('../../ops.html?slug='+encodeURIComponent(SLUG)); }
+  if(fromUrl){ try{localStorage.setItem(LS+':'+SLUG,fromUrl);}catch(e){} go(''); return; }
+  if(saved){ go(''); return; }
+  var f=document.getElementById('f'), inp=document.getElementById('k'), b=document.getElementById('b'), m=document.getElementById('m');
+  inp.focus();
+  f.addEventListener('submit', async function(ev){
+    ev.preventDefault();
+    var k=inp.value.trim();
+    if(!k){ m.textContent='اكتب مفتاح المحل الأول.'; return; }
+    b.disabled=true; m.className='msg'; m.textContent='بنتأكد من المفتاح...';
+    try{
+      var r=await fetch(API+'/admin/menu?slug='+encodeURIComponent(SLUG)+'&k='+encodeURIComponent(k),{cache:'no-store'});
+      if(r.status===401||r.status===403){ m.textContent='المفتاح مش صح. اتأكد منه وجرب تاني.'; b.disabled=false; return; }
+      if(!r.ok){ m.textContent='السيرفر مش بيرد دلوقتي. جرب بعد شوية.'; b.disabled=false; return; }
+      try{ localStorage.setItem(LS+':'+SLUG,k); }catch(e){}
+      m.className='msg ok'; m.textContent='تمام، بنفتح الكاشير...';
+      go('');
+    }catch(e){ m.textContent='النت مش واصل. جرب تاني.'; b.disabled=false; }
+  });
+})();
+</script>
+</body>
+</html>
