@@ -11,7 +11,8 @@
 <style>
 :root{--bg:#080d0b;--card:#101a16;--card2:#14231c;--line:rgba(217,180,106,.2);--gold:#d9b46a;--txt:#eef4ef;--mut:#93a89e;--red:#e06b5a;--green:#4fb47a;--amber:#e0a94a}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--txt);font-family:'Cairo',system-ui,sans-serif;padding:16px 14px 60px}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:'Cairo',system-ui,sans-serif;padding:16px 14px 60px;max-width:1100px;margin-inline:auto}
+.shop .row>input,.shop .row>select{max-width:260px}
 h1{font-size:20px;margin:0 0 4px}
 .sub{color:var(--mut);font-size:13px;margin:0 0 16px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
@@ -62,6 +63,7 @@ label{font-size:11.5px;color:var(--mut);display:block;margin:8px 0 4px}
   </div>
 
   <div class="kpis" id="kpis"></div>
+  <p class="note" id="kpiNote" style="margin:8px 2px 0"></p>
 
   <div class="card">
     <div class="row"><h3 style="margin:0;font-size:15px">المحلات</h3><span class="sp"></span><button class="btn" id="newShop">+ محل جديد</button></div>
@@ -102,13 +104,14 @@ let DATA = null;
 
 const $ = s => document.querySelector(s);
 const money = n => Number(n || 0).toLocaleString('ar-EG');
+const numAr = n => (typeof n === 'number' && isFinite(n)) ? Number(n).toLocaleString('ar-EG') : '—';
 const dt = ms => ms ? new Date(ms).toLocaleDateString('ar-EG') : '—';
 const dtFull = ms => ms ? new Date(ms).toLocaleString('ar-EG', { dateStyle: 'short', timeStyle: 'short' }) : '—';
 
 function planMonthly(p) { return p === 'yearly' ? Math.round(PRICE.yearly / 12) : (p === 'monthly' ? PRICE.monthly : 0); }
 function statePill(r) {
   if (r.phase === 'locked') return '<span class="pill bad">مقفول</span>';
-  if (r.phase === 'grace') return '<span class="pill warn">سماح · ' + r.graceLeftDays + ' يوم</span>';
+  if (r.phase === 'grace') return '<span class="pill warn">سماح · ' + numAr(Math.max(0, r.graceLeftDays)) + ' يوم</span>';
   if (r.state === 'off') return '<span class="pill">موقوف</span>';
   if (r.state === 'active') return '<span class="pill ok">شغال</span>';
   return '<span class="pill">من غير ترخيص</span>';
@@ -146,7 +149,8 @@ function render() {
     <div class="kpi"><small>من غير ترخيص</small><b>${money(nolic)}</b></div>
     <div class="kpi"><small>في فترة سماح</small><b style="color:#f0cd8a">${money(grace)}</b></div>
     <div class="kpi"><small>مقفولة</small><b style="color:#ffb4a2">${money(locked)}</b></div>
-    <div class="kpi"><small>اشتراكات شهرية (المتوقع)</small><b>${money(mrr)} <span style="font-size:12px;color:#93a89e">ج.م</span></b></div>`;
+    <div class="kpi"><small>قيمة الاشتراكات شهريًا (المتوقع)</small><b>${money(mrr)} <span style="font-size:12px;color:#93a89e">ج.م</span></b></div>`;
+  $('#kpiNote').textContent = 'الرقم ده متوقع: بيحسب الباقة المسجلة لكل محل شغال. المحل الجديد بياخد ٣٠ يوم تلقائي لحد أول تجديد مدفوع.';
 
   $('#shops').innerHTML = rows.map(r => `
     <div class="shop" data-slug="${r.slug}">
@@ -162,13 +166,14 @@ function render() {
         <button class="btn bad" data-del="${r.slug}" title="حذف المحل">حذف</button>
       </div>
       <div class="meta">
-        الباقة: ${r.plan === 'yearly' ? 'سنوي' : (r.plan === 'monthly' ? 'شهري' : '—')} · ينتهي: ${dt(r.end)}${typeof r.daysLeft === 'number' ? ' (باقي ' + r.daysLeft + ' يوم)' : ''}<br>
+        الباقة: ${r.plan === 'yearly' ? 'سنوي' : (r.plan === 'monthly' ? 'شهري' : '—')} · ينتهي: ${dt(r.end)}${typeof r.daysLeft === 'number' ? ' (باقي ' + numAr(Math.max(0, r.daysLeft)) + ' يوم)' : ''}<br>
         ${money(r.items)} صنف · ${money(r.cats)} قسم · ${money(r.orders)} أوردر · آخر أوردر: ${dtFull(r.lastOrder)} · آخر تعديل: ${dtFull(r.cfgAt)}
       </div>
       <div class="renew hide" style="margin-top:10px">
         <div class="row">
           <select data-plan>${['monthly', 'yearly'].map(p => `<option value="${p}"${(r.plan || 'monthly') === p ? ' selected' : ''}>${p === 'yearly' ? 'سنوي ٦٥٠٠ (٣٦٥ يوم)' : 'شهري ٦٥٠ (٣٠ يوم)'}</option>`).join('')}</select>
-          <input type="date" data-end value="${isoDay(nextEnd(r, r.plan || 'monthly'))}" style="max-width:170px">
+          <input type="date" data-end value="${isoDay(nextEnd(r, r.plan || 'monthly'))}" style="max-width:170px" onchange="document.getElementById('endHint-${r.slug}').textContent=this.value.split('-').reverse().join('/')">
+          <span class="note" id="endHint-${r.slug}">${isoDay(nextEnd(r, r.plan || 'monthly')).split('-').reverse().join('/')}</span>
           <button class="btn" data-save="${r.slug}">تجديد وحفظ</button>
         </div>
         <div class="note" style="margin-top:6px">التاريخ ده محسوب: يمدّد من آخر يوم في الاشتراك (أو من النهاردة لو منتهي) + مدة الباقة. غيّر الباقة والتاريخ بيتحسب تاني.</div>
@@ -178,13 +183,29 @@ function render() {
 }
 
 function renderNotices() {
-  const n = DATA.notices || [];
-  $('#notices').innerHTML = n.length ? n.map(x => `
-    <div class="shop"><div class="row"><b dir="ltr">${x.slug}</b>
-      <span class="pill ${x.phase === 'locked' ? 'bad' : (x.phase === 'grace' ? 'warn' : '')}">${x.phase === 'locked' ? 'اتقفل' : (x.phase === 'grace' ? 'سماح' : 'قرب يخلص')}</span>
+  const rows = DATA.restaurants || [];
+  const live = {};
+  rows.forEach(r => { live[r.slug] = r; });
+  const seen = {};
+  // بنعرض تنبيه واحد لكل محل، وبس لو حالته دلوقتي لسه سماح أو مقفول
+  const n = (DATA.notices || []).filter(x => {
+    const r = live[x.slug];
+    if (!r || (r.phase !== 'grace' && r.phase !== 'locked')) return false;
+    if (seen[x.slug]) return false;
+    seen[x.slug] = 1;
+    return true;
+  });
+  $('#notices').innerHTML = n.length ? n.map(x => {
+    const r = live[x.slug] || {};
+    const days = typeof r.daysLeft === 'number' ? Math.max(0, r.daysLeft) : null;
+    const grace = r.graceLeftDays ? Math.max(0, r.graceLeftDays) : 0;
+    return `
+    <div class="shop"><div class="row"><b>${r.name || x.slug}</b> <span class="pill" dir="ltr">${x.slug}</span>
+      <span class="pill ${r.phase === 'locked' ? 'bad' : 'warn'}">${r.phase === 'locked' ? 'اتقفل' : 'سماح'}</span>
       <span class="sp"></span><span class="note">${dtFull(x.at)}</span></div>
-      <div class="meta">${typeof x.daysLeft === 'number' ? 'باقي ' + x.daysLeft + ' يوم' : ''}${x.graceLeftDays ? ' · سماح ' + x.graceLeftDays + ' يوم' : ''}</div>
-    </div>`).join('') : '<p class="note">مفيش تنبيهات.</p>';
+      <div class="meta">${r.phase === 'locked' ? 'الخدمة متوقفة لحد التجديد' : (grace ? 'سماح · باقي ' + numAr(grace) + ' يوم' : '')}${days !== null && r.phase !== 'locked' ? (grace ? '' : 'باقي ' + numAr(days) + ' يوم') : ''}</div>
+    </div>`;
+  }).join('') : '<p class="note">مفيش تنبيهات محتاجة متابعة.</p>';
 }
 
 function bind() {
