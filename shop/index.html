@@ -1230,10 +1230,12 @@ function boot() {
       applyCfg(cfg);
     })
     .catch(() => {
+      let ok = false;
       try {
         const c = JSON.parse(localStorage.getItem(cacheKey) || 'null');
-        if (c) applyCfg(c);
+        if (c) { applyCfg(c); ok = true; }
       } catch (e) {}
+      if (!ok) showMissing();
     });
 }
 boot();
