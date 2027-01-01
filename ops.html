@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>كاشير · ورديات · حجز</title>
+<style>
+:root{--bg:#08090b;--card:#111317;--card2:#171a20;--line:#242832;--gold:#d9b46a;--gold-soft:#f0d9a4;
+--txt:#eef1f6;--muted:#9aa3b2;--ok:#7fdc9a;--warn:#f0c878;--bad:#f08a8a;--prep:#8fb8ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:'Cairo','Noto Kufi Arabic',system-ui,sans-serif;font-size:15px}
+button,input,select,textarea{font-family:inherit;font-size:14px}
+.top{position:sticky;top:0;z-index:20;background:rgba(8,9,11,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top-in{max-width:1100px;margin:0 auto;padding:10px 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.brand{font-weight:800;font-size:17px;color:var(--gold-soft)}
+.brand span{display:block;font-size:11px;color:var(--muted);font-weight:600}
+.tabs{display:flex;gap:6px;overflow-x:auto;flex:1 1 100%;order:3;padding-bottom:2px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{background:var(--card);border:1px solid var(--line);color:var(--muted);padding:7px 12px;border-radius:999px;cursor:pointer;white-space:nowrap;font-size:13.5px;flex:0 0 auto;text-decoration:none;display:inline-block}
+.tab.on{background:var(--gold);border-color:var(--gold);color:#171104;font-weight:800}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 90px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+h2{font-size:16px;margin:0 0 12px}
+h3{font-size:14px;margin:0 0 10px;color:var(--gold-soft)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input,select,textarea{background:var(--card2);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:9px 11px;width:100%}
+input:focus,select:focus{outline:1px solid var(--gold)}
+.btn{background:var(--gold);color:#171104;border:0;border-radius:10px;padding:9px 16px;font-weight:800;cursor:pointer}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--txt);font-weight:600}
+.btn.mini{padding:5px 10px;font-size:12px;border-radius:8px}
+.btn.bad{background:transparent;border:1px solid #4a2626;color:var(--bad)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.muted{color:var(--muted);font-size:12.5px}
+.list{display:grid;gap:8px}
+.li{display:flex;gap:10px;align-items:center;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.sp{flex:1}
+.pill{font-size:11px;font-weight:800;border-radius:999px;padding:3px 9px;border:1px solid var(--line);color:var(--muted)}
+.pill.ok{color:var(--ok);border-color:rgba(127,220,154,.35);background:rgba(127,220,154,.1)}
+.pill.warn{color:var(--warn);border-color:rgba(240,200,120,.35);background:rgba(240,200,120,.1)}
+.pill.bad{color:var(--bad);border-color:rgba(240,138,138,.35);background:rgba(240,138,138,.1)}
+.pill.gold{color:#f4dfae;border-color:#d9b46a;background:rgba(217,180,106,.16)}
+.pill.blue{color:var(--prep);border-color:rgba(143,184,255,.35);background:rgba(143,184,255,.1)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.hide{display:none!important}
+.pos{display:grid;grid-template-columns:1fr 340px;gap:14px;align-items:start}
+@media(max-width:820px){.pos{grid-template-columns:1fr}}
+.item{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:10px;cursor:pointer;display:flex;gap:8px;align-items:center}
+.item:active{border-color:var(--gold)}
+.item img{width:46px;height:46px;border-radius:10px;object-fit:cover;background:#0d0f13;flex:0 0 auto}
+.item .nm{font-weight:700;font-size:13.5px;line-height:1.25}
+.item .pr{font-size:12px;color:var(--gold-soft);font-weight:700}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{background:var(--card2);border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:6px 12px;font-size:12.5px;cursor:pointer;white-space:nowrap}
+.chip.on{background:var(--gold);border-color:var(--gold);color:#171104;font-weight:800}
+.cart{position:sticky;top:70px}
+.cart .line{display:flex;gap:8px;align-items:center;padding:7px 0;border-bottom:1px dashed var(--line)}
+.cart .line:last-child{border-bottom:0}
+.qty{display:flex;align-items:center;gap:6px}
+.qty button{width:26px;height:26px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--txt);cursor:pointer;font-weight:800}
+.total{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:17px;font-weight:800;color:var(--gold-soft)}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--card2);border:1px solid var(--gold);color:var(--txt);padding:10px 16px;border-radius:12px;z-index:99;font-weight:700}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.kpi .k{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px}
+.kpi .k b{display:block;font-size:20px;color:var(--gold-soft)}
+.kpi .k span{font-size:11.5px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="top"><div class="top-in">
+  <div class="brand" id="brand">منظومة<span>كاشير · ورديات · حجز</span></div>
+  <div class="tabs">
+    <button class="tab on" data-t="pos">الكاشير</button>
+    <button class="tab" data-t="shifts">الورديات</button>
+    <button class="tab" data-t="reserve" id="reserveTab">الحجز</button>
+    <a class="tab" id="backLink" href="system.html">رجوع للوحة</a>
+  </div>
+</div></div>
+
+<div class="wrap" id="app">
+  <div class="card" id="gate">
+    <h2>دخول</h2>
+    <p class="muted" style="margin:0 0 12px">افتح الصفحة من لينك اللوحة اللي فيه المحل والمفتاح.</p>
+    <input id="gslug" placeholder="اسم المحل (slug)" style="margin-bottom:8px">
+    <input id="gkey" placeholder="مفتاح المحل">
+    <div class="row" style="margin-top:10px"><button class="btn" id="gGo" style="width:100%">دخول</button></div>
+  </div>
+
+  <div id="body" class="hide">
+    <!-- الكاشير -->
+    <section id="v-pos">
+      <div class="pos">
+        <div>
+          <div class="card">
+            <div class="row" style="margin-bottom:10px">
+              <input id="search" placeholder="دوّر على صنف…" style="flex:1;min-width:160px">
+              <span class="pill gold" id="posToday">—</span>
+            </div>
+            <div class="chips" id="cats"></div>
+            <div class="grid" id="items"></div>
+          </div>
+        </div>
+        <div class="card cart">
+          <h3>الطلب</h3>
+          <div id="cartLines"><p class="muted">اضغط على صنف يتحط في الطلب.</p></div>
+          <div class="total"><span>الإجمالي</span><span id="cartTotal">0 ج.م</span></div>
+          <div style="margin-top:12px">
+            <div class="row" style="margin-bottom:8px">
+              <select id="otype" style="flex:1">
+                <option value="dinein">على الطاولة</option>
+                <option value="pickup">تيك أوي</option>
+              </select>
+              <select id="otable" style="flex:1"></select>
+            </div>
+            <div class="row" style="margin-bottom:8px">
+              <select id="opay" style="flex:1"></select>
+            </div>
+            <div class="row" style="margin-bottom:8px">
+              <input id="oname" placeholder="اسم العميل (اختياري)" style="flex:1">
+            </div>
+            <input id="ostaff" placeholder="اسم الكاشير" style="margin-bottom:8px">
+            <button class="btn" id="checkout" style="width:100%">تحصيل وتسجيل الأوردر</button>
+            <button class="btn ghost" id="clearCart" style="width:100%;margin-top:8px">تفريغ</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- الورديات -->
+    <section id="v-shifts" class="hide">
+      <div class="card" id="shiftOpenBox">
+        <h2>فتح وردية</h2>
+        <div class="row">
+          <input id="shStaff" placeholder="اسم الموظف" style="flex:1;min-width:150px">
+          <input id="shCash" type="number" inputmode="decimal" placeholder="رصيد بداية الكاش (ج.م)" style="flex:1;min-width:170px">
+          <button class="btn" id="shOpen">فتح الوردية</button>
+        </div>
+      </div>
+
+      <div class="card hide" id="shiftLive">
+        <div class="row" style="justify-content:space-between;margin-bottom:10px">
+          <h2 style="margin:0">وردية شغالة</h2>
+          <span class="pill ok" id="shiftWho">—</span>
+        </div>
+        <div class="kpi" style="margin-bottom:12px">
+          <div class="k"><b id="kOpen">0</b><span>رصيد البداية</span></div>
+          <div class="k"><b id="kSales">0</b><span>مبيعات الوردية</span></div>
+          <div class="k"><b id="kCash">0</b><span>كاش متوقع</span></div>
+          <div class="k"><b id="kOrders">0</b><span>عدد الأوردرات</span></div>
+        </div>
+        <div class="row" style="margin-bottom:10px">
+          <select id="mvType" style="flex:1"><option value="in">إيداع نقدية</option><option value="out">سحب نقدية</option></select>
+          <input id="mvAmt" type="number" inputmode="decimal" placeholder="المبلغ" style="flex:1">
+          <input id="mvNote" placeholder="السبب" style="flex:1">
+          <button class="btn ghost" id="mvAdd">تسجيل</button>
+        </div>
+        <div class="list" id="mvList"></div>
+        <div class="row" style="margin-top:14px">
+          <input id="shCount" type="number" inputmode="decimal" placeholder="النقدية المعدودة في الدرج" style="flex:1">
+          <button class="btn" id="shClose">إغلاق الوردية</button>
+        </div>
+        <p class="muted" id="shiftDiff" style="margin:8px 0 0"></p>
+      </div>
+
+      <div class="card">
+        <h2>ورديات اتقفلت</h2>
+        <div class="list" id="shiftHist"><p class="muted">مفيش ورديات متسجلة لسه.</p></div>
+      </div>
+    </section>
+
+    <!-- الحجز -->
+    <section id="v-reserve" class="hide">
+      <div class="card">
+        <h2>حجز جديد</h2>
+        <div class="row">
+          <input id="rName" placeholder="اسم صاحب الحجز" style="flex:2;min-width:160px">
+          <input id="rPhone" type="tel" placeholder="الموبايل" style="flex:1;min-width:130px">
+        </div>
+        <div class="row" style="margin-top:8px">
+          <input id="rDate" type="date" style="flex:1">
+          <input id="rTime" type="time" style="flex:1">
+          <input id="rParty" type="number" min="1" placeholder="عدد الأفراد" style="flex:1">
+          <select id="rTable" style="flex:1"></select>
+        </div>
+        <input id="rNote" placeholder="ملاحظة (اختياري)" style="margin-top:8px">
+        <button class="btn" id="rAdd" style="margin-top:10px;width:100%">تسجيل الحجز</button>
+      </div>
+      <div class="card">
+        <div class="row" style="justify-content:space-between;margin-bottom:10px">
+          <h2 style="margin:0">حجوزات اليوم</h2>
+          <input id="rFilter" type="date" style="max-width:170px">
+        </div>
+        <div class="list" id="rList"><p class="muted">مفيش حجوزات.</p></div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+const LS='nd_admin_';
+const qs=new URLSearchParams(location.search);
+let slug=qs.get('slug')||localStorage.getItem(LS+'slug')||'';
+let key=qs.get('k')||localStorage.getItem(LS+'key:'+slug)||localStorage.getItem(LS+'key')||'';
+let API=localStorage.getItem(LS+'api')||'https://nd-menu-api.wageb-eg.workers.dev';
+if(key&&slug){localStorage.setItem(LS+'key:'+slug,key);localStorage.setItem(LS+'slug',slug);}
+if(!key&&slug) key=localStorage.getItem(LS+'key:'+slug)||'';
+
+let cfg=null, ops={}, cart=[], orders=[], tab='pos', cat='', q='';
+const $=s=>document.querySelector(s);
+const money=n=>(Math.round(Number(n)||0)).toLocaleString('en-US')+' ج.م';
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(m,ms){const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),ms||2600);}
+function todayStr(d){const x=d||new Date();return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');}
+function startOfDay(d){const x=d||new Date();return new Date(x.getFullYear(),x.getMonth(),x.getDate()).getTime();}
+
+async function apiGet(path){
+  const r=await fetch(API+path+(path.includes('?')?'&':'?')+'slug='+encodeURIComponent(slug)+'&k='+encodeURIComponent(key),{cache:'no-store'});
+  if(r.status===401){toast('المفتاح غلط');throw new Error('401');}
+  return r.json();
+}
+async function apiPut(path,body){
+  const r=await fetch(API+path+(path.includes('?')?'&':'?')+'slug='+encodeURIComponent(slug)+'&k='+encodeURIComponent(key),
+    {method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({slug,k:key},body))});
+  if(r.status===401){toast('المفتاح غلط');throw new Error('401');}
+  if(r.status===403){toast('الصلاحية دي للمدير بس');throw new Error('403');}
+  return r.json();
+}
+async function apiPost(path,body){
+  const r=await fetch(API+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({slug,k:key},body))});
+  if(r.status===401){toast('المفتاح غلط');throw new Error('401');}
+  return r.json();
+}
+async function saveOps(patch){
+  const j=await apiPut('/ops',{ops:patch});
+  if(j&&j.ops) ops=j.ops;
+  return ops;
+}
+
+/* ---------- boot ---------- */
+async function boot(){
+  if(!slug||!key){ $('#gate').classList.remove('hide'); return; }
+  $('#gate').classList.add('hide');
+  try{
+    const m=await apiGet('/admin/menu');
+    cfg=(m&&m.cfg)||null;
+    const o=await apiGet('/ops');
+    ops=(o&&o.ops)||{};
+  }catch(e){ $('#gate').classList.remove('hide'); return; }
+  if(!cfg){toast('مفيش إعدادات للمحل ده');return;}
+  if(!ops.shifts) ops.shifts=[];
+  if(!ops.reservations) ops.reservations=[];
+  document.title=(cfg.name||slug)+' · كاشير وورديات وحجز';
+  $('#brand').innerHTML=esc(cfg.name||slug)+'<span>كاشير · ورديات · حجز</span>';
+  $('#backLink').href='system.html?slug='+encodeURIComponent(slug)+'&k='+encodeURIComponent(key);
+  $('#body').classList.remove('hide');
+  buildPickers();
+  await loadOrders();
+  renderPos(); renderShifts(); renderReserve();
+  setTab(tab);
+}
+
+function buildPickers(){
+  const pays=(cfg.payments||[]).filter(p=>p.enabled!==false);
+  $('#opay').innerHTML=pays.length?pays.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join(''):'<option value="cash">كاش</option>';
+  const tables=(ops.tables&&ops.tables.length?ops.tables:[]).map(t=>typeof t==='string'?t:(t&&t.name)||'');
+  const tOpts=(tables.length?tables:['١','٢','٣','٤','٥','٦','٧','٨']).map(t=>`<option value="${esc(t)}">طاولة ${esc(t)}</option>`).join('');
+  $('#otable').innerHTML=tOpts;
+  $('#rTable').innerHTML='<option value="">من غير تحديد</option>'+tOpts;
+  if(cfg.serviceMode==='takeaway'){ $('#otable').classList.add('hide'); $('#reserveTab').classList.add('hide'); }
+  $('#ostaff').value=localStorage.getItem(LS+'staff')||'';
+}
+
+async function loadOrders(){
+  try{ const j=await apiGet('/orders'); orders=(j&&j.orders)||[]; }catch(e){ orders=[]; }
+}
+
+/* ---------- tabs ---------- */
+function setTab(t){
+  tab=t;
+  document.querySelectorAll('.tab[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  ['pos','shifts','reserve'].forEach(x=>$('#v-'+x).classList.toggle('hide',x!==t));
+  if(t==='shifts'){loadOrders().then(()=>renderShifts());}
+  if(t==='reserve') renderReserve();
+}
+document.querySelectorAll('.tab[data-t]').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.t)));
+
+/* ---------- الكاشير ---------- */
+function renderPos(){
+  const cats=(cfg.categories||[]);
+  $('#cats').innerHTML='<button class="chip'+(cat?'':' on')+'" data-c="">الكل</button>'+
+    cats.map(c=>`<button class="chip${cat===c.id?' on':''}" data-c="${esc(c.id)}">${esc(c.name)}</button>`).join('');
+  $('#cats').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{cat=b.dataset.c;renderPos();});
+  const list=(cfg.items||[]).filter(it=>{
+    if(cat && it.cat!==cat) return false;
+    if(q && !(String(it.name||'').includes(q)||String(it.name||'').toLowerCase().includes(q.toLowerCase()))) return false;
+    return true;
+  });
+  $('#items').innerHTML=list.length?list.map(it=>`<div class="item" data-id="${esc(it.id)}">
+      ${it.img?`<img src="${esc(it.img)}" alt="" loading="lazy">`:''}
+      <div><div class="nm">${esc(it.name)}</div><div class="pr">${money(it.price)}</div></div>
+    </div>`).join(''):'<p class="muted">مفيش أصناف مطابقة.</p>';
+  $('#items').querySelectorAll('.item').forEach(el=>el.onclick=()=>addToCart(el.dataset.id));
+  const t=orders.filter(o=>o.ts>=startOfDay()).reduce((s,o)=>s+(Number(o.total)||0),0);
+  $('#posToday').textContent='مبيعات النهاردة '+money(t);
+  renderCart();
+}
+function itemById(id){return (cfg.items||[]).find(x=>x.id===id);}
+function addToCart(id){
+  const it=itemById(id); if(!it) return;
+  const line=cart.find(l=>l.id===id);
+  if(line) line.q++; else cart.push({id,q:1});
+  renderCart();
+}
+function renderCart(){
+  if(!cart.length){ $('#cartLines').innerHTML='<p class="muted">اضغط على صنف يتحط في الطلب.</p>'; }
+  else{
+    $('#cartLines').innerHTML=cart.map((l,i)=>{
+      const it=itemById(l.id)||{name:'؟',price:0};
+      return `<div class="line"><div class="sp"><div>${esc(it.name)}</div><div class="muted">${money(it.price)} × ${l.q}</div></div>
+        <div class="qty"><button data-m="${i}">−</button><b>${l.q}</b><button data-p="${i}">+</button></div>
+        <b>${money((Number(it.price)||0)*l.q)}</b></div>`;
+    }).join('');
+    $('#cartLines').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{cart[+b.dataset.p].q++;renderCart();});
+    $('#cartLines').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const i=+b.dataset.m;cart[i].q--;if(cart[i].q<=0)cart.splice(i,1);renderCart();});
+  }
+  const total=cart.reduce((s,l)=>s+((Number((itemById(l.id)||{}).price)||0)*l.q),0);
+  $('#cartTotal').textContent=money(total);
+}
+$('#search').addEventListener('input',e=>{q=e.target.value.trim();renderPos();});
+
+function newOrderId(){ return ('C'+Date.now().toString(36)+Math.random().toString(36).slice(2,5)).toUpperCase().slice(0,12); }
+
+$('#checkout').onclick=async()=>{
+  if(!cart.length){toast('الطلب فاضي');return;}
+  const type=$('#otype').value;
+  const table=type==='dinein'?$('#otable').value:'';
+  const items=cart.map(l=>{const it=itemById(l.id)||{};return {n:it.name||'',q:l.q,p:Number(it.price)||0,o:[],i:l.id};});
+  const total=items.reduce((s,x)=>s+x.p*x.q,0);
+  const pay=$('#opay').value;
+  const payName=(($('#opay').selectedOptions[0]||{}).textContent||'').trim();
+  const staff=$('#ostaff').value.trim(); localStorage.setItem(LS+'staff',staff);
+  const body={id:newOrderId(),ts:Date.now(),type,table,zone:'',area:'',slot:new Date().toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}),
+    name:$('#oname').value.trim()||'كاشير',phone:'',address:'',note:'أوردر كاشير',pay,payName,
+    items,sub:total,fee:0,total,staff};
+  $('#checkout').disabled=true;
+  try{
+    const j=await apiPost('/order',body);
+    if(j&&j.ok){ toast('اتسجل الأوردر '+j.id); cart=[]; $('#oname').value=''; renderCart(); await loadOrders(); renderPos(); }
+    else toast((j&&(j.error||j.message))||'معرفناش نسجّل');
+  }catch(e){ toast('النت قطع — جرّب تاني'); }
+  $('#checkout').disabled=false;
+};
+$('#clearCart').onclick=()=>{cart=[];renderCart();};
+$('#otype').onchange=()=>{ $('#otable').classList.toggle('hide',$('#otype').value!=='dinein'); };
+
+/* ---------- الورديات ---------- */
+function openShift(){ const s=ops.shifts||[]; return s.find(x=>x&&!x.end)||null; }
+function shiftSales(sh){
+  const list=orders.filter(o=>o.ts>=sh.start);
+  const total=list.reduce((s,o)=>s+(Number(o.total)||0),0);
+  const cash=list.filter(o=>(o.pay||'cash')==='cash').reduce((s,o)=>s+(Number(o.total)||0),0);
+  const mvIn=(sh.moves||[]).filter(m=>m.type==='in').reduce((s,m)=>s+Number(m.amt||0),0);
+  const mvOut=(sh.moves||[]).filter(m=>m.type==='out').reduce((s,m)=>s+Number(m.amt||0),0);
+  return {list,total,cash,mvIn,mvOut,expected:(Number(sh.cash)||0)+cash+mvIn-mvOut,count:list.length};
+}
+function renderShifts(){
+  const sh=openShift();
+  $('#shiftOpenBox').classList.toggle('hide',!!sh);
+  $('#shiftLive').classList.toggle('hide',!sh);
+  if(sh){
+    const s=shiftSales(sh);
+    $('#shiftWho').textContent=(sh.staff||'موظف')+' · بدأت '+new Date(sh.start).toLocaleString('ar-EG',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'});
+    $('#kOpen').textContent=money(sh.cash);
+    $('#kSales').textContent=money(s.total);
+    $('#kCash').textContent=money(s.expected);
+    $('#kOrders').textContent=s.count;
+    $('#mvList').innerHTML=(sh.moves||[]).length?(sh.moves||[]).map((m,i)=>`<div class="li"><span class="pill ${m.type==='in'?'ok':'warn'}">${m.type==='in'?'إيداع':'سحب'}</span>
+      <b>${money(m.amt)}</b><span class="muted">${esc(m.note||'')}</span><span class="sp"></span>
+      <span class="muted">${new Date(m.ts).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})}</span></div>`).join(''):'<p class="muted">مفيش حركات نقدية.</p>';
+    const counted=Number($('#shCount').value||0);
+    if(counted>0){
+      const d=counted-s.expected;
+      $('#shiftDiff').textContent='المتوقع '+money(s.expected)+' · المعدود '+money(counted)+' · الفرق '+(d===0?'مطابق':(d>0?'زيادة '+money(d):'عجز '+money(-d)));
+    } else $('#shiftDiff').textContent='';
+  }
+  const closed=(ops.shifts||[]).filter(x=>x&&x.end).slice().reverse();
+  $('#shiftHist').innerHTML=closed.length?closed.map(x=>{
+    const diff=Number(x.counted||0)-Number(x.expected||0);
+    return `<div class="li"><div class="sp"><b>${esc(x.staff||'موظف')}</b>
+      <div class="muted">${new Date(x.start).toLocaleString('ar-EG',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})} → ${new Date(x.end).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})}</div></div>
+      <span class="pill gold">${money(x.total)}</span>
+      <span class="pill ${diff===0?'ok':(diff>0?'blue':'bad')}">${diff===0?'مطابق':(diff>0?'+'+money(diff):'-'+money(-diff))}</span></div>`;
+  }).join(''):'<p class="muted">مفيش ورديات متسجلة لسه.</p>';
+}
+$('#shOpen').onclick=async()=>{
+  const staff=$('#shStaff').value.trim()||'كاشير';
+  const cash=Number($('#shCash').value||0);
+  if(openShift()){toast('فيه وردية مفتوحة بالفعل');return;}
+  const shifts=(ops.shifts||[]).concat([{id:'s'+Date.now().toString(36),staff,cash,start:Date.now(),end:0,moves:[]}]);
+  await saveOps({shifts});
+  $('#shStaff').value='';$('#shCash').value='';
+  toast('الوردية اتفتحت'); renderShifts();
+};
+$('#mvAdd').onclick=async()=>{
+  const sh=openShift(); if(!sh){toast('افتح وردية الأول');return;}
+  const amt=Number($('#mvAmt').value||0); if(!amt){toast('اكتب المبلغ');return;}
+  sh.moves=sh.moves||[]; sh.moves.push({type:$('#mvType').value,amt,note:$('#mvNote').value.trim(),ts:Date.now()});
+  const shifts=(ops.shifts||[]).map(x=>x.id===sh.id?sh:x);
+  await saveOps({shifts});
+  $('#mvAmt').value='';$('#mvNote').value='';
+  toast('اتسجلت الحركة'); renderShifts();
+};
+$('#shCount').addEventListener('input',renderShifts);
+$('#shClose').onclick=async()=>{
+  const sh=openShift(); if(!sh){return;}
+  const counted=Number($('#shCount').value||0);
+  if(!counted){ if(!confirm('مكتبتش النقدية المعدودة. تقفل الوردية كده؟')) return; }
+  const s=shiftSales(sh);
+  const rec=Object.assign({},sh,{end:Date.now(),counted,expected:s.expected,total:s.total,count:s.count});
+  const shifts=(ops.shifts||[]).map(x=>x.id===sh.id?rec:x);
+  await saveOps({shifts});
+  $('#shCount').value='';
+  toast('الوردية اتقفلت'); renderShifts();
+};
+
+/* ---------- الحجز ---------- */
+function renderReserve(){
+  const day=$('#rFilter').value||todayStr();
+  $('#rFilter').value=day;
+  if(!$('#rDate').value) $('#rDate').value=day;
+  const list=(ops.reservations||[]).filter(r=>r.date===day).sort((a,b)=>String(a.time).localeCompare(String(b.time)));
+  $('#rList').innerHTML=list.length?list.map(r=>`<div class="li">
+      <div class="sp"><b>${esc(r.name)}</b> <span class="muted">${esc(r.phone||'')}</span>
+        <div class="muted">${esc(r.time)} · ${r.party||1} أفراد${r.table?' · طاولة '+esc(r.table):''}${r.note?' · '+esc(r.note):''}</div></div>
+      <span class="pill ${r.status==='arrived'?'ok':(r.status==='cancel'?'bad':(r.status==='noshow'?'warn':'gold'))}">${r.status==='arrived'?'وصل':(r.status==='cancel'?'ملغي':(r.status==='noshow'?'لم يحضر':'مؤكد'))}</span>
+      <button class="btn mini ghost" data-a="arrived" data-i="${esc(r.id)}">وصل</button>
+      <button class="btn mini ghost" data-a="noshow" data-i="${esc(r.id)}">لم يحضر</button>
+      <button class="btn mini bad" data-a="cancel" data-i="${esc(r.id)}">إلغاء</button>
+    </div>`).join(''):'<p class="muted">مفيش حجوزات في اليوم ده.</p>';
+  $('#rList').querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{
+    const id=b.dataset.i,a=b.dataset.a;
+    const reservations=(ops.reservations||[]).map(r=>r.id===id?Object.assign({},r,{status:a}):r);
+    await saveOps({reservations}); renderReserve();
+  });
+}
+$('#rFilter').addEventListener('change',renderReserve);
+$('#rAdd').onclick=async()=>{
+  const name=$('#rName').value.trim(), phone=$('#rPhone').value.trim();
+  const date=$('#rDate').value||todayStr(), time=$('#rTime').value;
+  if(!name){toast('اكتب اسم صاحب الحجز');return;}
+  if(!time){toast('اكتب وقت الحجز');return;}
+  const rec={id:'r'+Date.now().toString(36),name,phone,date,time,party:Number($('#rParty').value||1),
+    table:$('#rTable').value,note:$('#rNote').value.trim(),status:'booked',ts:Date.now()};
+  const reservations=(ops.reservations||[]).concat([rec]);
+  await saveOps({reservations});
+  $('#rName').value='';$('#rPhone').value='';$('#rParty').value='';$('#rNote').value='';
+  $('#rFilter').value=date;
+  toast('الحجز اتسجل'); renderReserve();
+};
+
+/* ---------- gate ---------- */
+$('#gGo').onclick=()=>{
+  const s=$('#gslug').value.trim(),k=$('#gkey').value.trim();
+  if(!s||!k){toast('اكتب اسم المحل والمفتاح');return;}
+  slug=s;key=k;localStorage.setItem(LS+'slug',s);localStorage.setItem(LS+'key:'+s,k);
+  boot();
+};
+boot();
+</script>
+</body>
+</html>
