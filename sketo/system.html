@@ -3411,19 +3411,34 @@ async function loadLic() {
     LIC = await r.json();
   } catch (e) { LIC = null; }
 }
+function lockedScreen() {
+  const phone = (LIC && LIC.phone) || '';
+  return `<div class="card" style="max-width:460px;margin:48px auto;text-align:center">
+    <h2 style="margin:0 0 10px">الخدمة متوقفة مؤقتًا</h2>
+    <p class="muted" style="line-height:1.9;margin:0 0 6px">اشتراك المطعم خلص. عشان نرجّع اللوحة والمنيو زي ما كانوا، كلّمنا ونجدّده في دقيقة.</p>
+    ${phone ? `<a class="btn" style="display:inline-block;margin-top:14px;text-decoration:none" href="tel:${phone}">اتصل بنا ${phone}</a>` : ''}
+  </div>`;
+}
 function licBanner() {
   if (!LIC || !LIC.state) return '';
+  if (LIC.phase === 'locked') return '';
+  if (LIC.phase === 'grace') {
+    const hrs = LIC.graceUntil ? Math.max(0, Math.ceil((LIC.graceUntil - Date.now()) / 3600000)) : Math.max(0, (LIC.graceLeftDays || 0) * 24);
+    return `<div class="card" style="border-color:rgba(220,120,90,.6);background:rgba(200,90,60,.15)">
+      <b>المنيو هيقفل بعد ${arNum(hrs)} ساعة</b>
+      <p class="muted" style="margin:6px 0 0">الاشتراك خلص وفترة السماح شغالة — المنيو والأوردرات شغالين لحد ما الوقت يخلص. جدّد معانا عشان مايقفش.</p></div>`;
+  }
   if (LIC.state === 'expired') {
     return `<div class="card" style="border-color:rgba(220,120,90,.6);background:rgba(200,90,60,.15)">
       <b>الاشتراك خلص</b>
       <p class="muted" style="margin:6px 0 0">المنيو لسه ظاهر للزبون، بس استقبال الأوردرات متوقف. كلّمنا عشان نجدّد الاشتراك.</p></div>`;
   }
-  if (typeof LIC.daysLeft === 'number' && LIC.daysLeft <= 7) {
+  if (typeof LIC.daysLeft === 'number' && LIC.daysLeft <= 7 && LIC.daysLeft >= 0) {
     const d = Math.max(LIC.daysLeft, 0);
     const when = LIC.until ? new Date(LIC.until).toLocaleDateString('ar-EG') : '';
     return `<div class="card" style="border-color:rgba(217,180,106,.6);background:rgba(217,180,106,.12)">
-      <b>الاشتراك هيخلص بعد ${arNum(d)} يوم</b>
-      <p class="muted" style="margin:6px 0 0">${when ? 'آخر يوم ' + when + ' — ' : ''}كلّمنا عشان نجدّده قبل ما الأوردرات تقف.</p></div>`;
+      <b>المنيو هيقفل بعد ${arNum(d)} ${d === 1 ? 'يوم' : 'أيام'}</b>
+      <p class="muted" style="margin:6px 0 0">${when ? 'آخر يوم للاشتراك ' + when + '، وبعده ٣ أيام سماح. ' : ''}كلّمنا عشان نجدّده قبل ما المنيو يقف.</p></div>`;
   }
   return '';
 }
@@ -3579,6 +3594,7 @@ async function vReports() {
 async function render() {
   if (tab === 'ready') { $('#app').innerHTML = '<div class="card"><p class="muted">بيفحص البيانات…</p></div>'; try { await loadOps(); await loadMenu(); await loadLic(); } catch (e) {} $('#app').innerHTML = licBanner() + vReady(); bind(); return; }
   if (tab === 'reports' || tab === 'customers') { $('#app').innerHTML = '<div class="card"><p class="muted">بيتحسب…</p></div>'; $('#app').innerHTML = tab === 'reports' ? await vReports() : await vCustomers(); bind(); return; }
+  if (LIC && LIC.phase === 'locked') { document.querySelectorAll('.tab').forEach(b => b.style.display = 'none'); $('#app').innerHTML = lockedScreen(); return; }
   $('#app').innerHTML = licBanner() + view();
   bind();
 }
