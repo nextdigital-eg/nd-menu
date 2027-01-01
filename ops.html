@@ -252,7 +252,7 @@ async function boot(){
   if(!ops.reservations) ops.reservations=[];
   document.title=(cfg.name||slug)+' · كاشير وورديات وحجز';
   $('#brand').innerHTML=esc(cfg.name||slug)+'<span>كاشير · ورديات · حجز</span>';
-  $('#backLink').href='system.html?slug='+encodeURIComponent(slug)+'&k='+encodeURIComponent(key);
+  if(window.__setBack) window.__setBack();
   $('#body').classList.remove('hide');
   buildPickers();
   await loadOrders();
@@ -466,6 +466,29 @@ $('#gGo').onclick=()=>{
   slug=s;key=k;localStorage.setItem(LS+'slug',s);localStorage.setItem(LS+'key:'+s,k);
   boot();
 };
+/* رجوع للوحة: بالمحل والمفتاح اللي معانا، ولو مفيش سياق نطلب الدخول مرة واحدة */
+(function(){
+  var bl=document.getElementById('backLink');
+  function resolveSlug(){
+    var s=(typeof slug!=='undefined'&&slug)||localStorage.getItem(LS+'slug')||'';
+    if(!s){
+      try{ var ks=Object.keys(localStorage).filter(function(x){return x.indexOf(LS+'key:')===0;});
+        if(ks.length===1) s=ks[0].slice((LS+'key:').length); }catch(e){}
+    }
+    return s;
+  }
+  function url(){ var s=resolveSlug(); if(!s) return ''; return encodeURIComponent(s)+'/admin/'+((typeof key!=='undefined'&&key)?'?k='+encodeURIComponent(key):''); }
+  window.__setBack=function(){ try{ var u=url(); if(u) bl.setAttribute('href',u); else bl.removeAttribute('href'); }catch(e){} };
+  bl.addEventListener('click',function(ev){
+    ev.preventDefault();
+    var u=url();
+    if(u){ location.href=u; return; }
+    var g=document.getElementById('gslug');
+    if(g){ try{ g.focus(); g.scrollIntoView({block:'center'}); }catch(e){} }
+    try{ toast('اكتب اسم المحل (زي sketo) والمفتاح — وبعدها «رجوع للوحة» هتفتح على طول'); }catch(e){}
+  });
+  window.__setBack();
+})();
 boot();
 </script>
 </body>
