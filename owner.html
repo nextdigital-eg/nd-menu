@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>لوحة المالك — كل المحلات</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#080d0b;--card:#101a16;--card2:#14231c;--line:rgba(217,180,106,.2);--gold:#d9b46a;--txt:#eef4ef;--mut:#93a89e;--red:#e06b5a;--green:#4fb47a;--amber:#e0a94a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:'Cairo',system-ui,sans-serif;padding:16px 14px 60px}
+h1{font-size:20px;margin:0 0 4px}
+.sub{color:var(--mut);font-size:13px;margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:12px}
+.kpi{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px}
+.kpi small{color:var(--mut);font-size:11.5px;display:block;margin-bottom:4px}
+.kpi b{font-size:20px}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sp{flex:1}
+.pill{font-size:11.5px;border-radius:999px;padding:4px 10px;border:1px solid var(--line);color:var(--mut)}
+.pill.ok{color:#8fe3b6;border-color:rgba(79,180,122,.5);background:rgba(79,180,122,.12)}
+.pill.warn{color:#f0cd8a;border-color:rgba(224,169,74,.5);background:rgba(224,169,74,.12)}
+.pill.bad{color:#ffb4a2;border-color:rgba(224,107,90,.5);background:rgba(224,107,90,.12)}
+.shop{border-bottom:1px solid rgba(255,255,255,.05);padding:12px 0}
+.shop:last-child{border-bottom:0}
+.shop h3{margin:0;font-size:16px}
+.shop .meta{color:var(--mut);font-size:12.5px;margin-top:6px;line-height:1.8}
+.btn{background:var(--gold);color:#141a17;border:0;border-radius:11px;padding:8px 12px;font-family:'Cairo';font-weight:800;font-size:12.5px;cursor:pointer}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--txt)}
+.btn.bad{background:transparent;border:1px solid rgba(224,107,90,.5);color:#ffb4a2}
+.btn:disabled{opacity:.5}
+input,select{background:#0c1512;border:1px solid var(--line);border-radius:11px;padding:9px 11px;color:var(--txt);font-family:'Cairo';font-size:13px;width:100%}
+label{font-size:11.5px;color:var(--mut);display:block;margin:8px 0 4px}
+.hide{display:none!important}
+#gate{max-width:420px;margin:60px auto}
+.note{color:var(--mut);font-size:12px;line-height:1.8}
+.warnbox{background:rgba(224,169,74,.1);border:1px solid rgba(224,169,74,.4);border-radius:12px;padding:10px;font-size:12.5px;color:#f0cd8a;margin-top:10px;line-height:1.8}
+.link{color:var(--gold);font-size:12px;word-break:break-all}
+</style>
+</head>
+<body>
+
+<div id="gate" class="card hide">
+  <h1>لوحة المالك</h1>
+  <p class="sub">مفتاح الإدارة مطلوب.</p>
+  <label>مفتاح الإدارة</label>
+  <input id="kInput" type="password" placeholder="owner key" dir="ltr">
+  <div class="row" style="margin-top:12px"><button class="btn" id="kGo" style="flex:1">دخول</button></div>
+  <p class="note" id="kErr" style="color:#ffb4a2;margin-top:8px"></p>
+</div>
+
+<div id="app" class="hide">
+  <div class="row" style="margin-bottom:10px">
+    <div><h1>لوحة المالك</h1><p class="sub" style="margin:0">كل المحلات في مكان واحد</p></div>
+    <span class="sp"></span>
+    <button class="btn ghost" id="refresh">تحديث</button>
+  </div>
+
+  <div class="kpis" id="kpis"></div>
+
+  <div class="card">
+    <div class="row"><h3 style="margin:0;font-size:15px">المحلات</h3><span class="sp"></span><button class="btn" id="newShop">+ محل جديد</button></div>
+    <div id="newForm" class="hide" style="margin-top:10px">
+      <label>اسم المحل</label><input id="nName" placeholder="مثال: كافيه النخيل">
+      <label>السلاج (حروف إنجليزي وشرطات)</label><input id="nSlug" placeholder="elnakheel" dir="ltr">
+      <label>لينك اللوجو (اختياري)</label><input id="nLogo" placeholder="https://…" dir="ltr">
+      <div class="row" style="margin-top:10px"><button class="btn" id="nCreate">إنشاء المحل</button><button class="btn ghost" id="nCancel">إلغاء</button></div>
+      <p class="note" id="nMsg" style="margin-top:8px"></p>
+    </div>
+    <div id="shops" style="margin-top:6px"></div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin:0 0 8px;font-size:15px">تنبيهات الاشتراكات</h3>
+    <div id="notices"></div>
+  </div>
+</div>
+
+<script>
+const API = 'https://nd-menu-api.wageb-eg.workers.dev';
+const LS = 'nd_owner_';
+const PRICE = { monthly: 650, yearly: 6500 };
+let K = localStorage.getItem(LS + 'key') || '';
+let DATA = null;
+
+const $ = s => document.querySelector(s);
+const money = n => Number(n || 0).toLocaleString('ar-EG');
+const dt = ms => ms ? new Date(ms).toLocaleDateString('ar-EG') : '—';
+const dtFull = ms => ms ? new Date(ms).toLocaleString('ar-EG', { dateStyle: 'short', timeStyle: 'short' }) : '—';
+
+function planMonthly(p) { return p === 'yearly' ? Math.round(PRICE.yearly / 12) : (p === 'monthly' ? PRICE.monthly : 0); }
+function statePill(r) {
+  if (r.phase === 'locked') return '<span class="pill bad">مقفول</span>';
+  if (r.phase === 'grace') return '<span class="pill warn">سماح · ' + r.graceLeftDays + ' يوم</span>';
+  if (r.state === 'active') return '<span class="pill ok">شغال</span>';
+  return '<span class="pill">من غير ترخيص</span>';
+}
+
+async function api(path, opts) {
+  const r = await fetch(API + path, Object.assign({ headers: { 'Content-Type': 'application/json' } }, opts || {}));
+  let j = null;
+  try { j = await r.json(); } catch (e) {}
+  if (r.status === 401) { localStorage.removeItem(LS + 'key'); location.reload(); throw new Error('401'); }
+  if (!r.ok) throw new Error((j && j.error) || ('http ' + r.status));
+  return j;
+}
+
+async function load() {
+  DATA = await api('/admin/restaurants?k=' + encodeURIComponent(K) + '&t=' + Date.now());
+  render();
+  try { DATA.notices = (await api('/admin/notices?k=' + encodeURIComponent(K) + '&t=' + Date.now())).notices || []; } catch (e) { DATA.notices = []; }
+  renderNotices();
+}
+
+function render() {
+  const rows = DATA.restaurants || [];
+  const active = rows.filter(r => r.phase === 'active').length;
+  const grace = rows.filter(r => r.phase === 'grace').length;
+  const locked = rows.filter(r => r.phase === 'locked').length;
+  const mrr = rows.reduce((s, r) => s + (r.phase === 'locked' ? 0 : planMonthly(r.plan)), 0);
+  $('#kpis').innerHTML = `
+    <div class="kpi"><small>محلات شغالة</small><b style="color:#8fe3b6">${money(active)}</b></div>
+    <div class="kpi"><small>في فترة سماح</small><b style="color:#f0cd8a">${money(grace)}</b></div>
+    <div class="kpi"><small>مقفولة</small><b style="color:#ffb4a2">${money(locked)}</b></div>
+    <div class="kpi"><small>اشتراكات شهرية</small><b>${money(mrr)} <span style="font-size:12px;color:#93a89e">ج.م</span></b></div>`;
+
+  $('#shops').innerHTML = rows.map(r => `
+    <div class="shop" data-slug="${r.slug}">
+      <div class="row">
+        <h3>${r.name || r.slug}</h3>
+        <span class="pill" dir="ltr">${r.slug}</span>
+        ${statePill(r)}
+        <span class="sp"></span>
+        <button class="btn ghost" data-open="${r.slug}">اللوحة</button>
+        <button class="btn" data-renew="${r.slug}">تجديد</button>
+        <button class="btn ${r.phase === 'locked' ? '' : 'bad'}" data-toggle="${r.slug}">${r.phase === 'locked' ? 'تشغيل' : 'إيقاف'}</button>
+      </div>
+      <div class="meta">
+        الباقة: ${r.plan === 'yearly' ? 'سنوي' : (r.plan === 'monthly' ? 'شهري' : '—')} · ينتهي: ${dt(r.end)}${typeof r.daysLeft === 'number' ? ' (باقي ' + r.daysLeft + ' يوم)' : ''}<br>
+        ${money(r.items)} صنف · ${money(r.cats)} قسم · ${money(r.orders)} أوردر · آخر أوردر: ${dtFull(r.lastOrder)} · آخر تعديل: ${dtFull(r.cfgAt)}
+      </div>
+      <div class="renew hide" style="margin-top:10px">
+        <div class="row">
+          <select data-plan>${['monthly', 'yearly'].map(p => `<option value="${p}"${(r.plan || 'monthly') === p ? ' selected' : ''}>${p === 'yearly' ? 'سنوي ٦٥٠٠' : 'شهري ٦٥٠'}</option>`).join('')}</select>
+          <input type="date" data-end value="${r.end ? new Date(r.end).toISOString().slice(0, 10) : ''}" style="max-width:170px">
+          <button class="btn" data-save="${r.slug}">حفظ</button>
+        </div>
+      </div>
+    </div>`).join('') || '<p class="note">مفيش محلات لسه.</p>';
+  bind();
+}
+
+function renderNotices() {
+  const n = DATA.notices || [];
+  $('#notices').innerHTML = n.length ? n.map(x => `
+    <div class="shop"><div class="row"><b dir="ltr">${x.slug}</b>
+      <span class="pill ${x.phase === 'locked' ? 'bad' : (x.phase === 'grace' ? 'warn' : '')}">${x.phase === 'locked' ? 'اتقفل' : (x.phase === 'grace' ? 'سماح' : 'قرب يخلص')}</span>
+      <span class="sp"></span><span class="note">${dtFull(x.at)}</span></div>
+      <div class="meta">${typeof x.daysLeft === 'number' ? 'باقي ' + x.daysLeft + ' يوم' : ''}${x.graceLeftDays ? ' · سماح ' + x.graceLeftDays + ' يوم' : ''}</div>
+    </div>`).join('') : '<p class="note">مفيش تنبيهات.</p>';
+}
+
+function bind() {
+  document.querySelectorAll('[data-renew]').forEach(b => b.onclick = () => {
+    const box = b.closest('.shop').querySelector('.renew');
+    box.classList.toggle('hide');
+  });
+  document.querySelectorAll('[data-save]').forEach(b => b.onclick = async () => {
+    const shop = b.closest('.shop');
+    const plan = shop.querySelector('[data-plan]').value;
+    const endStr = shop.querySelector('[data-end]').value;
+    const end = endStr ? new Date(endStr + 'T23:59:59').getTime() : Date.now() + (plan === 'yearly' ? 365 : 30) * 86400000;
+    b.disabled = true;
+    try {
+      await api('/license?slug=' + encodeURIComponent(b.dataset.save) + '&k=' + encodeURIComponent(K), {
+        method: 'PUT', body: JSON.stringify({ plan, end, start: Date.now(), status: 'active' })
+      });
+      await load();
+    } catch (e) { alert('مش اتحفظ: ' + e.message); }
+    b.disabled = false;
+  });
+  document.querySelectorAll('[data-toggle]').forEach(b => b.onclick = async () => {
+    const slug = b.dataset.toggle;
+    const row = (DATA.restaurants || []).find(r => r.slug === slug) || {};
+    const off = row.phase !== 'locked';
+    b.disabled = true;
+    try {
+      await api('/license?slug=' + encodeURIComponent(slug) + '&k=' + encodeURIComponent(K), {
+        method: 'PUT', body: JSON.stringify({ plan: row.plan || 'monthly', end: row.end || Date.now(), start: row.start || Date.now(), status: off ? 'off' : 'active' })
+      });
+      await load();
+    } catch (e) { alert('مش اتحفظ: ' + e.message); }
+    b.disabled = false;
+  });
+  document.querySelectorAll('[data-open]').forEach(b => b.onclick = () => {
+    const slug = b.dataset.open;
+    const row = (DATA.restaurants || []).find(r => r.slug === slug) || {};
+    window.open(location.origin + location.pathname.replace(/[^/]*$/, '') + slug + '/system.html?slug=' + encodeURIComponent(slug) + '&k=' + encodeURIComponent(row.key || ''), '_blank');
+  });
+}
+
+$('#refresh').onclick = () => load().catch(e => alert(e.message));
+$('#newShop').onclick = () => $('#newForm').classList.toggle('hide');
+$('#nCancel').onclick = () => $('#newForm').classList.add('hide');
+$('#nCreate').onclick = async () => {
+  const name = $('#nName').value.trim();
+  const slug = $('#nSlug').value.trim().toLowerCase();
+  const logo = $('#nLogo').value.trim();
+  if (!name || !slug) { $('#nMsg').textContent = 'اكتب الاسم والسلاج.'; return; }
+  $('#nCreate').disabled = true; $('#nMsg').textContent = 'بيتعمل…';
+  try {
+    const j = await api('/admin/restaurants?k=' + encodeURIComponent(K), { method: 'POST', body: JSON.stringify({ name, slug, logo }) });
+    const base = location.origin + location.pathname.replace(/[^/]*$/, '');
+    $('#nMsg').innerHTML = 'اتعمل ✓ — مفتاح المحل: <span class="link" dir="ltr">' + j.key + '</span><br>' +
+      'المنيو: <span class="link" dir="ltr">' + base + j.slug + '/</span><br>' +
+      'اللوحة: <span class="link" dir="ltr">' + base + j.slug + '/system.html?slug=' + j.slug + '&k=' + j.key + '</span>' +
+      '<div class="warnbox">ملفات الصفحة بتترفع على الريبو بعد الإنشاء — لو اللينك مش فاتح، استنى دقيقة أو كلّمنا.</div>';
+    await load();
+  } catch (e) { $('#nMsg').textContent = 'مش اتعمل: ' + e.message; }
+  $('#nCreate').disabled = false;
+};
+
+function start() {
+  if (!K) { $('#gate').classList.remove('hide'); return; }
+  $('#app').classList.remove('hide');
+  load().catch(e => { $('#app').classList.add('hide'); $('#gate').classList.remove('hide'); $('#kErr').textContent = e.message; });
+}
+$('#kGo').onclick = () => {
+  const v = $('#kInput').value.trim();
+  if (!v) return;
+  K = v; localStorage.setItem(LS + 'key', v);
+  $('#gate').classList.add('hide'); $('#app').classList.remove('hide');
+  load().catch(e => { $('#app').classList.add('hide'); $('#gate').classList.remove('hide'); $('#kErr').textContent = 'مفتاح غلط'; });
+};
+start();
+</script>
+</body>
+</html>
