@@ -170,6 +170,7 @@ button{font-family:inherit}
 .line{display:flex;gap:11px;padding:13px 0;border-bottom:1px dashed var(--line-soft)}
 .line:last-child{border-bottom:0}
 .line img{width:58px;height:58px;border-radius:12px;object-fit:cover;flex:0 0 auto}
+.line-ph{width:58px;height:58px;border-radius:12px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.07);color:var(--gold);font-weight:700;font-size:22px}
 .line-main{flex:1;min-width:0}
 .line-name{font-family:'Cairo';font-weight:700;font-size:14px;margin:0 0 2px}
 .line-opts{font-size:11.5px;color:var(--muted);line-height:1.5;margin:0 0 7px}
@@ -871,7 +872,7 @@ function renderSheet() {
   body.innerHTML = `
     <div id="lines">${cart.map((l, i) => `
       <div class="line">
-        <img src="${l.img}" alt="${l.name}">
+        ${l.img ? `<img src="${l.img}" alt="${l.name}">` : `<span class="line-ph" aria-hidden="true">${(l.name||"").trim().charAt(0)}</span>`}
         <div class="line-main">
           <p class="line-name">${l.name}</p>
           ${l.opts.length ? `<p class="line-opts">${l.opts.map(o => o.name + (o.price ? ' (+' + o.price + ')' : '')).join(' · ')}</p>` : ''}
