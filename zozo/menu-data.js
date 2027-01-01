@@ -11,8 +11,8 @@ const RESTAURANT = {
   "address": "سيدي جابر، الإسكندرية",
   "hours": "يوميًا من ١٢ الظهر لـ١٢ بالليل",
   "api": "https://nd-menu-api.wageb-eg.workers.dev",
-  "whatsapp": "201000000000",
-  "phone": "01000000000",
+  "whatsapp": "201041665487",
+  "phone": "01041665487",
   "currency": "ج.م",
   "theme": {
     "accent": "#c96a3f"
@@ -261,7 +261,7 @@ const RESTAURANT = {
     }
   ],
   "tablesClosed": [],
-  "updatedAt": 1798774431053,
+  "updatedAt": 1798804585975,
   "payNumber": ""
 };
 window.RESTAURANT = RESTAURANT;
