@@ -375,7 +375,7 @@ let sent = false;
 
 /* ---------- صفحة عامة لكل المحلات: المحل من ?slug= ---------- */
 (() => {
-  R.slug = 'zozo';
+  try { var qp = new URLSearchParams(location.search); var sq = (qp.get('slug') || qp.get('s') || '').toLowerCase().replace(/[^a-z0-9-]/g, ''); if (sq) { R.slug = sq; } } catch (e) {}
   document.body.classList.add('slugload');
 })();
 
