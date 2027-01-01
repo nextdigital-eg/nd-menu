@@ -1204,6 +1204,17 @@ function applyCfg(cfg) {
   return true;
 }
 
+function showMissing() {
+  try {
+    if (document.getElementById('missingBox')) return;
+    var box = document.createElement('div');
+    box.id = 'missingBox';
+    box.setAttribute('dir', 'rtl');
+    box.style.cssText = 'position:fixed;inset:0;z-index:99998;background:#07110d;color:#e9e4d8;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:24px;text-align:center;font-family:system-ui,-apple-system,"Segoe UI",sans-serif';
+    box.innerHTML = '<div style="font-size:44px">\ud83c\udf7d\ufe0f</div><b style="font-size:19px">المحل مش موجود</b><div style="opacity:.75;font-size:14px;line-height:1.7">اتأكد من اللينك — لازم يكون فيه <span dir="ltr">?slug=</span> واسم المحل صح.</div>';
+    document.body.appendChild(box);
+  } catch (e) {}
+}
 function boot() {
   rerenderAll();
   flushQueue();
@@ -1214,7 +1225,7 @@ function boot() {
   fetch(R.api + '/menu?slug=' + encodeURIComponent(R.slug) + '&_=' + Date.now(), { cache: 'no-store' })
     .then(r => (r.ok ? r.json() : null))
     .then(cfg => {
-      if (!cfg) return;
+      if (!cfg) { showMissing(); return; }
       try { localStorage.setItem(cacheKey, JSON.stringify(cfg)); } catch (e) {}
       applyCfg(cfg);
     })
