@@ -66,7 +66,7 @@ label{font-size:11.5px;color:var(--mut);display:block;margin:8px 0 4px}
     <div class="row"><h3 style="margin:0;font-size:15px">المحلات</h3><span class="sp"></span><button class="btn" id="newShop">+ محل جديد</button></div>
     <div id="newForm" class="hide" style="margin-top:10px">
       <label>نوع المحل (بيحدد الوضع والأقسام واللون)</label>
-      <select id="nType">${Object.keys(TEMPLATES).map(k => `<option value="${k}">${TEMPLATES[k].label} · ${TEMPLATES[k].mode === 'tables' ? 'صالة وطاولات' : 'تيك أوي ودليفري'}</option>`).join('')}</select>
+      <select id="nType"></select>
       <label>اسم المحل</label><input id="nName" placeholder="مثال: كافيه النخيل">
       <label>السلاج (حروف إنجليزي وشرطات)</label><input id="nSlug" placeholder="elnakheel" dir="ltr">
       <label>لينك اللوجو (اختياري)</label><input id="nLogo" placeholder="https://…" dir="ltr">
@@ -245,7 +245,16 @@ $('#nCreate').onclick = async () => {
   $('#nCreate').disabled = false;
 };
 
+function fillTypes() {
+  const sel = $('#nType');
+  if (!sel) return;
+  sel.innerHTML = Object.keys(TEMPLATES).map(k =>
+    '<option value="' + k + '">' + TEMPLATES[k].label + ' · ' + (TEMPLATES[k].mode === 'tables' ? 'صالة وطاولات' : 'تيك أوي ودليفري') + '</option>'
+  ).join('');
+}
+
 function start() {
+  fillTypes();
   if (!K) { $('#gate').classList.remove('hide'); return; }
   $('#app').classList.remove('hide');
   load().catch(e => { $('#app').classList.add('hide'); $('#gate').classList.remove('hide'); $('#kErr').textContent = e.message; });
