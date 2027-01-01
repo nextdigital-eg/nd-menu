@@ -3274,6 +3274,8 @@ function vItems() {
 }
 function newId(p) { return p + '-' + Math.random().toString(36).slice(2, 6); }
 async function saveCfg(msg) {
+  // مفتاح الإدارة مايتخزنش جوّه البيانات (كان بيتسرّب مع /menu)
+  try { delete cfgFull.k; } catch (e) {}
   const r = await apiPut('/admin/menu', cfgFull);
   if (r && r.ok) { toast(msg || 'اتحفظ'); await loadMenu(); render(); }
   else toast((r && r.error) || 'مش اتحفظ');
@@ -3416,16 +3418,21 @@ async function vReports() {
       const rows = Object.keys(by).filter(k => by[k]).map(k => `<div class="li"><span>${esc(LBL[k] || k)}</span><span class="sp"></span><b>${by[k]} أوردر</b></div>`);
       return rows.join('') || '<p class="muted">مفيش أوردرات النهاردة.</p>';
     })()}</div></div>
-  <div class="card"><h2>رقم التحويل وطرق الدفع</h2>
-    <p class="muted" style="margin:0 0 8px">الرقم ده بيظهر للعميل لو اختار فودافون كاش أو إنستاباي.</p>
-    <input id="payNum" placeholder="رقم المطعم للتحويل" value="${esc((cfgFull.payNumber || ''))}" style="margin-bottom:10px">
+  <div class="card"><h2>طرق الدفع وأرقامها</h2>
+    <p class="muted" style="margin:0 0 10px">كل طريقة ليها رقمها المستقل: رقم المحفظة ممكن يبقى غير رقم إنستاباي. الرقم بيظهر للزبون بس لما يختار الطريقة دي، ورقم المحل/الواتساب في «بيانات المحل» مالوش علاقة بيهم.</p>
     <div class="list">${['cash', 'vodafone', 'instapay', 'visa'].map(k => {
       const LBL = { cash: 'كاش عند الاستلام', vodafone: 'فودافون كاش', instapay: 'إنستاباي', visa: 'فيزا عند الاستلام' };
-      const on = ((cfgFull.payments || []).find(p => p.id === k) || {}).enabled !== false;
-      return `<div class="li"><span>${LBL[k]}</span><span class="sp"></span>
-        <button class="btn mini ${on ? '' : 'ghost'}" data-paytoggle="${k}">${on ? 'مفعّلة' : 'مقفولة'}</button></div>`;
+      const m = ((cfgFull.payments || []).find(p => p.id === k)) || {};
+      const on = m.enabled !== false;
+      const needsNum = (k === 'vodafone' || k === 'instapay');
+      return `<div class="li" style="flex-wrap:wrap;gap:8px"><span>${LBL[k]}</span><span class="sp"></span>
+        <button class="btn mini ${on ? '' : 'ghost'}" data-paytoggle="${k}">${on ? 'مفعّلة' : 'مقفولة'}</button>
+        ${needsNum
+          ? `<input id="payNum_${k}" placeholder="${k === 'vodafone' ? 'رقم المحفظة' : 'رقم / معرّف إنستاباي'}" value="${esc(m.number || '')}" style="width:100%;margin-top:6px">`
+          : `<small class="muted" style="width:100%;margin-top:6px">من غير رقم — الزبون بيدفع ${k === 'cash' ? 'كاش' : 'بالفيزا'} عند التسليم.</small>`}
+      </div>`;
     }).join('')}</div>
-    <button class="btn" id="paySave" style="width:100%;margin-top:10px">حفظ إعدادات الدفع</button></div>
+    <button class="btn" id="paySave" style="width:100%;margin-top:10px">حفظ أرقام الدفع</button></div>
   <div class="card"><h2>آخر ٧ أيام</h2>
     <div class="list">${(week.days || []).map(d => `<div class="li"><span>${esc(d.day)}</span><span class="sp"></span>
       <span class="muted">${d.count} أوردر</span><b>${money(d.revenue)}</b></div>`).join('') || '<p class="muted">—</p>'}</div></div>`;
@@ -3455,9 +3462,19 @@ function bind() {
   };
   const paySaveBtn = $('#paySave');
   if (paySaveBtn) paySaveBtn.onclick = async () => {
-    cfgFull.payNumber = ($('#payNum').value || '').trim();
+    const NAMES = { cash: 'كاش عند الاستلام', vodafone: 'فودافون كاش', instapay: 'إنستاباي', visa: 'فيزا عند الاستلام' };
+    const KINDS = { cash: 'cash', vodafone: 'wallet', instapay: 'instapay', visa: 'card' };
     cfgFull.payments = cfgFull.payments || [];
-    await saveCfg('إعدادات الدفع اتحفظت');
+    ['cash', 'vodafone', 'instapay', 'visa'].forEach(k => {
+      let m = cfgFull.payments.find(p => p.id === k);
+      if (!m) { m = { id: k, name: NAMES[k], kind: KINDS[k], enabled: true, detail: '' }; cfgFull.payments.push(m); }
+      const inp = $('#payNum_' + k);
+      if (inp) m.number = (inp.value || '').trim();
+    });
+    // توافق قديم: payNumber = رقم المحفظة
+    const w = cfgFull.payments.find(p => p.id === 'vodafone');
+    if (w && w.number) cfgFull.payNumber = w.number;
+    await saveCfg('أرقام الدفع اتحفظت');
   };
   document.querySelectorAll('[data-paytoggle]').forEach(b => b.onclick = async () => {
     const id = b.dataset.paytoggle;
