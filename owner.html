@@ -161,6 +161,7 @@ function render() {
         <span class="pill">${r.serviceMode === 'takeaway' ? 'تيك أوي' : 'صالة وطاولات'}</span>
         <span class="sp"></span>
         <button class="btn ghost" data-open="${r.slug}">اللوحة</button>
+        <button class="btn ghost" data-ops="${r.slug}">كاشير · ورديات · حجز</button>
         <button class="btn" data-renew="${r.slug}">تجديد</button>
         <button class="btn ${r.phase === 'locked' ? '' : 'bad'}" data-toggle="${r.slug}">${r.phase === 'locked' ? 'تشغيل' : 'إيقاف'}</button>
         <button class="btn bad" data-del="${r.slug}" title="حذف المحل">حذف</button>
@@ -250,6 +251,11 @@ function bind() {
       await load();
     } catch (e) { alert('مش اتحفظ: ' + e.message); }
     b.disabled = false;
+  });
+  document.querySelectorAll('[data-ops]').forEach(b => b.onclick = () => {
+    const slug = b.dataset.ops;
+    const row = (DATA.restaurants || []).find(r => r.slug === slug) || {};
+    window.open(location.origin + location.pathname.replace(/[^/]*$/, '') + 'ops.html?slug=' + encodeURIComponent(slug) + '&k=' + encodeURIComponent(row.key || ''), '_blank');
   });
   document.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
     const slug = b.dataset.del;
