@@ -477,7 +477,7 @@ $('#gGo').onclick=()=>{
     }
     return s;
   }
-  function url(){ var s=resolveSlug(); if(!s) return ''; return encodeURIComponent(s)+'/admin/'+((typeof key!=='undefined'&&key)?'?k='+encodeURIComponent(key):''); }
+  function url(){ var s=resolveSlug(); if(!s) return ''; return encodeURIComponent(s)+'/admin/'; }
   window.__setBack=function(){ try{ var u=url(); if(u) bl.setAttribute('href',u); else bl.removeAttribute('href'); }catch(e){} };
   bl.addEventListener('click',function(ev){
     ev.preventDefault();
