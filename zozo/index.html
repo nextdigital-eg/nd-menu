@@ -488,7 +488,7 @@ function renderRail() {
 let syncing = false;
 /* ---------- حالة الاشتراك (من السيرفر) ---------- */
 let LIC = { state: 'active', until: null, daysLeft: null, phone: '' };
-const licExpired = () => !!(LIC && LIC.state === 'expired');
+const licExpired = () => !!(LIC && LIC.phase === 'locked');
 async function loadLicense() {
   try {
     if (!R.api || !R.slug || document.body.classList.contains('locked')) return;
