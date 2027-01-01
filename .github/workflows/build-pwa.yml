@@ -13,10 +13,12 @@ jobs:
       - uses: actions/checkout@v4
       - name: Build test PWA folder
         run: python3 scripts/pwa_build.py pwatest zozo pwatest "مطعم أكل بيتي" "أكل بيتي" "#07110d" "#c96a3f" pwa-v1
+      - name: Build zozo PWA
+        run: python3 scripts/pwa_build.py zozo zozo zozo "مطعم أكل بيتي" "أكل بيتي" "#07110d" "#c96a3f" zozo-pwa-v1
       - name: Commit
         run: |
           git config user.name "pwa-bot"
           git config user.email "actions@users.noreply.github.com"
           git add -A
-          git diff --cached --quiet || git commit -m "PWA: build pwatest folder"
+          git diff --cached --quiet || git commit -m "PWA: build pwatest + zozo"
           git push
