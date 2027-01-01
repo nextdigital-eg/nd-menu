@@ -2460,8 +2460,8 @@ async function apiPost(path, body) {
 }
 function needLogin() {
   $('#app').innerHTML = `<div class="card" style="max-width:420px;margin:40px auto">
-    <h2>دخول الموظفين</h2>
-    <p class="muted" style="margin:0 0 14px">دخل رقمك السري (٣ أرقام أو أكتر).</p>
+    <h2 style="margin-bottom:4px">دخول الموظفين</h2>
+    <p class="muted" style="margin:0 0 14px">ادخل رقمك السري اللي صاحب المحل عمله لك.</p>
     <input id="pin" type="tel" inputmode="numeric" placeholder="• • • •" style="text-align:center;font-size:26px;letter-spacing:8px;padding:14px">
     <div class="row" style="margin-top:12px"><button class="btn" id="go" style="width:100%">دخول</button></div>
     <p class="muted" style="margin:14px 0 0">مدير؟ <a href="#" id="pwMode" style="color:var(--gold)">دخول بكلمة سر المطعم</a></p>
@@ -3003,14 +3003,63 @@ function vStock() {
     <div id="recList" class="list" style="margin-top:10px"></div></div>`;
 }
 
+const ROLE_AR = { owner: 'مدير', manager: 'مدير', waiter: 'ويتر', kitchen: 'مطبخ', cashier: 'كاشير' };
 function vStaff() {
+  const list = (ops.staff || []).map(s => `<div class="li">
+      <b>${esc(s.name)}</b><span class="pill">${ROLE_AR[s.role] || esc(s.role)}</span>
+      ${s.active === false ? '<span class="pill" style="border-color:#7a2a2a;color:#f19a9a">موقوف</span>' : ''}
+      <span class="muted">PIN ••••</span><span class="sp"></span>
+      <button class="btn mini ghost" data-staff="${esc(s.id)}">تعديل</button></div>`).join('');
   return `<div class="card"><div class="row"><h2 style="margin:0">الموظفين</h2><span class="sp"></span>
     <button class="btn mini" id="addStaff">+ موظف</button></div>
-    <p class="muted" style="margin:10px 0 0">كل موظف له رقم سري (٣ أرقام أو أكتر) ويدخل بيه من شاشة المطبخ.</p>
-    <div class="list" style="margin-top:12px">${(ops.staff || []).map(s => `<div class="li">
-      <b>${esc(s.name)}</b><span class="pill">${({ owner: 'مدير', manager: 'مدير', waiter: 'ويتر', kitchen: 'مطبخ', cashier: 'كاشير' })[s.role] || esc(s.role)}</span>
-      <span class="muted">PIN ${esc(s.pin)}</span><span class="sp"></span>
-      <button class="btn mini ghost" data-staff="${esc(s.id)}">تعديل</button></div>`).join('') || '<p class="muted">مفيش موظفين.</p>'}</div></div>`;
+    <p class="muted" style="margin:10px 0 0">كل موظف له اسم ودور ورقم سري. الموظف بيدخل بالرقم السري من شاشة «دخول الموظفين»، وبعدها بيشوف الشاشات المسموحة لدوره بس.</p>
+    <div class="list" style="margin-top:12px">${list || '<p class="muted">مفيش موظفين — اضغط «+ موظف» وابدأ.</p>'}</div></div>`;
+}
+
+function sheetStaff(s) {
+  const isNew = !s;
+  s = s || { name: '', role: 'waiter', pin: '', active: true };
+  const box = document.createElement('div');
+  box.className = 'sheet';
+  box.innerHTML = `<div>
+    <h2 style="margin-bottom:4px">${isNew ? 'موظف جديد' : 'تعديل: ' + esc(s.name)}</h2>
+    <p class="muted" style="margin:0 0 12px">الموظف بيدخل برقمه السري بس — من غير إيميل ولا باسورد.</p>
+    <label class="muted" style="font-size:12px">الاسم</label>
+    <input id="sfName" value="${esc(s.name || '')}" placeholder="مثلًا: كريم" style="margin:4px 0 10px">
+    <label class="muted" style="font-size:12px">الدور</label>
+    <select id="sfRole" style="margin:4px 0 10px">${['manager','waiter','kitchen','cashier'].map(r => `<option value="${r}" ${s.role === r ? 'selected' : ''}>${ROLE_AR[r]}</option>`).join('')}</select>
+    <label class="muted" style="font-size:12px">الرقم السري (٣ أرقام أو أكتر)</label>
+    <input id="sfPin" type="tel" inputmode="numeric" value="${esc(s.pin || '')}" placeholder="••••" style="margin:4px 0 10px;text-align:center;letter-spacing:8px;font-size:20px">
+    <label class="row" style="gap:8px;margin:0 0 12px"><input id="sfActive" type="checkbox" ${s.active === false ? '' : 'checked'} style="width:auto;margin:0"><span class="muted">شغال</span></label>
+    <div class="row">
+      <button class="btn" id="sfSave" style="flex:1">حفظ</button>
+      ${isNew ? '' : '<button class="btn ghost" id="sfDel" style="color:#f19a9a">حذف</button>'}
+      <button class="btn ghost" id="sfCancel">إلغاء</button>
+    </div></div>`;
+  document.body.appendChild(box);
+  box.onclick = e => { if (e.target === box) closeSheet(); };
+  box.querySelector('#sfCancel').onclick = closeSheet;
+  if (!isNew) box.querySelector('#sfDel').onclick = async () => {
+    if (!confirm('أشيل ' + s.name + ' من الموظفين؟')) return;
+    const staff = (ops.staff || []).filter(x => x.id !== s.id);
+    ops.staff = staff;
+    await apiPut('/ops', { ops: { staff } }); closeSheet(); toast('اتشال'); render();
+  };
+  box.querySelector('#sfSave').onclick = async () => {
+    const name = box.querySelector('#sfName').value.trim();
+    const role = box.querySelector('#sfRole').value;
+    const pin = box.querySelector('#sfPin').value.trim();
+    const active = box.querySelector('#sfActive').checked;
+    if (name.length < 2) return toast('اكتب اسم الموظف');
+    if (!/^\d{3,8}$/.test(pin)) return toast('الرقم السري ٣ أرقام أو أكتر');
+    if ((ops.staff || []).some(x => x.id !== s.id && String(x.pin) === pin)) return toast('الرقم السري ده مستخدم لموظف تاني — اختار رقم مختلف');
+    const staff = (ops.staff || []).slice();
+    if (isNew) staff.push({ id: uid('s'), name, role, pin, active });
+    else { const i = staff.findIndex(x => x.id === s.id); staff[i] = Object.assign({}, staff[i], { name, role, pin, active }); }
+    ops.staff = staff;
+    await apiPut('/ops', { ops: { staff } });
+    closeSheet(); toast(isNew ? 'اتضاف' : 'اتحفظ'); render();
+  };
 }
 
 let custs = [], custQ = '', custSeg = 'all';
@@ -3795,17 +3844,10 @@ function bind() {
     };
   }
   const addStaff = $('#addStaff');
-  if (addStaff) addStaff.onclick = async () => {
-    const name = prompt('اسم الموظف'); if (!name) return;
-    const role = prompt('الصلاحية: manager / waiter / kitchen / cashier', 'waiter') || 'waiter';
-    const pin = prompt('رقم سري (٣ أرقام أو أكتر)'); if (!pin) return;
-    ops.staff = (ops.staff || []).concat([{ id: uid('s'), name, role, pin, active: true }]);
-    await apiPut('/ops', { ops: { staff: ops.staff } }); toast('اتضاف'); render();
-  };
-  document.querySelectorAll('[data-staff]').forEach(b => b.onclick = async () => {
+  if (addStaff) addStaff.onclick = () => sheetStaff();
+  document.querySelectorAll('[data-staff]').forEach(b => b.onclick = () => {
     const s = (ops.staff || []).find(x => x.id === b.dataset.staff); if (!s) return;
-    const pin = prompt('الرقم السري الجديد لـ ' + s.name, s.pin); if (pin === null) return;
-    s.pin = pin; await apiPut('/ops', { ops: { staff: ops.staff } }); toast('اتحدّث'); render();
+    sheetStaff(s);
   });
 }
 
