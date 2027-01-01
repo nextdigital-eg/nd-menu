@@ -1,0 +1,24 @@
+name: clean-stray
+on:
+  push:
+    paths:
+      - '.github/workflows/clean-stray.yml'
+permissions:
+  contents: write
+jobs:
+  clean:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Remove stray webp copies at sketo root
+        run: |
+          git config user.name "nd-menu-bot"
+          git config user.email "bot@users.noreply.github.com"
+          find sketo -maxdepth 1 -name '*.jpg.webp' -delete
+          git add -A sketo
+          if git diff --cached --quiet; then
+            echo "nothing to commit"
+            exit 0
+          fi
+          git commit -m "تنضيف: شيل نسخ WebP الزيادة من جذر sketo"
+          git push
