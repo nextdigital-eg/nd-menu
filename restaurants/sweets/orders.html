@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07110d">
+<title>سجل الأوردرات</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800;900&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07110d;--card:#10261a;--card2:#0c1d15;--gold:#d9b46a;--gold-soft:#eed9ab;--ink:#f5efe3;--muted:#a3b7ab;
+  --line:rgba(217,180,106,.22);--line-soft:rgba(217,180,106,.12);--ok:#7fdc9a;--prep:#8fb8ff;--new:#f0c878}
+*{box-sizing:border-box}
+body{margin:0;background:#040b08;color:var(--ink);font-family:'Tajawal',system-ui,sans-serif;line-height:1.6}
+.wrap{max-width:520px;margin:0 auto;background:var(--bg);min-height:100vh;padding-bottom:40px}
+@media(min-width:560px){.wrap{box-shadow:0 0 80px rgba(0,0,0,.7)}}
+header{position:sticky;top:0;z-index:10;background:rgba(7,17,13,.95);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--line-soft);padding:14px 16px}
+.h-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+h1{font-family:'Cairo';font-size:17px;margin:0;font-weight:800}
+h1 span{color:var(--gold-soft)}
+.back{color:var(--muted);font-size:12px;text-decoration:none;border:1px solid var(--line-soft);border-radius:999px;padding:6px 11px}
+.stats{display:flex;gap:8px;margin-top:10px}
+.stat{flex:1;background:var(--card);border:1px solid var(--line-soft);border-radius:12px;padding:8px 10px}
+.stat b{display:block;font-family:'Cairo';font-size:16px;color:var(--gold-soft)}
+.stat span{font-size:11px;color:var(--muted)}
+.filters{display:flex;gap:8px;padding:12px 16px 4px;overflow-x:auto;scrollbar-width:none}
+.filters::-webkit-scrollbar{display:none}
+.filters button{flex:0 0 auto;border:1px solid var(--line-soft);background:transparent;color:var(--muted);
+  border-radius:999px;padding:7px 13px;font-family:'Cairo';font-size:12px;font-weight:700;cursor:pointer}
+.filters button.on{background:rgba(217,180,106,.16);border-color:var(--gold);color:var(--gold-soft)}
+.sync{margin:12px 16px 0;padding:9px 12px;border-radius:10px;font-size:11.5px;
+  border:1px solid var(--line-soft);background:rgba(255,255,255,.03);color:var(--muted)}
+.sync.ok{color:#9fe0b3;border-color:rgba(127,220,154,.28);background:rgba(127,220,154,.07)}
+.sync.off{color:#e7c58f;border-color:rgba(217,180,106,.3);background:rgba(217,180,106,.07)}
+.list{padding:10px 16px 0}
+.order{background:linear-gradient(180deg,var(--card),var(--card2));border:1px solid var(--line-soft);border-radius:16px;
+  padding:12px 13px;margin-bottom:12px}
+.o-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.o-id{font-family:'Cairo';font-weight:800;font-size:13.5px}
+.o-time{font-size:11.5px;color:var(--muted)}
+.status{font-size:11px;font-family:'Cairo';font-weight:700;border-radius:999px;padding:4px 10px;white-space:nowrap}
+.status.new{background:rgba(240,200,120,.16);color:var(--new);border:1px solid rgba(240,200,120,.35)}
+.status.prep{background:rgba(143,184,255,.14);color:var(--prep);border:1px solid rgba(143,184,255,.32)}
+.status.out{background:rgba(217,180,106,.16);color:var(--gold-soft);border:1px solid rgba(217,180,106,.35)}
+.status.done{background:rgba(127,220,154,.14);color:var(--ok);border:1px solid rgba(127,220,154,.3)}
+.o-items{border-top:1px dashed var(--line-soft);border-bottom:1px dashed var(--line-soft);padding:8px 0;margin-bottom:8px}
+.o-item{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:3px 0}
+.o-item .opt{display:block;font-size:11px;color:var(--muted)}
+.o-meta{font-size:12px;color:var(--muted);margin-bottom:2px}
+.o-meta b{color:var(--ink);font-weight:500}
+.o-total{display:flex;justify-content:space-between;font-family:'Cairo';font-weight:800;font-size:14px;margin-top:6px}
+.o-total .v{color:var(--gold)}
+.actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.actions button{border-radius:10px;padding:8px 11px;font-family:'Cairo';font-size:12px;font-weight:700;cursor:pointer;
+  border:1px solid var(--line-soft);background:rgba(255,255,255,.04);color:var(--ink)}
+.actions button.primary{background:linear-gradient(135deg,#f0d9a5,#c99a49);border:0;color:#1c1406}
+.actions button.ghost{color:#c0a596}
+.empty{margin:36px 16px;padding:26px 18px;text-align:center;border:1px dashed var(--line);border-radius:16px;color:var(--muted);font-size:13px}
+.empty b{display:block;font-family:'Cairo';color:var(--gold-soft);font-size:16px;margin-bottom:8px}
+.toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,16px);background:#12301f;border:1px solid var(--line);
+  color:var(--gold-soft);padding:10px 16px;border-radius:999px;font-size:12.5px;opacity:0;pointer-events:none;transition:.22s;z-index:50}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+#receipt{display:none}
+@media print{
+  body{background:#fff;color:#000}
+  .wrap,header,.filters,.list,.toast{display:none !important}
+  #receipt{display:block !important;padding:12px;font-family:'Tajawal',sans-serif;color:#000}
+  #receipt h2{font-family:'Cairo';margin:0 0 4px;font-size:18px}
+  #receipt .r-line{display:flex;justify-content:space-between;font-size:13px;padding:2px 0;border-bottom:1px dotted #bbb}
+  #receipt .r-total{font-weight:800;font-size:15px;border-top:2px solid #000;margin-top:8px;padding-top:6px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="h-top">
+      <h1>سجل الأوردرات <span id="rname"></span></h1>
+      <a class="back" href="index.html">المنيو</a>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="sToday">0</b><span>أوردر النهاردة</span></div>
+      <div class="stat"><b id="sSales">0 ج.م</b><span>إجمالي النهاردة</span></div>
+      <div class="stat"><b id="sNew">0</b><span>جديد محتاج تأكيد</span></div>
+    </div>
+  </header>
+
+  <div class="filters" id="filters">
+    <button type="button" data-f="all" class="on">الكل</button>
+    <button type="button" data-f="new">جديد</button>
+    <button type="button" data-f="prep">بيتحضر</button>
+    <button type="button" data-f="out">خرج</button>
+    <button type="button" data-f="done">تم</button>
+  </div>
+
+  <div class="sync" id="syncState">…</div>
+  <div class="list" id="list"></div>
+</div>
+<div class="toast" id="toast"></div>
+<div id="receipt"></div>
+
+<script src="menu-data.js"></script>
+<script>
+const R = window.RESTAURANT || { name: 'المطعم', zones: [], items: [] };
+const KEY = 'orders_v1';
+const CFG = 'menu_orders_cfg';
+let orders = [];
+let filter = 'all';
+let key = '';
+let token = '';
+let online = false;
+let lastSync = 0;
+let pending = [];
+const restName = R.name;
+
+function load() { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { return []; } }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(orders)); } catch (e) {} }
+function cfg() { try { return JSON.parse(localStorage.getItem(CFG) || '{}'); } catch (e) { return {}; } }
+function saveCfg(o) { try { localStorage.setItem(CFG, JSON.stringify(o)); } catch (e) {} }
+
+const money = n => Number(n).toLocaleString('en-US') + ' ج.م';
+const timeOf = ts => new Date(ts).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+const typeLabel = { delivery: 'توصيل', pickup: 'استلام من الفرع' };
+const statusLabel = { new: 'جديد', prep: 'بيتحضر', out: 'خرج', done: 'تم' };
+
+/* ---------- مفتاح المطعم من اللينك ---------- */
+(function readKey() {
+  const m = location.search.match(/[?&]k=([^&]+)/);
+  const t = location.search.match(/[?&]t=([^&]+)/);
+  if (t) { token = decodeURIComponent(t[1]); saveCfg({ token }); }
+  else token = cfg().token || '';
+  if (m) { key = decodeURIComponent(m[1]); saveCfg({ key }); }
+  else key = cfg().key || '';
+})();
+
+const authHeaders = (extra) => Object.assign({}, extra || {}, token ? { Authorization: 'Bearer ' + token } : {});
+
+/* ---------- سحب الأوردرات من السيرفر ---------- */
+async function pull() {
+  if ((!key && !token) || !R.api) return;
+  try {
+    const r = await fetch(R.api + '/orders?slug=' + encodeURIComponent(R.slug) + '&k=' + encodeURIComponent(key), { cache: 'no-store', headers: authHeaders() });
+    if (r.status === 401) { online = false; render(); return; }
+    const d = await r.json();
+    if (d && d.ok) {
+      online = true;
+      lastSync = Date.now();
+      const server = d.orders || [];
+      // دمج: السيرفر هو الأصل، مع الحفاظ على الحالات المحلية اللي لسه ما اترفعتش
+      const local = {};
+      orders.forEach(o => { local[o.id] = o; });
+      pending.forEach(p => { if (local[p.id]) local[p.id].status = p.status; });
+      alertNew(server);
+      orders = server.map(o => {
+        const l = local[o.id];
+        if (l && l.status !== o.status && pending.some(p => p.id === o.id)) return Object.assign({}, o, { status: l.status });
+        return o;
+      });
+      save();
+      render();
+    }
+  } catch (e) {
+    online = false;
+    render();
+  }
+}
+
+async function setStatus(id, status) {
+  const o = orders.find(x => x.id === id);
+  if (!o) return;
+  o.status = status;
+  save(); render();
+  if ((!key && !token) || !R.api) return;
+  try {
+    const r = await fetch(R.api + '/status', {
+      method: 'POST', headers: authHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify({ slug: R.slug, k: key, id, status })
+    });
+    if (!r.ok) throw new Error('http');
+    pending = pending.filter(p => p.id !== id);
+  } catch (e) {
+    pending = pending.filter(p => p.id !== id).concat([{ id, status }]);
+  }
+}
+
+async function flushPending() {
+  const list = pending.slice();
+  for (const p of list) await setStatus(p.id, p.status);
+}
+
+
+function applyTheme() {
+  const a = (R.theme && R.theme.accent) || '#d9b46a';
+  const hex = a.replace('#', '');
+  if (hex.length !== 6) return;
+  const [r, g, b] = [0, 2, 4].map(i => parseInt(hex.substr(i, 2), 16));
+  const mix = (t) => `rgb(${Math.round(r + (255 - r) * t)},${Math.round(g + (255 - g) * t)},${Math.round(b + (255 - b) * t)})`;
+  const root = document.documentElement.style;
+  root.setProperty('--gold', a);
+  root.setProperty('--gold-soft', mix(0.42));
+  root.setProperty('--gold-deep', `rgb(${Math.round(r * 0.8)},${Math.round(g * 0.8)},${Math.round(b * 0.8)})`);
+  root.setProperty('--line', `rgba(${r},${g},${b},.22)`);
+  root.setProperty('--line-soft', `rgba(${r},${g},${b},.12)`);
+}
+
+applyTheme();
+
+
+/* ---------- صوت + عداد في العنوان ---------- */
+let audioCtx = null, seenIds = new Set(), firstLoad = true;
+function unlockAudio() {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+  } catch (e) {}
+}
+document.addEventListener('click', unlockAudio, { once: true });
+document.addEventListener('touchstart', unlockAudio, { once: true });
+
+function beep(times = 2) {
+  if (!audioCtx) return;
+  for (let i = 0; i < times; i++) {
+    const t = audioCtx.currentTime + i * 0.28;
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(880, t);
+    o.frequency.setValueAtTime(1180, t + 0.12);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.35, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(t); o.stop(t + 0.24);
+  }
+  if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
+}
+
+function alertNew(list) {
+  const fresh = list.filter(o => !seenIds.has(o.id));
+  list.forEach(o => seenIds.add(o.id));
+  if (firstLoad) { firstLoad = false; return; }
+  if (fresh.length) beep(fresh.length > 1 ? 3 : 2);
+}
+
+function updateTitle() {
+  const n = orders.filter(o => o.status === 'new').length;
+  document.title = n ? '(' + n + ') أوردر جديد — سجل الأوردرات' : 'سجل الأوردرات';
+}
+
+/* ---------- رسم ---------- */
+function render() {
+  const list = document.getElementById('list');
+  const shown = orders.filter(o => filter === 'all' || o.status === filter);
+  if (!shown.length) {
+    list.innerHTML = `<div class="empty"><b>مفيش أوردرات هنا</b>
+      ${(key || token) ? 'كل أوردر العميل بيبعته بيتسجل هنا أوتوماتيك، أول ما يوصل هيظهر في اللحظة.' : 'افتح سجل الأوردرات من صفحة الإدارة عشان السجل يقرأ الأوردرات.'}</div>`;
+  } else {
+    list.innerHTML = shown.map(o => `
+      <div class="order">
+        <div class="o-top">
+          <div>
+            <div class="o-id">أوردر رقم ${o.id}</div>
+            <div class="o-time">${timeOf(o.ts)} · ${typeLabel[o.type] || ''}</div>
+          </div>
+          <span class="status ${o.status}">${statusLabel[o.status]}</span>
+        </div>
+        <div class="o-items">
+          ${o.items.map(it => `<div class="o-item"><div>${it.q}× ${it.n}${it.o && it.o.length ? `<span class="opt">${it.o.join(' · ')}</span>` : ''}</div><div>${money(it.p)}</div></div>`).join('')}
+        </div>
+        ${o.zone ? `<div class="o-meta">المنطقة: <b>${o.zone}</b></div>` : ''}
+        ${o.address ? `<div class="o-meta">العنوان: <b>${o.address}</b></div>` : ''}
+        ${o.slot ? `<div class="o-meta">الوقت: <b>${o.slot}</b></div>` : ''}
+        ${o.name ? `<div class="o-meta">الاسم: <b>${o.name}</b></div>` : ''}
+        ${o.phone ? `<div class="o-meta">الموبايل: <b>${o.phone}</b></div>` : ''}
+        ${o.note ? `<div class="o-meta">ملاحظات: <b>${o.note}</b></div>` : ''}
+        <div class="o-meta">الدفع: <b>${o.payName || (o.pay === 'online' ? 'أونلاين' : 'كاش عند التسليم')}</b></div>
+        <div class="o-total"><span>الإجمالي${o.fee ? ' (شامل التوصيل)' : ''}</span><span class="v">${money(o.total)}</span></div>
+        <div class="actions">
+          ${o.status === 'new' ? `<button type="button" class="primary" data-set="prep" data-id="${o.id}">ابدأ التحضير</button>` : ''}
+          ${o.status === 'prep' && o.type === 'delivery' ? `<button type="button" class="primary" data-set="out" data-id="${o.id}">خرج مع الدليفري</button>` : ''}
+          ${o.status === 'prep' && o.type !== 'delivery' ? `<button type="button" class="primary" data-set="done" data-id="${o.id}">تم الاستلام</button>` : ''}
+          ${o.status === 'out' ? `<button type="button" class="primary" data-set="done" data-id="${o.id}">تم التسليم</button>` : ''}
+          ${o.status === 'done' ? `<button type="button" data-set="prep" data-id="${o.id}">رجّعه بيتحضر</button>` : ''}
+          <button type="button" data-print="${o.id}">طباعة</button>
+          <button type="button" class="ghost" data-del="${o.id}">حذف</button>
+        </div>
+      </div>`).join('');
+  }
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const todays = orders.filter(o => o.ts >= today.getTime());
+  document.getElementById('sToday').textContent = todays.length;
+  document.getElementById('sSales').textContent = money(todays.reduce((s, o) => s + Number(o.total || 0), 0));
+  document.getElementById('sNew').textContent = orders.filter(o => o.status === 'new').length;
+  document.getElementById('rname').textContent = '· ' + restName;
+  updateTitle();
+  const st = document.getElementById('syncState');
+  if (st) {
+    if (!key) st.textContent = 'السجل مش متوصل — افتح اللينك اللي فيه مفتاح المطعم';
+    else if (online) st.textContent = 'متصل · آخر تحديث ' + new Date(lastSync).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+    else st.textContent = 'مفيش اتصال بالسيرفر — بيعرض آخر نسخة محفوظة';
+    st.className = 'sync ' + (online ? 'ok' : 'off');
+  }
+}
+
+document.getElementById('list').addEventListener('click', e => {
+  const set = e.target.closest('[data-set]');
+  if (set) { setStatus(set.dataset.id, set.dataset.set); return; }
+  const del = e.target.closest('[data-del]');
+  if (del) {
+    orders = orders.filter(x => x.id !== del.dataset.del);
+    save(); render(); return;
+  }
+  const pr = e.target.closest('[data-print]');
+  if (pr) printOrder(pr.dataset.print);
+});
+
+document.getElementById('filters').addEventListener('click', e => {
+  const b = e.target.closest('[data-f]');
+  if (!b) return;
+  filter = b.dataset.f;
+  document.querySelectorAll('#filters button').forEach(x => x.classList.toggle('on', x === b));
+  render();
+});
+
+function printOrder(id) {
+  const o = orders.find(x => x.id === id);
+  if (!o) return;
+  const r = document.getElementById('receipt');
+  r.innerHTML = `
+    <h2>${restName}</h2>
+    <div class="r-line"><span>أوردر رقم ${o.id}</span><span>${timeOf(o.ts)}</span></div>
+    <div class="r-line"><span>${typeLabel[o.type] || ''}</span><span>${new Date(o.ts).toLocaleDateString('ar-EG')}</span></div>
+    ${o.items.map(it => `<div class="r-line"><span>${it.q}× ${it.n}${it.o && it.o.length ? ' (' + it.o.join('، ') + ')' : ''}</span><span>${money(it.p)}</span></div>`).join('')}
+    ${o.fee ? `<div class="r-line"><span>توصيل</span><span>${money(o.fee)}</span></div>` : ''}
+    <div class="r-line r-total"><span>الإجمالي</span><span>${money(o.total)}</span></div>
+    ${o.zone ? `<div class="r-line"><span>المنطقة</span><span>${o.zone}</span></div>` : ''}
+    ${o.address ? `<div class="r-line"><span>العنوان</span><span>${o.address}</span></div>` : ''}
+    ${o.slot ? `<div class="r-line"><span>الوقت</span><span>${o.slot}</span></div>` : ''}
+    ${o.phone ? `<div class="r-line"><span>الموبايل</span><span>${o.phone}</span></div>` : ''}
+    ${o.note ? `<div class="r-line"><span>ملاحظات</span><span>${o.note}</span></div>` : ''}
+    <div class="r-line"><span>الدفع</span><span>${o.payName || (o.pay === 'online' ? 'أونلاين' : 'كاش عند التسليم')}${o.payInfo ? ' — ' + o.payInfo : ''}</span></div>
+    <p style="font-size:11px;margin-top:10px">شكرًا لطلبك — ${restName}</p>`;
+  window.print();
+}
+
+/* ---------- boot ---------- */
+orders = load();
+pending = [];
+render();
+pull();
+setInterval(pull, 20000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) pull(); });
+window.addEventListener('online', () => { flushPending(); pull(); });
+</script>
+</body>
+</html>
