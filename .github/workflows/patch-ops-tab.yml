@@ -1,0 +1,19 @@
+name: patch ops tab
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Patch dashboard nav
+        run: python3 scripts/patch_ops_tab.py
+      - name: Commit
+        run: |
+          git config user.name nextdigital-eg
+          git config user.email nextdigital-eg@users.noreply.github.com
+          git add sketo/system.html
+          git commit -m "لوحة المحل: تاب كاشير · ورديات · حجز" || echo "no changes"
+          git push
