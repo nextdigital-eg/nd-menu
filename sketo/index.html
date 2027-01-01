@@ -344,6 +344,9 @@ const tName = s => String(s || '').replace(/^\s*طاولة\s*/, '').trim();
 /* الطاولة ممكن تكون مقفولة من لوحة المحل */
 const tableClosed = () => !!(DINE && Array.isArray(R.tablesClosed) && R.tablesClosed.map(tName).includes(tName(DINE.table)));
 if (DINE) { form.type = 'dinein'; form.zone = ''; form.address = ''; store.set('form', form); }
+/* «على الطاولة» مالهاش معنى إلا لو المنيو مفتوح من كود طاولة — من غير كود طاولة بنرجّع الطلب لتوصيل */
+const dineOk = () => dineOn() && !!DINE;
+if (!DINE && form.type === 'dinein') { form.type = 'delivery'; store.set('form', form); }
 let sent = false;
 
 /* ---- selections لكل صنف: { g0: choiceIndex, multi: Set } ---- */
@@ -825,7 +828,7 @@ function renderSheet() {
       </div>`).join('')}</div>
 
     <div class="seg" id="seg">
-      ${dineOn() ? `<button type="button" data-type="dinein" class="${form.type === 'dinein' ? 'on' : ''}">على الطاولة</button>` : ''}
+      ${dineOk() ? `<button type="button" data-type="dinein" class="${form.type === 'dinein' ? 'on' : ''}">على الطاولة</button>` : ''}
       ${delivOn() ? `<button type="button" data-type="delivery" class="${form.type === 'delivery' ? 'on' : ''}">توصيل</button>` : ''}
       <button type="button" data-type="pickup" class="${form.type === 'pickup' ? 'on' : ''}">استلام من الفرع</button>
     </div>
