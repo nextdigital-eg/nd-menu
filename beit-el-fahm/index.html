@@ -505,6 +505,7 @@ async function loadLicense() {
 }
 
 function renderLocked(info) {
+  try { document.body.classList.remove('slugload'); } catch (e) {}
   const name = (info && info.name) || R.name || '';
   const phone = (info && info.phone) || R.phone || R.whatsapp || '';
   document.body.classList.remove('slugload');
