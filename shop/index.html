@@ -1212,7 +1212,7 @@ function showMissing() {
     box.id = 'missingBox';
     box.setAttribute('dir', 'rtl');
     box.style.cssText = 'position:fixed;inset:0;z-index:99998;background:#07110d;color:#e9e4d8;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:24px;text-align:center;font-family:system-ui,-apple-system,"Segoe UI",sans-serif';
-    box.innerHTML = '<div style="font-size:44px">\ud83c\udf7d\ufe0f</div><b style="font-size:19px">المحل مش موجود</b><div style="opacity:.75;font-size:14px;line-height:1.7">اتأكد من اللينك — لازم يكون فيه <span dir="ltr">?slug=</span> واسم المحل صح.</div>';
+    box.innerHTML = '<div style="font-size:44px">\ud83c\udf7d\ufe0f</div><b style="font-size:19px">اللينك مش كامل</b><div style="opacity:.75;font-size:14px;line-height:1.8">افتح اللينك اللي وصلك من المحل زي ما هو، أو كلّمنا نبعتلك هو تاني.</div><a href="/nd-menu/" style="margin-top:6px;color:#d9b46a;font-size:14px;text-decoration:none">الصفحة الرئيسية</a>';
     document.body.appendChild(box);
   } catch (e) {}
 }
