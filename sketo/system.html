@@ -3403,6 +3403,31 @@ function photoSheet(item, blob, preview) {
   };
 }
 
+/* ============ الاشتراك ============ */
+let LIC = null;
+async function loadLic() {
+  try {
+    const r = await fetch(API + '/license?slug=' + encodeURIComponent(slug) + '&t=' + Date.now(), { cache: 'no-store' });
+    LIC = await r.json();
+  } catch (e) { LIC = null; }
+}
+function licBanner() {
+  if (!LIC || !LIC.state) return '';
+  if (LIC.state === 'expired') {
+    return `<div class="card" style="border-color:rgba(220,120,90,.6);background:rgba(200,90,60,.15)">
+      <b>الاشتراك خلص</b>
+      <p class="muted" style="margin:6px 0 0">المنيو لسه ظاهر للزبون، بس استقبال الأوردرات متوقف. كلّمنا عشان نجدّد الاشتراك.</p></div>`;
+  }
+  if (typeof LIC.daysLeft === 'number' && LIC.daysLeft <= 7) {
+    const d = Math.max(LIC.daysLeft, 0);
+    const when = LIC.until ? new Date(LIC.until).toLocaleDateString('ar-EG') : '';
+    return `<div class="card" style="border-color:rgba(217,180,106,.6);background:rgba(217,180,106,.12)">
+      <b>الاشتراك هيخلص بعد ${arNum(d)} يوم</b>
+      <p class="muted" style="margin:6px 0 0">${when ? 'آخر يوم ' + when + ' — ' : ''}كلّمنا عشان نجدّده قبل ما الأوردرات تقف.</p></div>`;
+  }
+  return '';
+}
+
 /* ============ قبل التسليم ============ */
 const TEST_PAY_NUMS = ['01098765432', 'sketo@instapay'];
 function readyChecks() {
@@ -3474,6 +3499,14 @@ function readyChecks() {
       : !areas ? 'مفيش مناطق متعرّفة.' : !tables ? 'مفيش طاولات متعرفة.' : arNum(areas) + ' منطقة · ' + arNum(tables) + ' طاولة بكود.'
   });
 
+  const ls = LIC || {};
+  rows.push({
+    key: 'lic', label: 'اشتراك المطعم', goto: '',
+    ok: ls.state !== 'expired',
+    detail: ls.state === 'expired' ? 'الاشتراك خلص — الأوردرات متوقفة لحد التجديد.'
+      : (typeof ls.daysLeft === 'number' ? 'ساري · باقي ' + arNum(ls.daysLeft) + ' يوم.' : 'ساري.')
+  });
+
   return rows;
 }
 
@@ -3490,7 +3523,7 @@ function vReady() {
   const list = rows.map(r => `<div class="li" style="flex-wrap:wrap;gap:8px;align-items:flex-start">
       <span class="pill ${r.ok ? 'ok' : 'bad'}">${r.ok ? 'تمام' : 'ناقص'}</span>
       <b style="flex:1;min-width:130px">${esc(r.label)}</b>
-      ${r.ok ? '' : `<button class="btn mini" data-goto="${esc(r.goto)}">عدّل</button>`}
+      ${(r.ok || !r.goto) ? '' : `<button class="btn mini" data-goto="${esc(r.goto)}">عدّل</button>`}
       <div class="muted" style="width:100%;font-size:12.5px;line-height:1.7">${esc(r.detail)}</div>
     </div>`).join('');
   return head + `<div class="card"><h2>فحص البيانات</h2><div class="list">${list}</div>
@@ -3544,9 +3577,9 @@ async function vReports() {
 
 /* ============ الرسم ============ */
 async function render() {
-  if (tab === 'ready') { $('#app').innerHTML = '<div class="card"><p class="muted">بيفحص البيانات…</p></div>'; try { await loadOps(); await loadMenu(); } catch (e) {} $('#app').innerHTML = vReady(); bind(); return; }
+  if (tab === 'ready') { $('#app').innerHTML = '<div class="card"><p class="muted">بيفحص البيانات…</p></div>'; try { await loadOps(); await loadMenu(); await loadLic(); } catch (e) {} $('#app').innerHTML = licBanner() + vReady(); bind(); return; }
   if (tab === 'reports' || tab === 'customers') { $('#app').innerHTML = '<div class="card"><p class="muted">بيتحسب…</p></div>'; $('#app').innerHTML = tab === 'reports' ? await vReports() : await vCustomers(); bind(); return; }
-  $('#app').innerHTML = view();
+  $('#app').innerHTML = licBanner() + view();
   bind();
 }
 
@@ -3764,7 +3797,7 @@ function bind() {
 async function boot() {
   const tb0 = document.querySelector('.tabs'); if (tb0) tb0.style.display = '';
   if (!slug) { $('#app').innerHTML = '<div class="card"><h2>محتاج رابط المطعم</h2><p class="muted">افتح الصفحة بـ ?slug=sketo</p></div>'; return; }
-  try { await loadOps(); await loadOrders(); await loadMenu(); } catch (e) { if (String(e.message) === '401') return; }
+  try { await loadOps(); await loadOrders(); await loadMenu(); await loadLic(); } catch (e) { if (String(e.message) === '401') return; }
   applyRole(); render();
   clearInterval(timer);
   timer = setInterval(async () => {
