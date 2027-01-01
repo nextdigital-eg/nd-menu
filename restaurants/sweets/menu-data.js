@@ -30,9 +30,7 @@ const RESTAURANT = {
     { id: "cakes", name: "كيك وبسكويت", short: "كيك" }
   ],
   items: [
-    { id: "basbousa", cat: "arabic", name: "بسبوسة", price: 120, img: "photos/basbousa.jpg", desc: "بسبوسة سيمولينا بالسمن البلدي والفستق — بالكيلو." },
     { id: "baklava", cat: "arabic", name: "بقلاوة", price: 260, img: "photos/baklava.jpg", desc: "بقلاوة لفايف فستق — بالكيلو." },
-    { id: "balah", cat: "arabic", name: "بلح الشام", price: 110, img: "photos/balah.jpg", desc: "بلح الشام مقلي ومغطي بالشربات — بالكيلو." },
     { id: "biscuit", cat: "cakes", name: "بسكويت شاي", price: 95, img: "photos/biscuit.jpg", desc: "بسكويت شاي طازة — يتقدم مع الشاي." },
     { id: "choccake", cat: "cakes", name: "كيك شوكولاتة", price: 220, img: "photos/choccake.jpg", desc: "كيك شوكولاتة طبقات — يتقطع ٨ قطع." }
   ]
