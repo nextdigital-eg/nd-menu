@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#07110d">
-<title>سكيتو كافيه · منيو وطلب أونلاين</title>
-<meta name="description" content="منيو سكيتو كافيه · دريم جولد، سيدي جابر، الإسكندرية. قهوة ومشروبات وحلويات وشيشة، وأوردر على واتساب.">
+<title>منيو وطلب أونلاين</title>
+<meta name="description" content="منيو الأسعار والأصناف والطلب أونلاين على واتساب.">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="سكيتو كافيه">
-<meta property="og:title" content="سكيتو كافيه · منيو وطلب أونلاين">
-<meta property="og:description" content="قهوة ومشروبات وحلويات وشيشة في دريم جولد، سيدي جابر. اطلب على واتساب.">
-<meta property="og:image" content="https://nextdigital-eg.github.io/nd-menu/sketo/photos/lib/latte-01.jpg">
+<meta property="og:site_name" content="منيو أونلاين">
+<meta property="og:title" content="منيو وطلب أونلاين">
+<meta property="og:description" content="منيو الأسعار والأصناف والطلب أونلاين على واتساب.">
+<meta property="og:image" content="https://nextdigital-eg.github.io/nd-menu/social-default.jpg">
 <meta property="og:locale" content="ar_EG">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -362,7 +362,8 @@ let sent = false;
 /* ---------- صفحة عامة لكل المحلات: المحل من ?slug= ---------- */
 (() => {
   const q = new URLSearchParams(location.search);
-  const s = (q.get('slug') || '').trim().toLowerCase().replace(/[^a-z0-9-]/g, '');
+  let s = (q.get('slug') || '').trim().toLowerCase().replace(/[^a-z0-9-]/g, '');
+  if (!s) { const pm = location.pathname.match(/\/p\/([a-z0-9-]+)\/?$/i); if (pm) s = pm[1].toLowerCase(); }
   if (!s) return;
   R.slug = s;
   document.body.classList.add('slugload');
@@ -426,7 +427,7 @@ function applyTheme() {
 }
 
 function renderBrand() {
-  document.title = R.name + ' · منيو وطلب أونلاين';
+  document.title = (R.name || 'منيو') + ' · منيو وطلب أونلاين';
   const b = $('#brandName'), sub = $('#brandSub');
   b.textContent = R.name;
   sub.textContent = 'منيو وطلب أونلاين';
@@ -510,7 +511,9 @@ async function loadLicense() {
 function renderLocked(info) {
   const name = (info && info.name) || R.name || '';
   const phone = (info && info.phone) || R.phone || R.whatsapp || '';
+  document.body.classList.remove('slugload');
   document.body.classList.add('locked');
+  document.title = (name ? name + ' · ' : '') + 'الخدمة متوقفة مؤقتًا';
   document.body.innerHTML = `<div class="lockwrap"><div class="lockcard">
     ${(R.logoMark || R.logo) ? `<img src="${R.logoMark || R.logo}" alt="" style="width:76px;height:76px;object-fit:contain;opacity:.9">` : ''}
     <h1>${name}</h1>
@@ -746,7 +749,7 @@ function addToCart(id) {
 
 function persistCart() { store.set('cart', cart); }
 
-function dineOn() { return !!(R.service && R.service.dinein) || !!DINE; }
+function dineOn() { return !!(R.service && R.service.dinein) || !!DINE || R.serviceMode === 'tables'; }
 function delivOn() { return (R.zones || []).some(z => z && z.name && Number.isFinite(Number(z.fee))); }
 function zoneFee() {
   if (form.type !== 'delivery' || !delivOn()) return 0;
