@@ -2599,8 +2599,11 @@ function view() {
 function ordCard(o, mode) {
   const items = (o.items || []).map((it, i) => `<div class="it ${it.d ? 'done' : ''}"><span>${esc(it.q)}× ${esc(it.n)}${it.o && it.o.length ? ' · ' + esc(it.o.join('، ')) : ''}</span>
     ${mode === 'kitchen' && !it.d ? `<button class="btn mini ghost" data-done="${esc(o.id)}:${i}">خلص</button>` : ''}</div>`).join('');
-  const where = o.type === 'dinein' ? ((/^\s*طاولة/.test(String(o.table || '')) ? esc(o.table) : 'طاولة ' + esc(o.table || '?')) + (o.area ? ' · ' + esc(areaName(o.area)) : ''))
-    : o.type === 'delivery' ? ('توصيل · ' + esc(o.zone || '')) : 'استلام';
+  const where = o.type === 'dinein'
+    ? (String(o.table || '').trim()
+        ? (/^\s*طاولة/.test(String(o.table)) ? esc(o.table) : 'طاولة ' + esc(o.table)) + (o.area ? ' · ' + esc(areaName(o.area)) : '')
+        : 'صالة · من غير طاولة')
+    : o.type === 'delivery' ? ('توصيل' + (o.zone ? ' · ' + esc(o.zone) : '')) : 'استلام من الفرع';
   const noteRow = o.custNote ? `<div class="note-badge">ملاحظة العميل: ${esc(o.custNote)}</div>` : '';
   const visitRow = (o.visits && o.visits > 1) ? `<span class="pill blue">زيارة رقم ${arNum(o.visits)}</span>` : '';
   const prevRow = (mode !== 'kitchen' && o.prevId) ? `<div class="muted" style="margin-top:6px">آخر أوردر قبل كده: ${esc(fmtTime(o.prevTs || 0))} · <button class="btn mini ghost" data-repeat="${esc(o.id)}">كرر نفس الأوردر</button></div>` : '';
