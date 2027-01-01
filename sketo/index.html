@@ -328,6 +328,8 @@ const DINE = (() => {
 })();
 // اسم الطاولة من غير كلمة «طاولة» في الأول (عشان مايتكررش)
 const tName = s => String(s || '').replace(/^\s*طاولة\s*/, '').trim();
+/* الطاولة ممكن تكون مقفولة من لوحة المحل */
+const tableClosed = () => !!(DINE && Array.isArray(R.tablesClosed) && R.tablesClosed.map(tName).includes(tName(DINE.table)));
 if (DINE) { form.type = 'dinein'; form.zone = ''; form.address = ''; store.set('form', form); }
 let sent = false;
 
@@ -405,6 +407,7 @@ function renderHero() {
     <div class="hero-body">
       <span class="eyebrow"><span class="dot"></span>${R.tagline || 'منيو'}</span>
       <h1>${R.name}</h1>
+      ${tableClosed() ? '<p style="margin:10px 0 0"><span class="eyebrow" style="border-color:rgba(224,120,120,.6);color:#ffb4a2">الطاولة مقفولة — الطلب متوقف</span></p>' : ''}
       <p class="hero-line">${[R.hours, R.address].filter(Boolean).join(' · ') || R.about || ''}</p>
     </div>`;
   const ho = $('#heroOrder');
@@ -708,6 +711,12 @@ function renderSheet() {
     return;
   }
 
+  if (tableClosed()) {
+    body.innerHTML = `<div class="empty"><b>الطاولة مقفولة</b>الطاولة ${tName(DINE.table)} مش متاحة للطلب دلوقتي. كلّم الاستاف لو محتاج حاجة.</div>`;
+    foot.innerHTML = `<button class="send-btn" type="button" disabled style="opacity:.45">الطاولة مقفولة</button>`;
+    return;
+  }
+
   const t = cartTotals();
   body.innerHTML = `
     <div id="lines">${cart.map((l, i) => `
@@ -853,6 +862,7 @@ function bindSheet() {
 }
 
 function validate() {
+  if (tableClosed()) { toast('الطاولة مقفولة — كلّم الاستاف'); return false; }
   document.querySelectorAll('.err').forEach(e => e.classList.remove('on'));
   let ok = true;
   if (!form.name || form.name.trim().length < 2) { $('#err-name')?.classList.add('on'); ok = false; }

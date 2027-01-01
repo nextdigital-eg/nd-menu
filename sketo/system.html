@@ -52,7 +52,9 @@ input:focus,select:focus{outline:1px solid var(--gold)}
 .pill.blue{color:var(--prep);border-color:rgba(143,184,255,.35);background:rgba(143,184,255,.1)}
 .note-badge{background:rgba(240,200,120,.12);border:1px solid rgba(240,200,120,.35);color:var(--warn);border-radius:8px;padding:4px 8px;font-size:12px;margin:4px 0}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-.tbl{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px;cursor:pointer;position:relative}
+.tbl{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px;position:relative}
+.tbl.closed{border-color:rgba(224,120,120,.45);background:rgba(224,120,120,.06);opacity:.92}
+.tbl .tbtns{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
 .tbl.busy{border-color:rgba(240,200,120,.5);background:rgba(240,200,120,.07)}
 .tbl b{font-size:22px;display:block}
 .tbl small{color:var(--muted);font-size:11.5px}
@@ -2653,6 +2655,8 @@ function areaName(id) { const a = (ops.areas || []).find(x => x.id === id); retu
 
 function menuBase() { return location.href.replace(/[^\/]*$/, ''); }
 const nmNorm = s => String(s == null ? '' : s).replace(/[٠-٩]/g, d => '0123456789'['٠١٢٣٤٥٦٧٨٩'.indexOf(d)]).replace(/^\s*طاولة\s*/, '').replace(/\s+/g, ' ').trim().toLowerCase();
+const tblKey = s => String(s == null ? '' : s).replace(/[٠-٩]/g, d => '0123456789'['٠١٢٣٤٥٦٧٨٩'.indexOf(d)]).replace(/^\s*طاولة\s*/, '').replace(/\s+/g, ' ').trim();
+const closedTables = () => (Array.isArray(cfgFull.tablesClosed) ? cfgFull.tablesClosed : []).map(tblKey);
 function dupIn(list, name, exceptId) { const k = nmNorm(name); return (list || []).some(x => x.id !== exceptId && nmNorm(x.name) === k); }
 function tableUrl(t) { return menuBase() + '?slug=' + encodeURIComponent(slug) + '&table=' + encodeURIComponent(t.name) + '&area=' + encodeURIComponent(areaName(t.area) || t.area || ''); }
 function qrCanvas(text, px) {
@@ -2962,10 +2966,14 @@ function vTables() {
   const byArea = {};
   (ops.tables || []).forEach(t => { (byArea[t.area] = byArea[t.area] || []).push(t); });
   const areasHtml = (ops.areas || []).map(a => `<div class="card"><h3>${esc(a.name)} <span class="muted">(${(byArea[a.id] || []).length} طاولة)</span></h3>
-    <div class="grid">${(byArea[a.id] || []).map(t => { const bk = tnorm(t.name); return `<div class="tbl ${busy[bk] ? 'busy' : ''}" data-tbl="${esc(t.id)}">
+    <div class="grid">${(byArea[a.id] || []).map(t => { const bk = tnorm(t.name); const cl = closedTables().includes(bk); const st = busy[bk] ? 'busy' : (cl ? 'closed' : ''); return `<div class="tbl ${st}" data-tbl="${esc(t.id)}">
       <b>${esc(t.name)}</b><small>${esc(t.seats || 4)} كرسي</small>
-      ${busy[bk] ? `<div class="pill warn" style="margin-top:6px">مشغولة · ${money(busy[bk].total)}</div>` : `<div class="pill ok" style="margin-top:6px">فاضية</div>`}
-      <button type="button" class="btn mini" data-qr="${esc(t.id)}" style="margin-top:8px">الكود</button>
+      ${busy[bk] ? `<div class="pill warn" style="margin-top:6px">مشغولة · ${money(busy[bk].total)} · ${fmtTime(busy[bk].ts)}</div>` : (cl ? `<div class="pill bad" style="margin-top:6px">مغلقة</div>` : `<div class="pill ok" style="margin-top:6px">فاضية</div>`)}
+      <div class="tbtns">
+        <button type="button" class="btn mini" data-qr="${esc(t.id)}">الكود</button>
+        <button type="button" class="btn mini ${cl ? 'ok' : 'ghost'}" data-tblopen="${esc(t.id)}">${cl ? 'فتح' : 'إغلاق'}</button>
+        <button type="button" class="btn mini bad" data-tbldel="${esc(t.id)}">حذف</button>
+      </div>
     </div>`; }).join('') || '<p class="muted">مفيش طاولات في المنطقة دي.</p>'}</div></div>`).join('');
   return `<div class="card"><div class="row"><h2 style="margin:0">الطاولات والمناطق</h2><span class="sp"></span>
     <button class="btn mini" id="printTables">طباعة كروت الطاولات</button><button class="btn mini" id="cardImg">صورة الكارت</button>${cfgFull.cardImage ? '<button class="btn mini" id="cardImgReset">رجّع الكريست</button>' : ''}<button class="btn mini" id="addArea">+ منطقة</button><button class="btn mini" id="addTable">+ طاولة</button></div>
@@ -3548,10 +3556,25 @@ function bind() {
   bindCust();
   const cexp = $('#cexp'); if (cexp) cexp.onclick = exportCust;
   const creb = $('#creb'); if (creb) creb.onclick = async () => { try { await apiPost('/customers/rebuild', {}); toast('اتحدّث السجل'); render(); } catch (e) { toast('مش اشتغل'); } };
-  document.querySelectorAll('[data-tbl]').forEach(el => el.onclick = async () => {
-    if (!confirm('تحذف الطاولة دي؟')) return;
-    ops.tables = (ops.tables || []).filter(t => t.id !== el.dataset.tbl);
-    await apiPut('/ops', { ops: { tables: ops.tables } }); render();
+  document.querySelectorAll('[data-tblopen]').forEach(b => b.onclick = async (ev) => {
+    ev.stopPropagation();
+    const t = (ops.tables || []).find(x => x.id === b.dataset.tblopen); if (!t) return;
+    const k = tblKey(t.name);
+    const cur = closedTables();
+    const wasClosed = cur.includes(k);
+    cfgFull.tablesClosed = wasClosed ? cur.filter(x => x !== k) : cur.concat([k]);
+    delete cfgFull.k;
+    await saveCfg(wasClosed ? 'الطاولة اتفتحت' : 'الطاولة اتقفلت');
+  });
+  document.querySelectorAll('[data-tbldel]').forEach(b => b.onclick = async (ev) => {
+    ev.stopPropagation();
+    const t = (ops.tables || []).find(x => x.id === b.dataset.tbldel); if (!t) return;
+    if (!confirm('تحذف طاولة «' + t.name + '»؟ الكارت والكود بتاعها هيتشالوا.')) return;
+    ops.tables = (ops.tables || []).filter(x => x.id !== t.id);
+    await apiPut('/ops', { ops: { tables: ops.tables } });
+    const k = tblKey(t.name);
+    if (closedTables().includes(k)) { cfgFull.tablesClosed = closedTables().filter(x => x !== k); delete cfgFull.k; await saveCfg('الطاولة اتحذفت'); }
+    else { toast('اتحذفت'); render(); }
   });
   const addStock = $('#addStock');
   if (addStock) addStock.onclick = async () => {
