@@ -155,6 +155,7 @@ input[type=checkbox]{accent-color:#d9b46a;width:20px;height:20px}
     <div class="row" style="margin-bottom:10px"><h2 style="margin:0">الأوردرات</h2><span class="sp"></span>
       <span class="pill" id="ordCount">…</span>
       <button class="btn mini" id="ordRefresh">تحديث</button></div>
+    <p class="hint" id="ordSales" style="margin:0 0 10px"></p>
     <p class="hint">بيتحدّث لوحده كل دقيقة. أي أوردر العميل بعته بيتسجل هنا حتى لو ما بعتوش على واتساب.</p>
     <div id="ordList"><div class="hint">بنجيب الأوردرات…</div></div>
   </section>
@@ -976,7 +977,7 @@ window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); 
 
 /* ---------- الأوردرات ---------- */
 function _arN(v){ return String(v==null?'':v).replace(/[0-9]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'.charAt(+d); }); }
-function ordStatusAr(s){ return ({new:'جديد',prep:'بيتحضر',out:'خرج',done:'تم',cancel:'ملغي'})[s] || s || ''; }
+function ordStatusAr(s){ return ({new:'جديد',prep:'بيتحضر',ready:'جاهز',out:'خرج',served:'اتسلّم',done:'تم',cancel:'ملغي'})[s] || s || ''; }
 let ordTimer = null;
 async function loadOrders(){
   const el = document.getElementById('ordList'); if(!el) return;
@@ -988,13 +989,25 @@ async function loadOrders(){
     const fresh = list.filter(o => o.status === 'new').length;
     const c = document.getElementById('ordCount');
     if(c){ c.textContent = fresh ? (_arN(fresh) + ' جديد') : (_arN(list.length) + ' أوردر'); c.className = 'pill' + (fresh ? ' bad' : ''); }
+    const t0 = new Date(); t0.setHours(0,0,0,0);
+    const todays = list.filter(o => Number(o.ts || o.at || 0) >= t0.getTime() && o.status !== 'cancel');
+    const sumToday = todays.reduce((a, o) => a + (Number(o.total) || 0), 0);
+    const sEl = document.getElementById('ordSales');
+    if (sEl) sEl.textContent = todays.length ? ('مبيعات النهاردة: ' + money(sumToday) + ' · ' + _arN(todays.length) + ' أوردر') : 'مفيش مبيعات النهاردة لسه.';
     el.innerHTML = list.slice(0, 60).map(o => {
       const items = (o.items || []).map(i => _arN(i.q || 1) + '× ' + escapeHtml(i.n || '')).join(' · ');
-      const when = o.at ? new Date(o.at).toLocaleString('ar-EG', {dateStyle:'short', timeStyle:'short'}) : '';
-      return '<div class="item" style="cursor:default"><div class="info"><b>#' + escapeHtml(String(o.id)) + ' · ' + money(o.total) + '</b>' +
-        '<span>' + items + '</span><span>' + escapeHtml(o.who || '') + ' ' + escapeHtml(o.phone || '') + ' · ' + escapeHtml(o.type === 'delivery' ? (o.zone || 'توصيل') : 'استلام') + ' · ' + when + '</span></div>' +
-        '<div class="acts"><span class="pill">' + escapeHtml(ordStatusAr(o.status)) + '</span></div></div>';
+      const ts = o.ts || o.at; const when = ts ? new Date(ts).toLocaleString('ar-EG', {dateStyle:'short', timeStyle:'short'}) : '';
+      const oid = escapeHtml(String(o.id));
+      const nextSt = {new:'prep', prep:'ready', ready:'served'}[o.status] || '';
+      const nextAr = {prep:'بيتحضر', ready:'جاهز', served:'اتسلّم'}[nextSt] || '';
+      return '<div class="item" style="cursor:default"><div class="info"><b>#' + oid + ' · ' + money(o.total) + '</b>' +
+        '<span>' + items + '</span><span>· ' + escapeHtml(o.name || o.who || '') + ' ' + escapeHtml(o.phone || '') + ' · ' + escapeHtml(o.type === 'delivery' ? ('توصيل: ' + (o.zone || '—')) : 'استلام من الفرع') + ' · ' + when + '</span></div>' +
+        '<div class="acts"><span class="pill">' + escapeHtml(ordStatusAr(o.status)) + '</span>' +
+        (nextSt ? '<button class="mini" data-ost="' + nextSt + '" data-oid="' + oid + '">' + nextAr + '</button>' : '') +
+        '<button class="mini" data-odel="' + oid + '">حذف</button></div></div>';
     }).join('') || '<div class="hint">مفيش أوردرات لسه.</div>';
+    el.querySelectorAll('[data-ost]').forEach(b => b.onclick = () => setOrderStatus(b.dataset.oid, b.dataset.ost));
+    el.querySelectorAll('[data-odel]').forEach(b => b.onclick = () => delOrder(b.dataset.odel));
   }catch(e){
     /* مش مسجل دخول أو النت قطع — نقول الحقيقة بدل «…» اللي بتفضل للأبد */
     const c2 = document.getElementById('ordCount');
@@ -1006,6 +1019,17 @@ function startOrders(){
   loadOrders();
   if(ordTimer) clearInterval(ordTimer);
   ordTimer = setInterval(loadOrders, 60000);
+}
+async function setOrderStatus(id, status){
+  const r = await api('/status', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ slug: slug, id: id, status: status }) });
+  if (!r.ok) { toast('مش قادر أغيّر حالة الأوردر'); return; }
+  toast('الأوردر اتحدّث'); loadOrders();
+}
+async function delOrder(id){
+  if (!confirm('نحذف الأوردر #' + id + ' نهائي؟')) return;
+  const r = await api('/order?slug=' + encodeURIComponent(slug) + '&id=' + encodeURIComponent(id), { method:'DELETE' });
+  if (!r.ok) { toast('مش قادر أمسح الأوردر'); return; }
+  toast('الأوردر اتمسح'); loadOrders();
 }
 document.querySelectorAll('[data-tab="orders"]').forEach(b => b.addEventListener('click', startOrders));
 const ordBtn = document.getElementById('ordRefresh'); if(ordBtn) ordBtn.onclick = loadOrders;

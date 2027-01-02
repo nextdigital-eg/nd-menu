@@ -123,7 +123,7 @@ function saveCfg(o) { try { localStorage.setItem(CFG, JSON.stringify(o)); } catc
 const money = n => Number(n).toLocaleString('en-US') + ' ج.م';
 const timeOf = ts => new Date(ts).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
 const typeLabel = { delivery: 'توصيل', pickup: 'استلام من الفرع' };
-const statusLabel = { new: 'جديد', prep: 'بيتحضر', out: 'خرج', done: 'تم' };
+const statusLabel = { new: 'جديد', prep: 'بيتحضر', ready: 'جاهز للتسليم', served: 'اتسلّم', done: 'تم' };
 
 /* ---------- مفتاح المطعم من اللينك ---------- */
 (function readKey() {
@@ -274,12 +274,11 @@ function render() {
         <div class="o-total"><span>الإجمالي${o.fee ? ' (شامل التوصيل)' : ''}</span><span class="v">${money(o.total)}</span></div>
         <div class="actions">
           ${o.status === 'new' ? `<button type="button" class="primary" data-set="prep" data-id="${o.id}">ابدأ التحضير</button>` : ''}
-          ${o.status === 'prep' && o.type === 'delivery' ? `<button type="button" class="primary" data-set="out" data-id="${o.id}">خرج مع الدليفري</button>` : ''}
+          ${o.status === 'prep' && o.type === 'delivery' ? `<button type="button" class="primary" data-set="ready" data-id="${o.id}">جاهز للتسليم</button>` : ''}
           ${o.status === 'prep' && o.type !== 'delivery' ? `<button type="button" class="primary" data-set="done" data-id="${o.id}">تم الاستلام</button>` : ''}
-          ${o.status === 'out' ? `<button type="button" class="primary" data-set="done" data-id="${o.id}">تم التسليم</button>` : ''}
+          ${o.status === 'ready' ? `<button type="button" class="primary" data-set="done" data-id="${o.id}">تم التسليم</button>` : ''}
           ${o.status === 'done' ? `<button type="button" data-set="prep" data-id="${o.id}">رجّعه بيتحضر</button>` : ''}
           <button type="button" data-print="${o.id}">طباعة</button>
-          <button type="button" class="ghost" data-del="${o.id}">حذف</button>
         </div>
       </div>`).join('');
   }
@@ -302,11 +301,6 @@ function render() {
 document.getElementById('list').addEventListener('click', e => {
   const set = e.target.closest('[data-set]');
   if (set) { setStatus(set.dataset.id, set.dataset.set); return; }
-  const del = e.target.closest('[data-del]');
-  if (del) {
-    orders = orders.filter(x => x.id !== del.dataset.del);
-    save(); render(); return;
-  }
   const pr = e.target.closest('[data-print]');
   if (pr) printOrder(pr.dataset.print);
 });
