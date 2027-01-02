@@ -362,39 +362,7 @@ function renderAuth(mode, msg) {
     $('#lkGo').onclick = () => { slug = $('#lkSlug').value.trim(); key = $('#lkKey').value.trim(); boot();
 
 
-/* ---------- الأوردرات ---------- */
-function _arN(v){ return String(v==null?'':v).replace(/[0-9]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'.charAt(+d); }); }
-function ordStatusAr(s){ return ({new:'جديد',prep:'بيتحضر',out:'خرج',done:'تم',cancel:'ملغي'})[s] || s || ''; }
-let ordTimer = null;
-async function loadOrders(){
-  const el = document.getElementById('ordList'); if(!el) return;
-  try{
-    const r = await api('/orders');
-    if (!r.ok) throw new Error('http ' + r.status);
-    const d = await r.json();
-    const list = (d && d.orders) || [];
-    const fresh = list.filter(o => o.status === 'new').length;
-    const c = document.getElementById('ordCount');
-    if(c){ c.textContent = fresh ? (_arN(fresh) + ' جديد') : (_arN(list.length) + ' أوردر'); c.className = 'pill' + (fresh ? ' bad' : ''); }
-    el.innerHTML = list.slice(0, 60).map(o => {
-      const items = (o.items || []).map(i => _arN(i.q || 1) + '× ' + escapeHtml(i.n || '')).join(' · ');
-      const when = o.at ? new Date(o.at).toLocaleString('ar-EG', {dateStyle:'short', timeStyle:'short'}) : '';
-      return '<div class="item" style="cursor:default"><div class="info"><b>#' + escapeHtml(String(o.id)) + ' · ' + money(o.total) + '</b>' +
-        '<span>' + items + '</span><span>' + escapeHtml(o.who || '') + ' ' + escapeHtml(o.phone || '') + ' · ' + escapeHtml(o.type === 'delivery' ? (o.zone || 'توصيل') : 'استلام') + ' · ' + when + '</span></div>' +
-        '<div class="acts"><span class="pill">' + escapeHtml(ordStatusAr(o.status)) + '</span></div></div>';
-    }).join('') || '<div class="hint">مفيش أوردرات لسه.</div>';
-  }catch(e){
-    el.innerHTML = '<div class="hint">مش قادر أجيب الأوردرات — اتأكد من النت وجرّب «تحديث».</div>';
-  }
-}
-function startOrders(){
-  loadOrders();
-  if(ordTimer) clearInterval(ordTimer);
-  ordTimer = setInterval(loadOrders, 60000);
-}
-document.querySelectorAll('[data-tab="orders"]').forEach(b => b.addEventListener('click', startOrders));
-const ordBtn = document.getElementById('ordRefresh'); if(ordBtn) ordBtn.onclick = loadOrders;
-setTimeout(startOrders, 2500); };
+ };
     return;
   }
 
@@ -526,6 +494,7 @@ async function load() {
     cfg = d.cfg || blankCfg();
     normalize();
     renderAll();
+    try { startOrders(); } catch (e0) {}
   } catch (e) {
     renderAuth('login', 'مش قادر أوصل للسيرفر. اتأكد من النت وجرّب تاني.');
   }
@@ -1004,6 +973,39 @@ $('#btnPvReload').onclick = () => { $('#pv').src = 'index.html?preview=1&t=' + D
 
 /* تحذير قبل الخروج بتعديلات مش محفوظة */
 window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+
+/* ---------- الأوردرات ---------- */
+function _arN(v){ return String(v==null?'':v).replace(/[0-9]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'.charAt(+d); }); }
+function ordStatusAr(s){ return ({new:'جديد',prep:'بيتحضر',out:'خرج',done:'تم',cancel:'ملغي'})[s] || s || ''; }
+let ordTimer = null;
+async function loadOrders(){
+  const el = document.getElementById('ordList'); if(!el) return;
+  try{
+    const r = await api('/orders?slug=' + encodeURIComponent(slug));
+    if (!r.ok) throw new Error('http ' + r.status);
+    const d = await r.json();
+    const list = (d && d.orders) || [];
+    const fresh = list.filter(o => o.status === 'new').length;
+    const c = document.getElementById('ordCount');
+    if(c){ c.textContent = fresh ? (_arN(fresh) + ' جديد') : (_arN(list.length) + ' أوردر'); c.className = 'pill' + (fresh ? ' bad' : ''); }
+    el.innerHTML = list.slice(0, 60).map(o => {
+      const items = (o.items || []).map(i => _arN(i.q || 1) + '× ' + escapeHtml(i.n || '')).join(' · ');
+      const when = o.at ? new Date(o.at).toLocaleString('ar-EG', {dateStyle:'short', timeStyle:'short'}) : '';
+      return '<div class="item" style="cursor:default"><div class="info"><b>#' + escapeHtml(String(o.id)) + ' · ' + money(o.total) + '</b>' +
+        '<span>' + items + '</span><span>' + escapeHtml(o.who || '') + ' ' + escapeHtml(o.phone || '') + ' · ' + escapeHtml(o.type === 'delivery' ? (o.zone || 'توصيل') : 'استلام') + ' · ' + when + '</span></div>' +
+        '<div class="acts"><span class="pill">' + escapeHtml(ordStatusAr(o.status)) + '</span></div></div>';
+    }).join('') || '<div class="hint">مفيش أوردرات لسه.</div>';
+  }catch(e){
+    el.innerHTML = '<div class="hint">مش قادر أجيب الأوردرات — اتأكد من النت وجرّب «تحديث».</div>';
+  }
+}
+function startOrders(){
+  loadOrders();
+  if(ordTimer) clearInterval(ordTimer);
+  ordTimer = setInterval(loadOrders, 60000);
+}
+document.querySelectorAll('[data-tab="orders"]').forEach(b => b.addEventListener('click', startOrders));
+const ordBtn = document.getElementById('ordRefresh'); if(ordBtn) ordBtn.onclick = loadOrders;
 
 boot();
 </script>
