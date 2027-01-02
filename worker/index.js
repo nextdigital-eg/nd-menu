@@ -466,6 +466,34 @@ async function deductStock(env, slug, items) {
   return { ops, low, off };
 }
 __name(deductStock, "deductStock");
+async function adjustStock(env, slug, lines, sign) {
+  if (!slug || !Array.isArray(lines) || !lines.length) return [];
+  const key = "cfg:" + slug;
+  const raw = await S(env).get(key);
+  if (!raw) return [];
+  let cfg;
+  try { cfg = JSON.parse(raw); } catch (e) { return []; }
+  if (!cfg || !Array.isArray(cfg.items)) return [];
+  const applied = [];
+  for (const line of lines) {
+    const it = cfg.items.find((x) => x && x.id === line.id);
+    if (!it) continue;
+    const tracked = (it.qty === null || it.qty === undefined || it.qty === "") ? null : Number(it.qty);
+    if (tracked === null || !isFinite(tracked)) continue;
+    const q = Math.max(1, Number(line.q) || 1);
+    const next = Math.max(0, tracked + sign * q);
+    it.qty = next;
+    if (sign < 0 && next === 0) { it.soldOut = true; it.autoSold = true; }
+    if (sign > 0 && it.autoSold && next > 0) { it.soldOut = false; delete it.autoSold; }
+    applied.push({ id: it.id, q: q });
+  }
+  if (!applied.length) return [];
+  cfg.updatedAt = Date.now();
+  await S(env).put(key, JSON.stringify(cfg));
+  return applied;
+}
+__name(adjustStock, "adjustStock");
+
 async function sessionSlug(req, env) {
   const h = req.headers.get("authorization") || "";
   const t = h.toLowerCase().startsWith("bearer ") ? h.slice(7).trim() : "";
@@ -1252,6 +1280,15 @@ var nd_menu_api_d1_default = {
           }
         } catch (e) {
         }
+        try {
+          const alreadyStored = await S(env).get("ord:" + String(o.slug) + ":" + rec.id);
+          if (!alreadyStored) {
+            const applied = await adjustStock(env, String(o.slug), (rec.items || []).map((it) => ({ id: it.i, q: it.q })), -1);
+            if (applied.length)
+              rec.stock = applied;
+          }
+        } catch (e) {
+        }
         await putOrder(env, o.slug, rec);
         if (!hasD1(env))
           await pushOrderIndex(env, o.slug, rec.id);
@@ -1366,6 +1403,13 @@ var nd_menu_api_d1_default = {
             await recountCustomer(env, slug, rec);
         } catch (e) {
         }
+        try {
+          if (rec.status === "cancel" && prevStatus !== "cancel" && Array.isArray(rec.stock) && rec.stock.length)
+            await adjustStock(env, slug, rec.stock, 1);
+          else if (prevStatus === "cancel" && rec.status !== "cancel" && Array.isArray(rec.stock) && rec.stock.length)
+            await adjustStock(env, slug, rec.stock, -1);
+        } catch (e) {
+        }
         rec.updated = Date.now();
         await putOrder(env, slug, rec);
         await bustOrdersCache(slug);
@@ -1384,6 +1428,9 @@ var nd_menu_api_d1_default = {
             const rawO = await getOrder(env, slug, id);
             if (rawO)
               await uncountCustomer(env, slug, rawO);
+            if (rawO && Array.isArray(rawO.stock) && rawO.stock.length) {
+              try { await adjustStock(env, slug, rawO.stock, 1); } catch (e) {}
+            }
           } catch (e) {
           }
           await delOrder(env, slug, id);
