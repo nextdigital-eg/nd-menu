@@ -2870,8 +2870,8 @@ async function saveCardImage(file) {
   if (!blob) return toast('مش عارف أجهّز الصورة');
   toast('بيرفع الصورة…');
   try {
-    const r = await fetch(API + '/admin/upload?' + qsa() + '&id=card',
-      { method: 'POST', headers: Object.assign({ 'Content-Type': isPng ? 'image/png' : 'image/jpeg' }, auth()), body: blob });
+    const cardUrl = await new Promise(function (res) { const fr = new FileReader(); fr.onload = function () { res(fr.result); }; fr.readAsDataURL(blob); });
+    const r = await fetch(API + '/api/upload', { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, auth()), body: JSON.stringify({ slug: slug, data: cardUrl }) });
     const j = await r.json();
     if (!j.ok || !j.url) throw new Error(j.error || 'فشل الرفع');
     cfgFull.cardImage = j.url;
@@ -3303,7 +3303,7 @@ function itemRow(i) {
 }
 function vItems() {
   const cats = cfgFull.categories || [];
-  const items = cfgFull.items || [];
+  const items = (cfgFull.items || []).filter(function (i) { return !i.deleted; });
   const q = String(window.__iq || '').trim().toLowerCase();
   const rows = items.filter(function (i) { return !q || String(i.name).toLowerCase().indexOf(q) >= 0; });
   const byCat = {};
@@ -3434,8 +3434,8 @@ function photoSheet(item, blob, preview) {
     const btn = box.querySelector('#pSave');
     btn.disabled = true; btn.textContent = 'بيتحفظ…';
     try {
-      const r = await fetch(API + '/admin/upload?' + qsa() + '&id=' + encodeURIComponent(item.id),
-        { method: 'POST', headers: Object.assign({ 'Content-Type': 'image/jpeg' }, auth()), body: blob });
+      const dataUrl = await new Promise(function (res) { const fr = new FileReader(); fr.onload = function () { res(fr.result); }; fr.readAsDataURL(blob); });
+      const r = await fetch(API + '/api/upload', { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, auth()), body: JSON.stringify({ slug: slug, data: dataUrl }) });
       const j = await r.json();
       if (!j.ok || !j.url) throw new Error(j.error || 'فشل الرفع');
       const it = (cfgFull.items || []).find(function (x) { return x.id === item.id; });

@@ -601,7 +601,7 @@ function renderItems() {
   list.forEach(it => {
     const idx = cfg.items.indexOf(it);
     const row = document.createElement('div');
-    row.className = 'item' + (it.soldOut ? ' off' : '');
+    row.className = 'item' + (it.soldOut || it.deleted ? ' off' : '');
     row.innerHTML = `
       ${it.img ? `<img src="${it.img}" alt="">` : `<div class="ph">🍽️</div>`}
       <div class="info">
@@ -618,9 +618,11 @@ function renderItems() {
     toggles.style.cssText = 'display:flex;flex-direction:column;gap:4px;margin-inline-start:2px';
     toggles.innerHTML = `
       <button class="mini ${it.soldOut ? 'on' : ''}">${it.soldOut ? 'خلص' : 'متاح'}</button>
-      <button class="mini" data-edit>تعديل</button>`;
+      <button class="mini" data-edit>تعديل</button>
+      <button class="mini" data-del>${it.deleted ? 'رجّع' : 'حذف'}</button>`;
     row.appendChild(toggles);
     row.querySelector('[data-edit]').onclick = () => openEditor(it.id);
+    row.querySelector('[data-del]').onclick = (e) => { e.stopPropagation(); it.deleted = !it.deleted; renderItems(); markDirty(); toast(it.deleted ? 'الصنف اتشال من المنيو — اضغط حفظ' : 'الصنف رجع للمنيو — اضغط حفظ'); };
     row.querySelector('.mini').onclick = (e) => {
       e.stopPropagation();
       it.soldOut = !it.soldOut;
@@ -859,12 +861,15 @@ $('#btnAdd').onclick = () => {
 /* ================= رفع الصور ================= */
 async function uploadImage(file, id) {
   const dataUrl = await compress(file);
-  const blob = await (await fetch(dataUrl)).blob();
-  const r = await api('/admin/upload?slug=' + encodeURIComponent(slug) + '&id=' + encodeURIComponent(id), {
-    method: 'POST', headers: { 'Content-Type': 'image/jpeg' }, body: blob
+  /* التخزين في D1 (nd_images) عن طريق /api/upload — نفس الجدول اللي /api/img/<key> بيقرا منه.
+     القديم كان بيرفع على /admin/upload ويخزّن في menu_kv بمفتاح تاني → الرابط 404. */
+  const r = await api('/api/upload', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ slug: slug, data: dataUrl })
   });
   if (!r.ok) throw new Error('upload ' + r.status);
   const d = await r.json();
+  if (!d || !d.url) throw new Error('upload: مفيش رابط');
   return d.url;
 }
 
