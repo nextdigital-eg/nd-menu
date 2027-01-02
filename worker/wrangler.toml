@@ -1,0 +1,14 @@
+# nd-menu-api — الوركر اللي بيخدم منيوهات المحلات (KV + D1)
+# القيم السرية مش هنا: SECRET بيتحط بالأمر  wrangler secret put SECRET
+name = "nd-menu-api"
+main = "worker.js"
+compatibility_date = "2024-11-01"
+
+[[kv_namespaces]]
+binding = "ORDERS"
+id = "2321d3ad89a84e10952cc406b8c3e10b"
+
+[[d1_databases]]
+binding = "ORDERS_DB"
+database_name = "nd-menu-orders"
+database_id = "0c8a30cd-c1f6-45c7-b838-70b0259e950b"
