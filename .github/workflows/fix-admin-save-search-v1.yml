@@ -1,0 +1,62 @@
+name: fix admin save and search
+on:
+  push:
+    paths:
+      - '.github/workflows/fix-admin-save-search-v1.yml'
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply instant save + item search
+        run: |
+          python3 - <<'PY'
+          import io
+          p = 'admin.html'
+          s = io.open(p, encoding='utf-8').read(); o = s
+
+          B1o = '      <div id="noImgList"></div>\n    </div>\n'
+          B1n = B1o + '    <div class="field" style="margin-bottom:8px"><input id="itemSearch" placeholder="دوّر على صنف بالاسم…" autocomplete="off"></div>\n'
+          assert B1o in s; s = s.replace(B1o, B1n, 1)
+
+          B2o = "      method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cfg)\n    });"
+          B2n = "      method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cfg),\n      keepalive: true   /* الحفظ يكمّل حتى لو صاحب المحل قفل الصفحة على طول */\n    });"
+          assert B2o in s; s = s.replace(B2o, B2n, 1)
+
+          B3o = "    setTimeout(() => { b.textContent = 'حفظ'; }, 1800);\n"
+          assert B3o in s; s = s.replace(B3o, B3o + "    return true;\n", 1)
+
+          B4o = "    toast('مش اتحفظ. اتأكد من النت وجرّب تاني.');\n"
+          assert B4o in s; s = s.replace(B4o, B4o + "    return false;\n", 1)
+
+          B5o = """  const list = cfg.items.filter(it => curCat === 'all' || it.cat === curCat);
+            if (!list.length) el.innerHTML = '<div class="hint">مفيش أصناف في القسم ده لسه.</div>';"""
+          B5n = """  const sq = (($('#itemSearch') && $('#itemSearch').value) || '').trim();
+            const list = cfg.items.filter(it => (curCat === 'all' || it.cat === curCat) && (!sq || String(it.name || '').indexOf(sq) !== -1));
+            if (!list.length) el.innerHTML = '<div class="hint">' + (sq ? 'مفيش صنف بالاسم ده.' : 'مفيش أصناف في القسم ده لسه.') + '</div>';"""
+          assert B5o in s; s = s.replace(B5o, B5n, 1)
+
+          B6o = "$('#edSave').onclick = () => {"
+          B6n = "$('#edSave').onclick = async () => {"
+          assert B6o in s; s = s.replace(B6o, B6n, 1)
+
+          B7o = "  toast('اتعدّل — اضغط حفظ');\n"
+          B7n = "  const ok = await save();\n  toast(ok ? 'اتحفظ ✓ — العميل هيشوف التعديل' : 'مش اتحفظ — اتأكد من النت وجرّب تاني');\n"
+          assert B7o in s; s = s.replace(B7o, B7n, 1)
+
+          B8o = "const ordBtn = document.getElementById('ordRefresh'); if(ordBtn) ordBtn.onclick = loadOrders;\n"
+          B8n = B8o + "\nconst _searchEl = $('#itemSearch');\nif (_searchEl) _searchEl.oninput = () => renderItems();\n"
+          assert B8o in s; s = s.replace(B8o, B8n, 1)
+
+          if s != o:
+              io.open(p, 'w', encoding='utf-8').write(s); print('patched admin.html (instant save + search)')
+          PY
+      - name: Commit
+        run: |
+          git config user.name nextdigital-eg
+          git config user.email nextdigital-eg@users.noreply.github.com
+          git add -A
+          git commit -m "admin: instant save on edit (keepalive) + item search" || echo "no changes"
+          git push
