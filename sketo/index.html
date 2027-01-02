@@ -503,6 +503,15 @@ async function loadLicense() {
   } catch (e) { /* النت قطع — منقفلش المنيو */ }
 }
 
+function _arNum(v){ return String(v==null?'':v).replace(/[0-9]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'.charAt(+d); }); }
+function showPaused() {
+  if (document.getElementById('ndPaused')) return;
+  var d = document.createElement('div');
+  d.id = 'ndPaused';
+  d.style.cssText = 'position:sticky;top:0;z-index:60;background:#7a2e2e;color:#fff;font:700 13.5px/1.6 system-ui,Tahoma;padding:9px 14px;text-align:center;border-radius:0 0 12px 12px;margin-bottom:8px';
+  d.textContent = 'المحل مقفول دلوقتي — مش بنستقبل أوردرات. جرّب تاني بعدين.';
+  document.body.insertBefore(d, document.body.firstChild);
+}
 function renderMissing() {
   document.body.classList.remove('slugload');
   var d = document.getElementById('ndMissing');
@@ -537,7 +546,16 @@ async function syncMenu() {
     if (!cfg || !Array.isArray(cfg.items)) return;
     /* أي مسار صورة نسبي (زي /api/img/<key>) يتحوّل لرابط كامل — بيصلّح صور اتخزنت قبل الإصلاح كمان */
     const absImg = u => (u && !/^https?:|^data:/i.test(u) && R.api) ? R.api + u : u;
-    const items = cfg.items.filter(it => !it.deleted).map(it => Object.assign({}, it, { options: it.options || [], img: absImg(it.img) }));
+    const items = cfg.items.filter(it => !it.deleted).map(it => {
+      const q = (it.qty == null || it.qty === '') ? null : Number(it.qty);
+      return Object.assign({}, it, {
+        options: it.options || [], img: absImg(it.img), qty: q,
+        soldOut: !!it.soldOut || (q != null && q <= 0),
+        desc: (q != null && q > 0) ? ('باقي ' + _arNum(q) + (it.desc ? ' · ' + it.desc : '')) : it.desc
+      });
+    });
+    R.paused = !!cfg.paused;
+    if (R.paused) showPaused();
     const cats = Array.isArray(cfg.categories) && cfg.categories.length ? cfg.categories : R.categories;
     const before = JSON.stringify({ i: R.items.map(x => [x.id, x.price, !!x.soldOut, x.name]), c: R.categories.map(x => x.id) });
     R.items = items;
@@ -1128,6 +1146,7 @@ window.addEventListener('online', flushQueue);
 let sending = false;
 function sendOrder() {
   if (sending) return;
+  if (R.paused) { toast('المحل مقفول دلوقتي — مش بنستقبل أوردرات'); return; }
   sending = true;
   // نفتح التاب إحنا (جوّه الكليك) وبعدين نوديه واتساب بعد ما المطعم يسجّل الأوردر،
   // عشان رقم الأوردر في الرسالة = نفس الرقم في سجل المطعم

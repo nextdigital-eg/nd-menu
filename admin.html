@@ -151,7 +151,15 @@ input[type=checkbox]{accent-color:#d9b46a;width:20px;height:20px}
 
 <main>
   <!-- الأصناف -->
-  <section class="tab on" id="tab-items">
+  <section class="tab on" id="tab-orders">
+    <div class="row" style="margin-bottom:10px"><h2 style="margin:0">الأوردرات</h2><span class="sp"></span>
+      <span class="pill" id="ordCount">…</span>
+      <button class="btn mini" id="ordRefresh">تحديث</button></div>
+    <p class="hint">بيتحدّث لوحده كل دقيقة. أي أوردر العميل بعته بيتسجل هنا حتى لو ما بعتوش على واتساب.</p>
+    <div id="ordList"><div class="hint">بنجيب الأوردرات…</div></div>
+  </section>
+
+  <section class="tab" id="tab-items">
     <div class="card" id="catsCard">
       <h3>ترتيب الأقسام</h3>
       <div class="hint">الترتيب هنا هو نفسه ترتيب الشريط فوق في المنيو وترتيب السكاشن.</div>
@@ -194,6 +202,9 @@ input[type=checkbox]{accent-color:#d9b46a;width:20px;height:20px}
       <div class="field"><label>رقم المطعم (يظهر للعميل)</label><input id="fPhone" dir="ltr" placeholder="01000000000"></div>
       <div class="field"><label>العنوان</label><input id="fAddress"></div>
       <div class="field"><label>مواعيد العمل</label><input id="fHours"></div>
+      <div class="field"><label>استقبال الأوردرات</label>
+        <select id="fPaused"><option value="0">مفتوح — بنستقبل أوردرات</option><option value="1">مقفول النهاردة — وقف الأوردرات</option></select>
+      </div>
     </div>
   </section>
 
@@ -254,7 +265,8 @@ input[type=checkbox]{accent-color:#d9b46a;width:20px;height:20px}
 </main>
 
 <nav>
-  <button class="on" data-tab="items"><span class="ic"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M6 3v8a2 2 0 0 0 2 2h0a2 2 0 0 0 2-2V3M8 13v8M16 3c-1.7 1-2.5 2.6-2.5 5s.8 3.5 2.5 3.5V21"/></svg></span>الأصناف</button>
+  <button class="on" data-tab="orders"><span class="ic"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h9l4 4v16H6zM15 2v5h4"/><path d="M9 12h7M9 16h7"/></svg></span>الأوردرات</button>
+  <button data-tab="items"><span class="ic"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M6 3v8a2 2 0 0 0 2 2h0a2 2 0 0 0 2-2V3M8 13v8M16 3c-1.7 1-2.5 2.6-2.5 5s.8 3.5 2.5 3.5V21"/></svg></span>الأصناف</button>
   <button data-tab="shop"><span class="ic"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16v11H4zM3 9l1.5-5h15L21 9M9 20v-6h6v6"/></svg></span>المطعم</button>
   <button data-tab="del"><span class="ic"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="17" r="2.2"/><circle cx="18" cy="17" r="2.2"/><path d="M8.2 17h7.6M13 5h4l3 6v4M3 7h7v10"/></svg></span>التوصيل</button>
   <button data-tab="prev"><span class="ic"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.6"/></svg></span>معاينة</button>
@@ -280,6 +292,7 @@ input[type=checkbox]{accent-color:#d9b46a;width:20px;height:20px}
     <div class="row">
       <div class="field"><label>القسم</label><select id="edCat"></select></div>
       <div class="field"><label>السعر (ج.م)</label><input type="number" id="edPrice" min="0" step="1"></div>
+      <div class="field"><label>الكمية المتاحة النهاردة (فاضي = مفتوح)</label><input type="number" id="edQty" min="0" step="1" placeholder="مثال: 5"></div>
     </div>
     <div class="field"><label>الوصف</label><textarea id="edDesc"></textarea></div>
     <div class="row">
@@ -346,7 +359,40 @@ function renderAuth(mode, msg) {
       '<div class="field"><label>مفتاح المطعم</label><input id="lkKey" placeholder="••••••••" dir="ltr"></div>' +
       '<button class="save" id="lkGo" style="width:100%;padding:13px">دخول</button>';
     $('#lkSlug').value = slug; $('#lkKey').value = key;
-    $('#lkGo').onclick = () => { slug = $('#lkSlug').value.trim(); key = $('#lkKey').value.trim(); boot(); };
+    $('#lkGo').onclick = () => { slug = $('#lkSlug').value.trim(); key = $('#lkKey').value.trim(); boot();
+
+
+/* ---------- الأوردرات ---------- */
+function _arN(v){ return String(v==null?'':v).replace(/[0-9]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'.charAt(+d); }); }
+function ordStatusAr(s){ return ({new:'جديد',prep:'بيتحضر',out:'خرج',done:'تم',cancel:'ملغي'})[s] || s || ''; }
+let ordTimer = null;
+async function loadOrders(){
+  const el = document.getElementById('ordList'); if(!el) return;
+  try{
+    const d = await api('/orders');
+    const list = (d && d.orders) || [];
+    const fresh = list.filter(o => o.status === 'new').length;
+    const c = document.getElementById('ordCount');
+    if(c){ c.textContent = fresh ? (_arN(fresh) + ' جديد') : (_arN(list.length) + ' أوردر'); c.className = 'pill' + (fresh ? ' bad' : ''); }
+    el.innerHTML = list.slice(0, 60).map(o => {
+      const items = (o.items || []).map(i => _arN(i.q || 1) + '× ' + escapeHtml(i.n || '')).join(' · ');
+      const when = o.at ? new Date(o.at).toLocaleString('ar-EG', {dateStyle:'short', timeStyle:'short'}) : '';
+      return '<div class="item" style="cursor:default"><div class="info"><b>#' + escapeHtml(String(o.id)) + ' · ' + money(o.total) + '</b>' +
+        '<span>' + items + '</span><span>' + escapeHtml(o.who || '') + ' ' + escapeHtml(o.phone || '') + ' · ' + escapeHtml(o.type === 'delivery' ? (o.zone || 'توصيل') : 'استلام') + ' · ' + when + '</span></div>' +
+        '<div class="acts"><span class="pill">' + escapeHtml(ordStatusAr(o.status)) + '</span></div></div>';
+    }).join('') || '<div class="hint">مفيش أوردرات لسه.</div>';
+  }catch(e){
+    el.innerHTML = '<div class="hint">مش قادر أجيب الأوردرات — اتأكد من النت وجرّب «تحديث».</div>';
+  }
+}
+function startOrders(){
+  loadOrders();
+  if(ordTimer) clearInterval(ordTimer);
+  ordTimer = setInterval(loadOrders, 60000);
+}
+document.querySelectorAll('[data-tab="orders"]').forEach(b => b.addEventListener('click', startOrders));
+const ordBtn = document.getElementById('ordRefresh'); if(ordBtn) ordBtn.onclick = loadOrders;
+setTimeout(startOrders, 2500); };
     return;
   }
 
@@ -656,6 +702,7 @@ function renderShop() {
   $('#fPhone').value = cfg.phone || '';
   $('#fAddress').value = cfg.address || '';
   $('#fHours').value = cfg.hours || '';
+  $('#fPaused').value = cfg.paused ? '1' : '0';
   const has = !!cfg.logo;
   $('#logoPrev').style.display = has ? 'block' : 'none';
   $('#logoEmpty').style.display = has ? 'none' : 'flex';
@@ -672,6 +719,7 @@ bind('#fWa', v => cfg.whatsapp = v.replace(/[^0-9]/g, ''));
 bind('#fPhone', v => cfg.phone = v);
 bind('#fAddress', v => cfg.address = v);
 bind('#fHours', v => cfg.hours = v);
+bind('#fPaused', v => { cfg.paused = v === '1'; });
 
 /* ---------- التوصيل ---------- */
 function renderDel() {
@@ -788,6 +836,7 @@ function openEditor(id) {
   $('#edDesc').value = it.desc || '';
   $('#edBadge').value = it.badge || '';
   $('#edSold').value = it.soldOut ? '1' : '0';
+  $('#edQty').value = (it.qty == null || it.qty === '') ? '' : it.qty;
   const cs = $('#edCat'); cs.innerHTML = cfg.categories.map(c => `<option value="${c.id}"${c.id === it.cat ? ' selected' : ''}>${escapeHtml(c.name)}</option>`).join('');
   const hasImg = !!it.img;
   $('#edImg').style.display = hasImg ? 'block' : 'none';
@@ -806,11 +855,13 @@ $('#edSave').onclick = () => {
   it.badge = $('#edBadge').value.trim();
   it.cat = $('#edCat').value;
   it.soldOut = $('#edSold').value === '1';
+  const qv = $('#edQty').value;
+  it.qty = (qv === '' || qv == null) ? null : Math.max(0, Number(qv) || 0);
   $('#editor').classList.remove('on');
   renderItems(); markDirty();
   toast('اتعدّل — اضغط حفظ');
 };
-['#edName', '#edPrice', '#edDesc', '#edBadge', '#edCat', '#edSold'].forEach(s => {
+['#edName', '#edPrice', '#edDesc', '#edBadge', '#edCat', '#edSold', '#edQty'].forEach(s => {
   $(s).addEventListener('input', () => { markDirty(); });
 });
 
