@@ -1,0 +1,108 @@
+name: fix orders pages
+on:
+  push:
+    paths:
+      - '.github/workflows/fix-orders-pages-v1.yml'
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply orders + admin fixes
+        run: |
+          python3 - <<'PY'
+          import glob, io
+
+          ORDERS = ['orders.html'] + sorted(glob.glob('restaurants/*/orders.html')) + ['kushbashi/orders.html','sketo/orders.html']
+          DEL_MARK = 'data-del="${o.id}"'
+          DEL_HANDLER = """  const del = e.target.closest('[data-del]');
+            if (del) {
+              orders = orders.filter(x => x.id !== del.dataset.del);
+              save(); render(); return;
+            }
+          """
+          OLD_LABEL = "const statusLabel = { new: 'جديد', prep: 'بيتحضر', out: 'خرج', done: 'تم' };"
+          NEW_LABEL = "const statusLabel = { new: 'جديد', prep: 'بيتحضر', ready: 'جاهز للتسليم', served: 'اتسلّم', done: 'تم' };"
+
+          for p in ORDERS:
+              s = io.open(p, encoding='utf-8').read(); o = s
+              lines = [l for l in s.split('\n') if DEL_MARK not in l]
+              if len(lines) != len(s.split('\n')):
+                  s = '\n'.join(lines)
+              s = s.replace(DEL_HANDLER, '')
+              s = s.replace(OLD_LABEL, NEW_LABEL)
+              s = s.replace('data-set="out" data-id="${o.id}">خرج مع الدليفري</button>',
+                            'data-set="ready" data-id="${o.id}">جاهز للتسليم</button>')
+              s = s.replace("o.status === 'out'", "o.status === 'ready'")
+              if s != o:
+                  io.open(p, 'w', encoding='utf-8').write(s); print('patched', p)
+
+          p = 'admin.html'
+          s = io.open(p, encoding='utf-8').read(); o = s
+
+          s = s.replace("function ordStatusAr(s){ return ({new:'جديد',prep:'بيتحضر',out:'خرج',done:'تم',cancel:'ملغي'})[s] || s || ''; }",
+                        "function ordStatusAr(s){ return ({new:'جديد',prep:'بيتحضر',ready:'جاهز',out:'خرج',served:'اتسلّم',done:'تم',cancel:'ملغي'})[s] || s || ''; }")
+
+          A2_OLD = '      <button class="btn mini" id="ordRefresh">تحديث</button></div>\n'
+          A2_NEW = A2_OLD + '    <p class="hint" id="ordSales" style="margin:0 0 10px"></p>\n'
+          s = s.replace(A2_OLD, A2_NEW, 1)
+
+          A3_OLD = "    if(c){ c.textContent = fresh ? (_arN(fresh) + ' جديد') : (_arN(list.length) + ' أوردر'); c.className = 'pill' + (fresh ? ' bad' : ''); }\n"
+          A3_NEW = A3_OLD + """    const t0 = new Date(); t0.setHours(0,0,0,0);
+              const todays = list.filter(o => Number(o.ts || o.at || 0) >= t0.getTime() && o.status !== 'cancel');
+              const sumToday = todays.reduce((a, o) => a + (Number(o.total) || 0), 0);
+              const sEl = document.getElementById('ordSales');
+              if (sEl) sEl.textContent = todays.length ? ('مبيعات النهاردة: ' + money(sumToday) + ' · ' + _arN(todays.length) + ' أوردر') : 'مفيش مبيعات النهاردة لسه.';
+          """
+          s = s.replace(A3_OLD, A3_NEW, 1)
+
+          old2 = """      const when = o.at ? new Date(o.at).toLocaleString('ar-EG', {dateStyle:'short', timeStyle:'short'}) : '';
+                return '<div class="item" style="cursor:default"><div class="info"><b>#' + escapeHtml(String(o.id)) + ' · ' + money(o.total) + '</b>' +
+                  '<span>' + items + '</span><span>' + escapeHtml(o.who || '') + ' ' + escapeHtml(o.phone || '') + ' · ' + escapeHtml(o.type === 'delivery' ? (o.zone || 'توصيل') : 'استلام') + ' · ' + when + '</span></div>' +
+                  '<div class="acts"><span class="pill">' + escapeHtml(ordStatusAr(o.status)) + '</span></div></div>';
+              }).join('') || '<div class="hint">مفيش أوردرات لسه.</div>';"""
+          new2 = """      const ts = o.ts || o.at; const when = ts ? new Date(ts).toLocaleString('ar-EG', {dateStyle:'short', timeStyle:'short'}) : '';
+                const oid = escapeHtml(String(o.id));
+                const nextSt = {new:'prep', prep:'ready', ready:'served'}[o.status] || '';
+                const nextAr = {prep:'بيتحضر', ready:'جاهز', served:'اتسلّم'}[nextSt] || '';
+                return '<div class="item" style="cursor:default"><div class="info"><b>#' + oid + ' · ' + money(o.total) + '</b>' +
+                  '<span>' + items + '</span><span>· ' + escapeHtml(o.name || o.who || '') + ' ' + escapeHtml(o.phone || '') + ' · ' + escapeHtml(o.type === 'delivery' ? ('توصيل: ' + (o.zone || '—')) : 'استلام من الفرع') + ' · ' + when + '</span></div>' +
+                  '<div class="acts"><span class="pill">' + escapeHtml(ordStatusAr(o.status)) + '</span>' +
+                  (nextSt ? '<button class="mini" data-ost="' + nextSt + '" data-oid="' + oid + '">' + nextAr + '</button>' : '') +
+                  '<button class="mini" data-odel="' + oid + '">حذف</button></div></div>';
+              }).join('') || '<div class="hint">مفيش أوردرات لسه.</div>';
+              el.querySelectorAll('[data-ost]').forEach(b => b.onclick = () => setOrderStatus(b.dataset.oid, b.dataset.ost));
+              el.querySelectorAll('[data-odel]').forEach(b => b.onclick = () => delOrder(b.dataset.odel));"""
+          s = s.replace(old2, new2, 1)
+
+          old3 = """  if(ordTimer) clearInterval(ordTimer);
+            ordTimer = setInterval(loadOrders, 60000);
+          }"""
+          new3 = """  if(ordTimer) clearInterval(ordTimer);
+            ordTimer = setInterval(loadOrders, 60000);
+          }
+          async function setOrderStatus(id, status){
+            const r = await api('/status', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ slug: slug, id: id, status: status }) });
+            if (!r.ok) { toast('مش قادر أغيّر حالة الأوردر'); return; }
+            toast('الأوردر اتحدّث'); loadOrders();
+          }
+          async function delOrder(id){
+            if (!confirm('نحذف الأوردر #' + id + ' نهائي؟')) return;
+            const r = await api('/order?slug=' + encodeURIComponent(slug) + '&id=' + encodeURIComponent(id), { method:'DELETE' });
+            if (!r.ok) { toast('مش قادر أمسح الأوردر'); return; }
+            toast('الأوردر اتمسح'); loadOrders();
+          }"""
+          s = s.replace(old3, new3, 1)
+
+          if s != o:
+              io.open(p, 'w', encoding='utf-8').write(s); print('patched', p)
+          PY
+      - name: Commit
+        run: |
+          git config user.name nextdigital-eg
+          git config user.email nextdigital-eg@users.noreply.github.com
+          git add -A
+          git commit -m "orders: ready status, remove fake delete, admin orders tab + today sales" || echo "no changes"
+          git push
