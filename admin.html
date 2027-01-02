@@ -996,7 +996,10 @@ async function loadOrders(){
         '<div class="acts"><span class="pill">' + escapeHtml(ordStatusAr(o.status)) + '</span></div></div>';
     }).join('') || '<div class="hint">مفيش أوردرات لسه.</div>';
   }catch(e){
-    el.innerHTML = '<div class="hint">مش قادر أجيب الأوردرات — اتأكد من النت وجرّب «تحديث».</div>';
+    /* مش مسجل دخول أو النت قطع — نقول الحقيقة بدل «…» اللي بتفضل للأبد */
+    const c2 = document.getElementById('ordCount');
+    if (c2) { c2.textContent = '—'; c2.className = 'pill'; }
+    el.innerHTML = '<div class="hint">مش قادر أجيب الأوردرات — سجّل الدخول، أو اتأكد من النت وجرّب «تحديث».</div>';
   }
 }
 function startOrders(){
@@ -1008,6 +1011,7 @@ document.querySelectorAll('[data-tab="orders"]').forEach(b => b.addEventListener
 const ordBtn = document.getElementById('ordRefresh'); if(ordBtn) ordBtn.onclick = loadOrders;
 
 boot();
+try { startOrders(); } catch (e) {}
 </script>
 </body>
 </html>
