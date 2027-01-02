@@ -289,6 +289,13 @@ body.sheet-open .toast.on{transform:translate(-50%,0)}
    ٢) الكود — مش محتاج تعدّل فيه
    ============================================================ */
 let R = RESTAURANT;
+/* ?slug= في اللينك يغلب menu-data.js — عشان لينك كل محل يفتح منيو صاحبه */
+try {
+  const _us = new URLSearchParams(location.search);
+  const _slug = (_us.get("slug") || "").trim();
+  if (_slug) R = Object.assign({}, R, { slug: _slug });
+} catch (e) {
+}
 const $ = (s, r) => (r || document).querySelector(s);
 const money = n => n.toLocaleString('en-US') + ' ' + R.currency;
 const store = {
