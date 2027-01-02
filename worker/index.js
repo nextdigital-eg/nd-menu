@@ -1281,11 +1281,13 @@ var nd_menu_api_d1_default = {
         } catch (e) {
         }
         try {
-          const alreadyStored = await S(env).get("ord:" + String(o.slug) + ":" + rec.id);
+          const alreadyStored = await getOrder(env, String(o.slug), rec.id);
           if (!alreadyStored) {
             const applied = await adjustStock(env, String(o.slug), (rec.items || []).map((it) => ({ id: it.i, q: it.q })), -1);
             if (applied.length)
               rec.stock = applied;
+          } else if (Array.isArray(alreadyStored.stock) && alreadyStored.stock.length) {
+            rec.stock = alreadyStored.stock;
           }
         } catch (e) {
         }
