@@ -171,6 +171,7 @@ input[type=checkbox]{accent-color:#d9b46a;width:20px;height:20px}
       <div class="hint">دي بتظهر في المنيو كارت نصي نضيف من غير أيقونة مكسورة. ارفع صورة لأي واحد بضغطة.</div>
       <div id="noImgList"></div>
     </div>
+    <div class="field" style="margin-bottom:8px"><input id="itemSearch" placeholder="دوّر على صنف بالاسم…" autocomplete="off"></div>
     <div class="chips" id="chips"></div>
     <div id="itemsList"></div>
     <button class="add" id="btnAdd">+ صنف جديد</button>
@@ -530,16 +531,19 @@ async function save() {
   try {
     cfg.slug = slug; cfg.api = API;
     const r = await api('/admin/menu?slug=' + encodeURIComponent(slug), {
-      method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cfg)
+      method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cfg),
+      keepalive: true   /* الحفظ يكمّل حتى لو صاحب المحل قفل الصفحة على طول */
     });
     if (!r.ok) throw new Error('http ' + r.status);
     dirty = false; b.classList.remove('dirty');
     b.textContent = 'اتحفظ ✓';
     toast('اتحفظ — المنيو اتحدّث للعملاء');
     setTimeout(() => { b.textContent = 'حفظ'; }, 1800);
+    return true;
   } catch (e) {
     b.textContent = 'حفظ'; b.disabled = false;
     toast('مش اتحفظ. اتأكد من النت وجرّب تاني.');
+    return false;
   }
 }
 $('#btnSave').onclick = save;
@@ -614,8 +618,9 @@ function renderItems() {
   renderNoImg();
   const el = $('#itemsList');
   el.innerHTML = '';
-  const list = cfg.items.filter(it => curCat === 'all' || it.cat === curCat);
-  if (!list.length) el.innerHTML = '<div class="hint">مفيش أصناف في القسم ده لسه.</div>';
+  const sq = (($('#itemSearch') && $('#itemSearch').value) || '').trim();
+  const list = cfg.items.filter(it => (curCat === 'all' || it.cat === curCat) && (!sq || String(it.name || '').indexOf(sq) !== -1));
+  if (!list.length) el.innerHTML = '<div class="hint">' + (sq ? 'مفيش صنف بالاسم ده.' : 'مفيش أصناف في القسم ده لسه.') + '</div>';
   list.forEach(it => {
     const idx = cfg.items.indexOf(it);
     const row = document.createElement('div');
@@ -819,7 +824,7 @@ function openEditor(id) {
   window.scrollTo(0, 0);
 }
 $('#edBack').onclick = () => { $('#editor').classList.remove('on'); renderItems(); renderAll(); };
-$('#edSave').onclick = () => {
+$('#edSave').onclick = async () => {
   const it = cfg.items.find(i => i.id === editingId);
   it.name = $('#edName').value.trim();
   it.price = Number($('#edPrice').value) || 0;
@@ -831,7 +836,8 @@ $('#edSave').onclick = () => {
   it.qty = (qv === '' || qv == null) ? null : Math.max(0, Number(qv) || 0);
   $('#editor').classList.remove('on');
   renderItems(); markDirty();
-  toast('اتعدّل — اضغط حفظ');
+  const ok = await save();
+  toast(ok ? 'اتحفظ ✓ — العميل هيشوف التعديل' : 'مش اتحفظ — اتأكد من النت وجرّب تاني');
 };
 ['#edName', '#edPrice', '#edDesc', '#edBadge', '#edCat', '#edSold', '#edQty'].forEach(s => {
   $(s).addEventListener('input', () => { markDirty(); });
@@ -1033,6 +1039,9 @@ async function delOrder(id){
 }
 document.querySelectorAll('[data-tab="orders"]').forEach(b => b.addEventListener('click', startOrders));
 const ordBtn = document.getElementById('ordRefresh'); if(ordBtn) ordBtn.onclick = loadOrders;
+
+const _searchEl = $('#itemSearch');
+if (_searchEl) _searchEl.oninput = () => renderItems();
 
 boot();
 try { startOrders(); } catch (e) {}
