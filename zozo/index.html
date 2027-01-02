@@ -566,10 +566,12 @@ async function syncMenu() {
     R.paused = !!cfg.paused;
     if (R.paused) showPaused();
     const cats = Array.isArray(cfg.categories) && cfg.categories.length ? cfg.categories : R.categories;
-    const before = JSON.stringify({ i: R.items.map(x => [x.id, x.price, !!x.soldOut, x.name]), c: R.categories.map(x => x.id) });
+    /* مقارنة كاملة: أي تغيير في السعر/الإيقاف/الكمية/الوصف/الصورة لازم يعيد الرسم */
+    const snap = () => JSON.stringify({ i: R.items.map(x => JSON.stringify(x)), c: R.categories.map(x => x.id) });
+    const before = snap();
     R.items = items;
     R.categories = cats;
-    const after = JSON.stringify({ i: R.items.map(x => [x.id, x.price, !!x.soldOut, x.name]), c: R.categories.map(x => x.id) });
+    const after = snap();
     if (before === after) return;
     const ids = {};
     R.items.forEach(it => { ids[it.id] = it; });

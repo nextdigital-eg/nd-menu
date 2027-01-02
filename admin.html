@@ -369,7 +369,9 @@ let ordTimer = null;
 async function loadOrders(){
   const el = document.getElementById('ordList'); if(!el) return;
   try{
-    const d = await api('/orders');
+    const r = await api('/orders');
+    if (!r.ok) throw new Error('http ' + r.status);
+    const d = await r.json();
     const list = (d && d.orders) || [];
     const fresh = list.filter(o => o.status === 'new').length;
     const c = document.getElementById('ordCount');
