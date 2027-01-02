@@ -2863,7 +2863,7 @@ async function saveCardImage(file) {
     const r = await fetch(API + '/api/upload', { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, auth()), body: JSON.stringify({ slug: slug, data: cardUrl }) });
     const j = await r.json();
     if (!j.ok || !j.url) throw new Error(j.error || 'فشل الرفع');
-    cfgFull.cardImage = j.url;
+    cfgFull.cardImage = /^https?:/i.test(j.url) ? j.url : API + j.url;
     const put = await apiPut('/admin/menu', cfgFull);
     if (!put || !put.ok) throw new Error('اترفعت بس مش اتحفظت');
     toast('صورة الكارت اتغيرت'); render();
@@ -3357,7 +3357,7 @@ function photoSheet(item, blob, preview) {
       if (!j.ok || !j.url) throw new Error(j.error || 'فشل الرفع');
       const it = (cfgFull.items || []).find(function (x) { return x.id === item.id; });
       const old = it ? it.img : '';
-      if (it) it.img = j.url;
+      if (it) it.img = /^https?:/i.test(j.url) ? j.url : API + j.url;
       const put = await apiPut('/admin/menu', cfgFull);
       if (!put || !put.ok) throw new Error('اترفعت بس مش اتحفظت في المنيو');
       lastImg = { id: item.id, name: item.name, old: old };

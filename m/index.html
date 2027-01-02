@@ -542,7 +542,9 @@ async function syncMenu() {
     const cfg = j.cfg || j;
     document.body.classList.remove('slugload');
     if (!cfg || !Array.isArray(cfg.items)) return;
-    const items = cfg.items.filter(it => !it.deleted).map(it => Object.assign({}, it, { options: it.options || [] }));
+    /* أي مسار صورة نسبي (زي /api/img/<key>) يتحوّل لرابط كامل — بيصلّح صور اتخزنت قبل الإصلاح كمان */
+    const absImg = u => (u && !/^https?:|^data:/i.test(u) && R.api) ? R.api + u : u;
+    const items = cfg.items.filter(it => !it.deleted).map(it => Object.assign({}, it, { options: it.options || [], img: absImg(it.img) }));
     const cats = Array.isArray(cfg.categories) && cfg.categories.length ? cfg.categories : R.categories;
     const before = JSON.stringify({ i: R.items.map(x => [x.id, x.price, !!x.soldOut, x.name]), c: R.categories.map(x => x.id) });
     R.items = items;

@@ -870,7 +870,8 @@ async function uploadImage(file, id) {
   if (!r.ok) throw new Error('upload ' + r.status);
   const d = await r.json();
   if (!d || !d.url) throw new Error('upload: مفيش رابط');
-  return d.url;
+  /* الوركر بيرجّع رابط نسبي (/api/img/<key>) — لازم يتحوّل لرابط كامل عشان يبان على github.io */
+  return /^https?:/i.test(d.url) ? d.url : API + d.url;
 }
 
 function compress(file, max = 1000, q = 0.82) {
